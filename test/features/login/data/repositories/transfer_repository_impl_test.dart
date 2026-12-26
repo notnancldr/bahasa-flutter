@@ -17,6 +17,7 @@ void main() {
   late ProfileLocalDataSource profileDataSource;
   late SettingsLocalDataSource settingsDataSource;
   late TransferRepositoryImpl repository;
+  late int resets;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -26,7 +27,11 @@ void main() {
     profileDataSource = ProfileLocalDataSourceImpl();
     settingsDataSource = SettingsLocalDataSourceImpl();
 
+    resets = 0;
     repository = TransferRepositoryImpl(
+      resetConnections: () async {
+        resets++;
+      },
       profileDataSource: profileDataSource,
       settingsDataSource: settingsDataSource,
       mainDbLoader: mainDbLoader,
@@ -109,6 +114,7 @@ void main() {
 
       // 1. Verify validation result
       expect(result.isValid, isTrue);
+      expect(resets, 1);
       expect(result.username, 'ahmad_test');
       expect(result.defaultLanguage, 'id');
       expect(result.joinSince, '2026-05-01T10:00:00.000Z');
@@ -172,6 +178,7 @@ void main() {
       await corruptFile.writeAsString('not a valid json');
 
       final result = await repository.validateTransferredFile(corruptFile.path);
+      expect(resets, 0);
       expect(result.isValid, isFalse);
     },
   );

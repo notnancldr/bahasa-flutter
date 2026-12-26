@@ -25,7 +25,7 @@ void main() {
     });
     await tester.pumpWidget(_app(const GenerateDeckPage()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Select an AI model'), findsOneWidget);
+    expect(find.textContaining('Connect an API key'), findsOneWidget);
     expect(find.text('AI Processing Mode'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });

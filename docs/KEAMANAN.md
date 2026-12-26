@@ -6,7 +6,7 @@ Tinjauan defensif atas kode Dart, konfigurasi Flutter dan halaman pemuat HTML di
 |---|---|---|---|
 | K1 | Tinggi | Penghapusan profil menelusuri seluruh folder dokumen | `data_storage_local_data_source.dart` membatasi penghapusan ke basis data Basa dan berkas pendamping SQLite. Folder lain dan berkas tak dikenal dipertahankan. Uji hanya di direktori sementara |
 | K2 | Tinggi | Server transfer terbuka di semua antarmuka. Nama berkas dapat memilih jalur simulasi | `transfer_server.dart` mengikat alamat Wi-Fi melalui TLS, QR membawa pin SHA-256 dan token sekali pakai, undangan kedaluwarsa dalam lima menit, serta nama dan ukuran berkas dibatasi. `transfer_repository_impl.dart` memeriksa isi |
-| K3 | Tinggi | Aset `.env` dan penyimpanan kunci di preferensi bisa mengekspos kunci pengembang | Aset dan jalur simpan dihapus. Kunci lama dibersihkan saat preferensi dibaca. `GeminiConfig` hanya mengizinkan kunci debug. Jika kunci pernah ikut didistribusikan, cabut dan ganti melalui pemilik proyek |
+| K3 | Tinggi | Aset `.env` dan penyimpanan kunci di preferensi bisa mengekspos kunci pengembang | Aset dan jalur simpan dihapus. Kunci lama dibersihkan saat preferensi dibaca. Jalur kunci pengembang untuk debug sudah dihapus. Jika kunci pernah ikut didistribusikan, cabut dan ganti melalui pemilik proyek |
 | K4 | Tinggi | ID deck dan nama berkas dari luar memengaruhi lokasi penyimpanan | `DeckDbLoader.validateId` hanya mengizinkan 1–128 huruf ASCII, angka, garis bawah dan tanda hubung. Nama cache dibuat aplikasi. Impor dan transfer memiliki batas ukuran |
 | K5 | Sedang | Model parsial, mirror HTTPS atau identitas E4B/E2B salah bisa dilaporkan siap | `model_download_service.dart` mematok E2B ke revisi Hugging Face, membatasi byte yang diunduh, menulis ke lokasi sementara, memeriksa ukuran dan SHA-256 LFS resmi, lalu memindahkan file hanya jika cocok |
 | K6 | Sedang | Multiplayer menerima masukan tanpa autentikasi sesi dan koneksi tidak terenkripsi | Host kini memakai TLS dari pin QR, undangan sekali pakai, token Bearer per pemain, batas pesan 16 KiB, satu sambungan SSE, dan masa sesi satu jam. Kesalahan internal tidak dikembalikan |
@@ -21,11 +21,19 @@ Tinjauan defensif atas kode Dart, konfigurasi Flutter dan halaman pemuat HTML di
 
 **Gunakan Wi-Fi tepercaya.** Isi transfer dan multiplayer dilindungi TLS serta pin QR. QR dan kode undangan tetap rahasia. Kedua perangkat harus memakai aplikasi protokol baru. Hindari jaringan publik yang memblokir koneksi antarperangkat.
 
+## Kunci AI pengguna (BYOK)
+
+- Saat mengetik, awalan hanya diperiksa di perangkat. Pastikan nama penyedia dan domain sebelum menghubungkan. Aplikasi memakai HTTPS langsung ke empat host di [PLAN.md](../PLAN.md), autentikasi lewat header dan tidak mengikuti pengalihan. Respons dibatasi per halaman dan galat mentah tidak diteruskan ke UI.
+- Kunci sesi hanya berada di memori. Pilihan **Ingat di perangkat ini** menyimpan koneksi dalam satu objek terlindungi dengan flutter_secure_storage. Android mengecualikan berkas penyimpanan dari backup dan pemindahan perangkat. iOS memakai Keychain yang dibatasi ke perangkat ini saat terbuka, tanpa sinkronisasi. Preferensi biasa hanya menyimpan penanda berupa nama penyedia. Penanda ini juga mencegah pembacaan Keychain dari pemasangan lama setelah preferensi dihapus.
+- Memutus koneksi menghapus kunci dari Basa. Hapus data, hapus profil, login baru dan pemulihan profil memutus semua koneksi. Kunci tidak disertakan dalam ekspor deck atau transfer. Pencabutan kunci di sisi penyedia dilakukan oleh pemilik kunci.
+- Izin katalog dan izin pembuatan dapat berbeda. Tinjauan deck menampilkan tujuan serta jumlah maksimum permintaan. Galat menghentikan pembuatan tanpa pengulangan otomatis. Jika status biaya tidak jelas, periksa riwayat penggunaan di penyedia. Hasil sebagian yang tersimpan memakai jatah harian.
+- Perangkat yang disusupi dapat membuka data yang sedang dipakai. Sebelum distribusi, uji penyimpanan, penutupan paksa, pemulihan, penghapusan dan pencadangan memakai perangkat nyata. Pengujian tiruan tidak memastikan perilaku Keychain atau Android Keystore.
+
 ## Sebelum rilis lebih luas
 
 - Uji verifikasi sertifikat, kedaluwarsa undangan dan akses token pada dua perangkat nyata. Pengetesan lokal memakai loopback dan belum menggantikan tinjauan implementasi TLS di iOS/Android.
 - Uji pemulihan ke penyimpanan sementara sebelum mengganti data aktif. Perluas pemeriksaan ke kolom opsional, rentang nilai dan kelengkapan tabel. Uji benturan ID saat impor ulang.
-- Untuk Gemini produksi, simpan kunci di server dengan autentikasi, kuota dan pembatasan ukuran. Jangan kirim kunci bersama aplikasi. Model lokal dipin ke revisi dan checksum, lalu tetap perlu diuji pada perangkat fisik.
+- Jika kelak memakai kunci milik pengembang, kelola di server dengan autentikasi dan pembatasan penggunaan. Jangan sertakan kunci dalam aplikasi. Model lokal dipin ke revisi dan checksum, lalu tetap perlu diuji pada perangkat fisik.
 - Website statis terpisah kini membatasi berkas inspeksi 5 MiB, memeriksa ekstensi sebelum dibaca dan menetapkan CSP, HSTS, referrer, MIME dan permission policy melalui `vercel.json`. Aturan itu perlu diuji pada preview Vercel. Deploy dan header produksi belum diverifikasi.
 - Jalankan `flutter pub get --enforce-lockfile` dan periksa peringatan dependensi. Audit ini tidak mencakup riwayat semua rahasia Git, sertifikasi keamanan atau pengujian serangan di layanan aktif.
 

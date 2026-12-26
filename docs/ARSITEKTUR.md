@@ -41,3 +41,11 @@ Semua jalur fitur di bawah relatif terhadap `lib/features/`. Masing-masing fitur
 - `.euy` adalah objek JSON UTF-8. Periksa `euy_deck_model.dart` dan `euy_card_model.dart` untuk nama properti. Cadangan transfer memakai skema berbeda di `lib/core/server/transfer_payload.dart`.
 - Pengirim berangkat dari Settings, penerima dari Login. `lib/core/server/transfer_events.dart` membawa status tanpa mengimpor HTTP ke domain. Lihat [alur transfer](KEAMANAN.md).
 - Ada dependensi lintas fitur. Login memakai profil dari Settings, generator memakai layanan unduh Login, dan Study memakai data Deck Details. Telusuri pemanggil sebelum memindahkan tipe publik.
+
+## AI online di Android dan iOS
+
+- Onboarding dan Pengaturan membuka `settings/presentation/pages/online_ai_page.dart`. `OnlineAiCubit` memuat katalog dan menangani simpan serta putus koneksi. `SettingsDependencies.onlineAi` membagikan satu repository ke pengaturan, pembuat deck, login dan penghapusan data.
+- `settings/domain/repositories/online_ai_repository.dart` berisi kontrak dan tipe Dart tanpa kunci di objek tampilan. `online_ai_repository_impl.dart` mengelola satu koneksi per penyedia, satu pilihan aktif, pemeriksaan sebelum simpan dan cache 15 menit di memori. `ai_key_store.dart` hanya menyimpan pilihan yang disetujui pengguna.
+- `settings/data/datasources/online_ai_client.dart` berbagi satu klien untuk empat katalog dan tiga format pembuatan teks. Model baru dapat ditemukan lewat **Muat ulang**. Metadata yang tidak memadai memerlukan pilihan manual. Lihat [kontrak penyedia](../PLAN.md).
+- `GenerateDeckPage` meneruskan pilihan yang ditinjau ke `GenerateDeckBloc`. `GenerateDeckRepositoryImpl` memeriksa mode, jatah dan identitas koneksi sebelum mengirim. `generateDeckChunks` menargetkan 100 kartu online dalam 4–20 bagian sesuai batas keluaran. Model lokal tetap 50 kartu. `saveDeck` memeriksa pembatalan sebelum transaksi SQLite. Hanya penyimpanan online yang berhasil mencatat jatah.
+- Tes utama ada di `test/features/settings/online_ai*_test.dart` dan `test/features/decks/generate_deck/online_generation_test.dart`. Gunakan HTTP tiruan dan direktori sementara, tanpa kunci asli.

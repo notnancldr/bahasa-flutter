@@ -31,7 +31,11 @@ class ValidateLoginInputUseCase {
 class SaveLoginProfileUseCase {
   final ProfileRepository? _profileRepository;
 
-  const SaveLoginProfileUseCase([this._profileRepository]);
+  final Future<void> Function()? _resetConnections;
+  const SaveLoginProfileUseCase([
+    this._profileRepository,
+    this._resetConnections,
+  ]);
 
   Future<UserProfile?> call({
     required String? username,
@@ -52,6 +56,7 @@ class SaveLoginProfileUseCase {
         defaultLanguage: language,
         updatedAt: DateTime.now(),
       );
+      await _resetConnections?.call();
       return _profileRepository.saveProfile(newProfile);
     }
     return null;

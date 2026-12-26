@@ -1,3 +1,4 @@
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/deck_generation_request.dart';
@@ -41,8 +42,9 @@ class GenerateDeckWizardState extends GenerateDeckState {
     };
   }
 
-  DeckGenerationRequest toRequest() {
+  DeckGenerationRequest toRequest([AiConnection? reviewed]) {
     return DeckGenerationRequest(
+      reviewed: reviewed,
       name: name,
       language: language,
       difficulty: difficulty,
@@ -98,7 +100,8 @@ class GenerateDeckInProgressState extends GenerateDeckState {
 class GenerateDeckErrorState extends GenerateDeckState {
   final String errorMessage;
 
-  const GenerateDeckErrorState(this.errorMessage);
+  final AiFailure? issue;
+  const GenerateDeckErrorState(this.errorMessage, [this.issue]);
 }
 
 /// Success state after generation finishes.

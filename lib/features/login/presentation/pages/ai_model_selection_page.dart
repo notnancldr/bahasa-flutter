@@ -1,4 +1,3 @@
-import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
@@ -7,6 +6,8 @@ import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboard
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_event.dart';
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_state.dart';
 import 'package:bahasa/features/login/presentation/widgets/ai_mode/ai_mode_comparison_card.dart';
+import 'package:bahasa/features/settings/presentation/pages/online_ai_page.dart';
+import 'package:bahasa/features/settings/settings_dependencies.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -72,14 +73,21 @@ class AiModelSelectionPage extends StatelessWidget {
                                 context.push(AppRoutes.loginAiDownload),
                           ),
                         ],
-                        if (GeminiConfig.debugApiKey != null) ...[
+                        if (SettingsDependencies.supportsOnlineAi) ...[
                           const SizedBox(height: 12),
                           TextButton(
                             style: TextButton.styleFrom(
                               foregroundColor: c.onSurface,
                             ),
-                            onPressed: () =>
-                                bloc.add(const ChooseOnlineAiEvent()),
+                            onPressed: () async {
+                              final saved = await OnlineAiPage.open(
+                                context,
+                                SettingsDependencies.onlineAi,
+                              );
+                              if (saved && context.mounted) {
+                                bloc.add(const ChooseOnlineAiEvent());
+                              }
+                            },
                             child: Text(l.ai_button_continue_online),
                           ),
                           const AiModeComparisonCard(),

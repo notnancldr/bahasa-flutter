@@ -29,7 +29,7 @@
 
 [Agent quick start](agent.md) · [Architecture](docs/ARSITEKTUR.md) · [Phase 1](docs/FASE-1.md) · [Security](docs/KEAMANAN.md) · [Audit results](docs/AUDIT.md)
 
-**Android v1.1.0 is for fresh installations.** A new signing key prevents an in-place update from v0.1.0. Keep your old installation if you need its local study data. Uninstalling it can erase that data. Profile transfer and multiplayer require the new protocol on both devices.
+**Android updates.** Basa v2.1.0 uses the same signing key as v1.1.0. Android can install it over v1.1.0. The earlier v0.1.0 used a different key and cannot be updated in place. Keep that installation if you need its local study data. Uninstalling it can erase that data. Profile transfer and multiplayer require compatible protocols on both devices.
 
 To sign a release, configure the ignored `android/key.properties` locally with `storeFile` (absolute path), `storePassword`, `keyAlias` and `keyPassword`. Keep the keystore and passwords out of Git. Without these settings, Gradle leaves release builds unsigned. The ARM64 release command is `flutter build apk --release --target-platform android-arm64 --split-per-abi`.
 
@@ -50,7 +50,7 @@ The linked website is maintained separately. This repository contains the native
 - **Smart Recommendations:** Context-aware study reminders based on spaced review and recent activity.
 
 ### 🤖 Hybrid AI Deck Generation
-- **Cloud AI (Gemini):** Optional in debug builds with a development key. A server-side integration is required before enabling this in a release.
+- **Online AI with your own key** supports Groq, Gemini, Claude and OpenRouter on Android and iOS. Model lists come from each provider. One online deck per day is shared across providers.
 - **Local On-Device AI (Gemma via LiteRT-LM):** After downloading the model, generate decks on compatible devices using `flutter_litert_lm`.
 - **Integrated Model Downloader:** Streamed background downloading and lifecycle management for local AI models directly in Settings.
 
@@ -96,7 +96,7 @@ lib/
 │   │   ├── deck_details/           # Card list, deck mastery, accuracy analytics, and stats
 │   │   ├── deck_history/           # Study session logs, card answer breakdown, and filter
 │   │   ├── study/                  # Interactive Flashcards & Quiz game engines
-│   │   ├── generate_deck/          # AI deck generation (Gemini Cloud + Gemma LiteRT-LM)
+│   │   ├── generate_deck/          # AI deck generation (BYOK + Gemma LiteRT-LM)
 │   │   └── import_deck/            # Portable .euy deck import and validation
 │   ├── multiplayer/                # Real-time 2-player local Wi-Fi co-op quiz
 │   └── settings/                   # User profile, theme, language, AI model, and data storage
@@ -120,7 +120,7 @@ lib/
 | **Navigation** | `go_router` |
 | **Local Persistence** | `sqlite3`, `shared_preferences`, `path_provider` |
 | **Networking & P2P** | `shelf`, `shelf_router`, `shelf_multipart`, `network_info_plus`, SSE |
-| **Artificial Intelligence** | `google_generative_ai` (Gemini, debug only), `flutter_litert_lm` (Gemma) |
+| **Artificial Intelligence** | Flutter HTTP, secure storage (BYOK), `flutter_litert_lm` (Gemma) |
 | **UI, Assets & Icons** | `flutter_animate`, `material_symbols_icons`, `flutter_svg`, `country_flags` |
 | **Camera & QR** | `mobile_scanner`, `pretty_qr_code` |
 | **Palette Extraction** | `palette_generator_master` |
@@ -155,9 +155,11 @@ lib/
    flutter gen-l10n
    ```
 
-4. **Optional local Gemini development**
+4. **Optional online AI**
 
-   Only for a private debug build, copy `.env.example` to `.env`, set a disposable development key and use `flutter run --dart-define-from-file=.env`. Keep this file outside version control and never distribute a build containing that key. The default setup requires no credentials.
+   Open **Settings → AI Processing Mode → Online**. Enter your key and check the suggested provider and destination before connecting. Search the live catalog, select a text model and save. Keys last for the current session by default. Remembering a key uses OS-protected storage. Disconnect in **Manage connections** to remove it.
+
+   Listing models does not run inference. Generating cards sends the deck inputs and previously generated words to the provider and may incur charges. OpenRouter may forward them to a model provider. Web supports import and practice without keys. See [the implementation plan](PLAN.md) for endpoint contracts.
 
 5. **Launch the application:**
    ```bash

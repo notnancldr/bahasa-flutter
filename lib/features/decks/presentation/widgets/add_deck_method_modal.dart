@@ -1,4 +1,3 @@
-import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bahasa/core/utils/widget_var.dart';
@@ -27,7 +26,7 @@ class AddDeckMethodModal extends StatelessWidget {
     required VoidCallback onSelectGenerate,
     required VoidCallback onSelectImport,
   }) {
-    if (kIsWeb && GeminiConfig.debugApiKey == null) {
+    if (kIsWeb) {
       onSelectImport();
       return Future.value();
     }

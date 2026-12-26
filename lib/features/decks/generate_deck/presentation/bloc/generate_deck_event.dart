@@ -1,3 +1,4 @@
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
@@ -39,7 +40,8 @@ class JumpToStepRequested extends GenerateDeckEvent {
 }
 
 class SubmitGenerationRequested extends GenerateDeckEvent {
-  const SubmitGenerationRequested();
+  final AiConnection? reviewed;
+  const SubmitGenerationRequested([this.reviewed]);
 }
 
 class ConfirmGenerationCompleted extends GenerateDeckEvent {

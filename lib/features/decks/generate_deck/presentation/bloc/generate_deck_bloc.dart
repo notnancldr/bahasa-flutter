@@ -106,13 +106,15 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     if (state is! GenerateDeckWizardState) return;
     final wizard = state as GenerateDeckWizardState;
 
-    final request = wizard.toRequest();
+    final request = wizard.toRequest(event.reviewed);
+    final local = event.reviewed == null;
     emit(
       GenerateDeckInProgressState(
         deckName: wizard.name,
         language: wizard.language,
         collectedCards: 0,
-        totalCards: 50,
+        isLocalAi: local,
+        totalCards: local ? 50 : 100,
       ),
     );
 
@@ -122,7 +124,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     AppNotificationService().showProgressNotification(
       deckName: wizard.name,
       collectedCards: 0,
-      totalCards: 50,
+      totalCards: local ? 50 : 100,
     );
 
     try {
@@ -136,7 +138,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
                 language: wizard.language,
                 collectedCards: collected,
                 totalCards: total,
-                isLocalAi: true,
+                isLocalAi: local,
               ),
             );
           }
@@ -157,6 +159,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
         emit(
           GenerateDeckErrorState(
             result.errorMessage ?? 'Deck generation failed.',
+            result.issue,
           ),
         );
         AppNotificationService().showFailureNotification(
@@ -188,7 +191,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     ConfirmGenerationCompleted event,
     Emitter<GenerateDeckState> emit,
   ) {
-    // Return to initial or allow router to navigate
+    if (state is GenerateDeckInProgressState) return;
     emit(const GenerateDeckWizardState());
   }
 }

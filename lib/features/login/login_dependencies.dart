@@ -18,6 +18,7 @@ class LoginDependencies {
       TransferRepositoryImpl(
         profileDataSource: SettingsDependencies.profileDataSource,
         settingsDataSource: SettingsDependencies.settingsDataSource,
+        resetConnections: SettingsDependencies.onlineAi.reset,
       );
 
   static TransferBloc createTransferBloc({TransferRepository? repository}) {
@@ -36,6 +37,7 @@ class LoginDependencies {
       validateLoginInputUseCase: const ValidateLoginInputUseCase(),
       saveLoginProfileUseCase: SaveLoginProfileUseCase(
         SettingsDependencies.createProfileRepository(),
+        SettingsDependencies.onlineAi.reset,
       ),
     );
   }

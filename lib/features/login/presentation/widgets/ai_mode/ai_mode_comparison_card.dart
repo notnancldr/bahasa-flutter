@@ -40,32 +40,12 @@ class AiModeComparisonCard extends StatelessWidget {
         localSupport: true,
       ),
       _ComparisonRow(
-        featureName: l.ai_feature_faster_process,
-        onlineSupport: true,
-        localSupport: false,
-      ),
-      _ComparisonRow(
-        featureName: l.ai_feature_broader_context,
-        onlineSupport: true,
-        localSupport: false,
-      ),
-      _ComparisonRow(
-        featureName: l.ai_feature_more_accurate,
-        onlineSupport: true,
-        localSupport: false,
-      ),
-      _ComparisonRow(
         featureName: l.ai_feature_daily_limit,
         onlineSupport: true,
         localSupport: false,
       ),
       _ComparisonRow(
         featureName: l.ai_feature_requires_internet,
-        onlineSupport: true,
-        localSupport: false,
-      ),
-      _ComparisonRow(
-        featureName: l.ai_feature_data_training,
         onlineSupport: true,
         localSupport: false,
       ),

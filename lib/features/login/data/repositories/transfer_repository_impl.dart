@@ -22,7 +22,10 @@ class TransferRepositoryImpl implements TransferRepository {
   final DeckDbLoader _deckDbLoader;
   final Directory? _overrideStorageDirectory;
 
+  final Future<void> Function()? _resetConnections;
+
   TransferRepositoryImpl({
+    this._resetConnections,
     TransferServerBase? transferServer,
     ProfileLocalDataSource? profileDataSource,
     SettingsLocalDataSource? settingsDataSource,
@@ -108,6 +111,7 @@ class TransferRepositoryImpl implements TransferRepository {
           NotificationSettingsModel(isEnabled: notifications),
         );
       }
+      await _resetConnections?.call();
       await _profileDataSource.saveProfile(profileModel);
 
       return TransferValidationResult(

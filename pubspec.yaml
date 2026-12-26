@@ -1,7 +1,7 @@
 name: bahasa
 description: "Basa, offline-first flashcards and language practice."
 publish_to: 'none'
-version: 1.1.0+2
+version: 2.1.0+3
 
 environment:
   sdk: ^3.13.3
@@ -34,7 +34,8 @@ dependencies:
   mobile_scanner: ^7.4.2
   palette_generator_master: ^1.1.0
   flutter_litert_lm: ^0.3.0
-  google_generative_ai: ^0.4.7
+  http: ^1.6.0
+  flutter_secure_storage: ^10.0.0
   basic_utils: ^5.8.2
   crypto: ^3.0.8
 dev_dependencies:

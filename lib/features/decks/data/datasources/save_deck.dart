@@ -12,6 +12,7 @@ Future<void> saveDeck(
   required MainDbLoader mainLoader,
   required DeckDbLoader deckLoader,
   Directory? directory,
+  void Function()? beforeWrite,
 }) async {
   DeckDbLoader.validateId(deck.id);
   final cardIds = <String>{};
@@ -35,6 +36,7 @@ Future<void> saveDeck(
   final db = await mainLoader.openDatabase(overrideDirectory: directory);
   final now = DateTime.now().millisecondsSinceEpoch;
   try {
+    beforeWrite?.call();
     db.execute('ATTACH DATABASE ? AS target;', [path]);
     db.execute('BEGIN;');
     try {

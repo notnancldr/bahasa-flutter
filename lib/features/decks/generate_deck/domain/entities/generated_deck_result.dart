@@ -1,3 +1,5 @@
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
+
 /// Represents the outcome of the deck generation operation.
 class GeneratedDeckResult {
   /// Unique identifier of the created deck.
@@ -15,7 +17,12 @@ class GeneratedDeckResult {
   /// Error message if generation failed.
   final String? errorMessage;
 
+  final AiFailure? issue;
+  final bool partial;
+
   const GeneratedDeckResult({
+    this.issue,
+    this.partial = false,
     required this.deckId,
     required this.name,
     required this.cardCount,
@@ -23,13 +30,14 @@ class GeneratedDeckResult {
     this.errorMessage,
   });
 
-  factory GeneratedDeckResult.failure(String message) {
+  factory GeneratedDeckResult.failure(String message, [AiFailure? issue]) {
     return GeneratedDeckResult(
       deckId: '',
       name: '',
       cardCount: 0,
       isSuccess: false,
       errorMessage: message,
+      issue: issue,
     );
   }
 }

@@ -138,6 +138,8 @@ void main() {
       (e) => e is TransferServerComplete,
     );
 
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('app_online_providers', ['groq']);
     // 3. Sender sends data to receiver
     final transferResult = await senderDataSource.transferData(
       receiverCode: session.address,
@@ -147,6 +149,9 @@ void main() {
     final event = await fileReceivedCompleter;
     receivedFilePath = (event as TransferServerComplete).filePath;
 
+    final payload = await File(receivedFilePath).readAsString();
+    expect(payload, isNot(contains('app_online_providers')));
+    expect(payload, isNot(contains('basa.online.v1')));
     await receiverProfileSource.clearProfile();
     // 4. Receiver validates and restores
     final validation = await receiverRepository.validateTransferredFile(

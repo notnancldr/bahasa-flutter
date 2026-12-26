@@ -23,9 +23,22 @@ import 'package:bahasa/features/settings/presentation/bloc/account/account_bloc.
 import 'package:bahasa/features/settings/presentation/bloc/data_storage/data_storage_bloc.dart';
 import 'package:bahasa/features/settings/presentation/bloc/notification/notification_bloc.dart';
 import 'package:bahasa/features/settings/presentation/bloc/theme/theme_bloc.dart';
+import 'package:flutter/foundation.dart';
+
+import 'data/repositories/online_ai_repository_impl.dart';
+import 'domain/repositories/online_ai_repository.dart';
 
 /// Lightweight dependency factory for the Settings feature.
 class SettingsDependencies {
+  static bool get supportsOnlineAi =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  static final OnlineAiRepository onlineAi = OnlineAiRepositoryImpl(
+    enabled: supportsOnlineAi,
+  );
+
   static ProfileLocalDataSource? _profileDataSource;
   static SettingsLocalDataSource? _settingsDataSource;
   static DataStorageLocalDataSource? _dataStorageDataSource;
