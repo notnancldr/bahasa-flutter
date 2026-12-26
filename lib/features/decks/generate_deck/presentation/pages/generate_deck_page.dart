@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:async';
 
+import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
@@ -7,8 +10,8 @@ import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/core/widgets/step_page_switcher.dart';
 import 'package:bahasa/core/widgets/step_progress_header.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,15 +41,13 @@ class GenerateDeckPage extends StatelessWidget {
       return BlocProvider.value(value: bloc!, child: const _GenerateDeckView());
     }
 
-    try {
-      context.read<GenerateDeckBloc>();
+    if (context.read<GenerateDeckBloc?>() != null) {
       return const _GenerateDeckView();
-    } catch (_) {
-      return BlocProvider(
-        create: (_) => DecksDependencies.createGenerateDeckBloc(),
-        child: const _GenerateDeckView(),
-      );
     }
+    return BlocProvider(
+      create: (_) => DecksDependencies.createGenerateDeckBloc(),
+      child: const _GenerateDeckView(),
+    );
   }
 }
 
@@ -58,61 +59,56 @@ class _GenerateDeckView extends StatefulWidget {
 }
 
 class _GenerateDeckViewState extends State<_GenerateDeckView> {
-  late final SettingsRepository _settingsRepository;
-  bool _canGenerateOnline = true;
-  bool _isOnlineModel = true;
+  final _settings = SettingsDependencies.createSettingsRepository();
+  bool? _needsSetup;
   Timer? _timer;
-  Duration _remainingTime = Duration.zero;
+  String? _countdown;
 
   @override
   void initState() {
     super.initState();
-    _settingsRepository = SettingsDependencies.createSettingsRepository();
-    _checkLimitAndStartTimer();
+    _refreshAvailability();
   }
 
-  Future<void> _checkLimitAndStartTimer() async {
-    final aiModel = await _settingsRepository.getAiModelPreference();
-    final canGenerate = await _settingsRepository.canGenerateOnlineDeckToday();
+  Future<void> _refreshAvailability() async {
+    _timer?.cancel();
+    final mode = await _settings.getAiModelPreference();
+    final online = mode == AiModelType.online;
+    final needsSetup = switch (mode) {
+      AiModelType.disabled => true,
+      AiModelType.online => GeminiConfig.debugApiKey == null,
+      AiModelType.local =>
+        kIsWeb || !await ModelDownloadService().isModelDownloaded(),
+    };
+    final blocked =
+        !needsSetup && online && !await _settings.canGenerateOnlineDeckToday();
+    if (!mounted) return;
+    setState(() {
+      _needsSetup = needsSetup;
+      _countdown = null;
+    });
+    if (!blocked) return;
 
-    if (mounted) {
-      setState(() {
-        _isOnlineModel = aiModel == AiModelType.online;
-        _canGenerateOnline = canGenerate;
-      });
-    }
-
-    if (_isOnlineModel && !_canGenerateOnline) {
-      _updateRemainingTime();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        _updateRemainingTime();
-      });
-    }
-  }
-
-  void _updateRemainingTime() {
     final now = DateTime.now();
-    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
-    final remaining = nextMidnight.difference(now);
-
-    if (mounted) {
-      setState(() {
-        _remainingTime = remaining.isNegative ? Duration.zero : remaining;
-      });
+    final reset = DateTime(now.year, now.month, now.day + 1);
+    void tick() {
+      final remaining = reset.difference(DateTime.now());
+      if (remaining <= Duration.zero) {
+        _timer?.cancel();
+        setState(() => _countdown = null);
+        return;
+      }
+      setState(() => _countdown = remaining.toString().split('.').first);
     }
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    tick();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
-  }
-
-  String _formatTime(Duration d) {
-    final hours = d.inHours;
-    final minutes = d.inMinutes.remainder(60);
-    final seconds = d.inSeconds.remainder(60);
-    return '${hours}j ${minutes}m ${seconds}d';
   }
 
   @override
@@ -138,28 +134,29 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                   :final collectedCards,
                   :final totalCards,
                   :final isLocalAi,
-                ) => Column(
-                  children: [
-                    Text(
-                      l.deck_gen_progress_header,
-                      style: t.titleMedium?.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: c.onSurface,
+                ) =>
+                  Column(
+                    children: [
+                      Text(
+                        l.deck_gen_progress_header,
+                        style: t.titleMedium?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: c.onSurface,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: DeckGenerationProgressView(
-                        collectedCards: collectedCards,
-                        totalCards: totalCards,
-                        isLocalAi: isLocalAi,
-                        onRunInBackground: () => context.go(AppRoutes.deck),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: DeckGenerationProgressView(
+                          collectedCards: collectedCards,
+                          totalCards: totalCards,
+                          isLocalAi: isLocalAi,
+                          onRunInBackground: () => context.go(AppRoutes.deck),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 GenerateDeckErrorState(:final errorMessage) => Column(
                   children: [
                     Text(
@@ -196,8 +193,47 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
   ) {
     final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
     final isReviewStep = state.step == 4;
-    final isLimitBlocked = _isOnlineModel && !_canGenerateOnline;
-    final formattedTime = _formatTime(_remainingTime);
+    final formattedTime = _countdown;
+    if (_needsSetup == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_needsSetup!) {
+      return ListView(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CircleBackButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.deck);
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(l.deck_gen_appbar_title, style: t.headlineSmall),
+          const SizedBox(height: 12),
+          Text(
+            kIsWeb ? l.ai_webUnavailable : l.ai_setupRequired,
+            style: t.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+          EmbossedButton(
+            kIsWeb ? l.deck_import_title : l.settings_ai_title,
+            onPressed: () async {
+              if (kIsWeb) {
+                context.push(AppRoutes.deckImport);
+              } else {
+                await context.push(AppRoutes.settingsAi);
+                if (mounted) await _refreshAvailability();
+              }
+            },
+          ),
+        ],
+      );
+    }
 
     return PopScope(
       canPop: state.step == 0,
@@ -250,27 +286,23 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
           const SizedBox(height: 16),
 
           // Top Limit Banner if Online AI Limit Blocked
-          if (isLimitBlocked) ...[
+          if (formattedTime != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFDF2F2),
+                color: c.errorContainer,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFF87171), width: 1.2),
+                border: Border.all(color: c.error, width: 1.2),
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Symbols.schedule,
-                    size: 20,
-                    color: Color(0xFFDC2626),
-                  ),
+                  Icon(Symbols.schedule, size: 20, color: c.onErrorContainer),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       l.deck_gen_limit_reached_title(formattedTime),
                       style: t.bodySmall?.copyWith(
-                        color: const Color(0xFF991B1B),
+                        color: c.onErrorContainer,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                         height: 1.35,
@@ -288,6 +320,7 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
             child: isReviewStep
                 ? DeckGenerationReviewStep(
                     state: state,
+                    countdown: formattedTime,
                     onEditStep: (stepIdx) =>
                         bloc.add(JumpToStepRequested(stepIdx)),
                     onCreateDeck: () =>
@@ -336,10 +369,11 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                       ),
                       const SizedBox(height: 16),
                       EmbossedButton(
-                        isLimitBlocked
+                        formattedTime != null
                             ? l.deck_gen_limit_countdown_button(formattedTime)
                             : l.deck_continue,
-                        onPressed: (!isLimitBlocked && state.canProceedToNext)
+                        onPressed:
+                            (formattedTime == null && state.canProceedToNext)
                             ? () => bloc.add(const NextStepRequested())
                             : null,
                       ),

@@ -1,10 +1,12 @@
 /// Enum representing the AI model processing mode selected by the user.
 enum AiModelType {
+  disabled,
   online,
   local;
 
   /// Parses an [AiModelType] from a stored string value.
   static AiModelType fromStorage(String? value) {
+    if (value == 'disabled') return AiModelType.disabled;
     if (value == 'local') return AiModelType.local;
     return AiModelType.online;
   }
@@ -21,7 +23,7 @@ class ModelDownloadProgress {
   /// Total bytes downloaded so far.
   final int downloadedBytes;
 
-  /// Expected total bytes to download (e.g. 2.59GB = 2,781,102,080 bytes).
+  /// Expected total bytes to download.
   final int totalBytes;
 
   /// Status of the download.
@@ -40,14 +42,14 @@ class ModelDownloadProgress {
   /// Initial idle state.
   const ModelDownloadProgress.idle()
     : downloadedBytes = 0,
-      totalBytes = 2781102080,
+      totalBytes = 2481831936,
       status = ModelDownloadStatus.idle,
       errorMessage = null;
 
   /// Completed state.
   const ModelDownloadProgress.completed()
-    : downloadedBytes = 2781102080,
-      totalBytes = 2781102080,
+    : downloadedBytes = 2481831936,
+      totalBytes = 2481831936,
       status = ModelDownloadStatus.completed,
       errorMessage = null;
 
@@ -60,10 +62,10 @@ class ModelDownloadProgress {
   /// Percentage integer (0 to 100).
   int get percentage => (progressFraction * 100).round();
 
-  /// Formatted downloaded / total string (e.g. "90MB/2.59GB").
+  /// Use decimal storage units, as on the download button.
   String get formattedProgress {
-    final downloadedMb = (downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
-    final totalGb = (totalBytes / (1024 * 1024 * 1024)).toStringAsFixed(2);
-    return '${downloadedMb}MB/${totalGb}GB';
+    final downloadedMb = (downloadedBytes / 1000000).toStringAsFixed(0);
+    final totalMb = (totalBytes / 1000000).toStringAsFixed(0);
+    return '$downloadedMb / $totalMb MB';
   }
 }

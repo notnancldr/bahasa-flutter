@@ -42,7 +42,16 @@ void main() {
       // 4. Verify Start Transfer button exists
       expect(find.text('Start Transfer'), findsOneWidget);
 
-      // 5. Verify tapping Start Transfer triggers callback
+      await tester.tap(find.text('Start Transfer'));
+      expect(transferStarted, isFalse);
+      await tester.enterText(find.byType(TextField), '192.168.1.42');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('full address'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField),
+        '192.168.1.42:7000#Z0123456789ABCDEABCDEFGH.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Start Transfer'));
       expect(transferStarted, isTrue);
 

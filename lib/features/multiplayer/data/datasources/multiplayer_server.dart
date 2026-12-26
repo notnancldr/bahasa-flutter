@@ -1,6 +1,11 @@
+import 'package:bahasa/core/server/peer_tls.dart';
+import 'package:bahasa/core/utils/random_char.dart';
+import 'package:bahasa/core/constants/server_routes.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bahasa/core/errors/transfer_error.dart';
 import 'package:network_info_plus/network_info_plus.dart';
@@ -32,6 +37,9 @@ class MultiplayerServer {
   final NetworkInfo _networkInfo;
 
   HttpServer? _server;
+  String? _invitation;
+  String? _session;
+  Timer? _expiry;
   final _eventController = StreamController<MultiplayerServerEvent>.broadcast();
   final List<StreamController<String>> _sseClients = [];
 
@@ -66,7 +74,7 @@ class MultiplayerServer {
     return router;
   }
 
-  /// Starts the HTTP server on `0.0.0.0` at [port] and resolves local Wi-Fi IP.
+  /// Bind only to the Wi-Fi interface advertised to the other player.
   Future<String> start({required MultiplayerPlayer hostPlayer}) async {
     await stop();
     _hostPlayer = hostPlayer;
@@ -77,8 +85,31 @@ class MultiplayerServer {
     }
 
     final handler = _createHandler();
-    _server = await io.serve(handler.call, '0.0.0.0', port);
-    return ip;
+    final tls = await peerIdentity(ip);
+    final invitation = randomChar(transferCodeLength);
+    _invitation = invitation;
+    _server = await io.serve(
+      (request) {
+        final joining =
+            request.url.path == 'check' || request.url.path == 'api/join';
+        final token = joining ? _invitation : _session;
+        if (token == null ||
+            request.headers['authorization'] != 'Bearer $token') {
+          return Response.forbidden('Invalid session');
+        }
+        return handler.call(request);
+      },
+      ip,
+      port,
+      securityContext: tls.context,
+    );
+    _expiry = Timer(const Duration(minutes: 5), () {
+      if (_invitation == invitation) {
+        unawaited(stop());
+        _eventController.add(MultiplayerClientLeft());
+      }
+    });
+    return '$ip:${_server!.port}#$invitation.${tls.pin}';
   }
 
   /// Broadcasts updated state to all connected SSE clients.
@@ -105,27 +136,77 @@ class MultiplayerServer {
     _sseClients.removeWhere(toRemove.contains);
   }
 
+  Future<Map<String, dynamic>> _readMessage(Request request) async {
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in request.read().timeout(
+      const Duration(seconds: 10),
+    )) {
+      if (bytes.length + chunk.length > 16 * 1024) {
+        throw const FormatException();
+      }
+      bytes.add(chunk);
+    }
+    return jsonDecode(utf8.decode(bytes.takeBytes())) as Map<String, dynamic>;
+  }
+
   Future<Response> _handleJoin(Request request) async {
     try {
-      final bodyString = await request.readAsString();
-      final body = jsonDecode(bodyString) as Map<String, dynamic>;
+      final body = await _readMessage(request);
       final guesser = MultiplayerPlayer.fromJson(body);
+      if (guesser.isHost ||
+          guesser.id.isEmpty ||
+          guesser.id.length > 128 ||
+          guesser.name.trim().isEmpty ||
+          guesser.name.length > 64) {
+        throw const FormatException();
+      }
 
-      _eventController.add(MultiplayerClientJoined(guesser));
+      if (_invitation == null ||
+          request.headers['authorization'] != 'Bearer $_invitation') {
+        return Response.forbidden('Invitation expired');
+      }
+      _invitation = null;
+      _expiry?.cancel();
+      _session = randomChar(40);
+      final session = _session;
+      _expiry = Timer(const Duration(hours: 1), () {
+        if (_session == session) {
+          _session = null;
+          unawaited(stop());
+          _eventController.add(MultiplayerClientLeft());
+        }
+      });
+      _eventController.add(
+        MultiplayerClientJoined(
+          MultiplayerPlayer(
+            id: 'guesser_${randomChar(12)}',
+            name: guesser.name.trim(),
+            isHost: false,
+            badgeText: 'P2',
+          ),
+        ),
+      );
 
       return Response.ok(
-        jsonEncode({'success': true, 'host': _hostPlayer?.toJson()}),
-        headers: {'Content-Type': 'application/json'},
+        jsonEncode({
+          'success': true,
+          'token': _session,
+          'host': _hostPlayer?.toJson(),
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
       );
-    } catch (e) {
-      return Response.badRequest(
-        body: jsonEncode({'success': false, 'error': e.toString()}),
-      );
+    } catch (_) {
+      return Response.badRequest(body: 'Invalid message');
     }
   }
 
   Response _handleEvents(Request request) {
+    if (_sseClients.isNotEmpty) return Response(HttpStatus.tooManyRequests);
     final sseController = StreamController<String>();
+    sseController.onCancel = () => _sseClients.remove(sseController);
     _sseClients.add(sseController);
 
     // Push initial or latest state immediately upon connection
@@ -137,8 +218,6 @@ class MultiplayerServer {
       final payload = jsonEncode(guesserState.toJson());
       sseController.add('data: $payload\n\n');
     }
-
-    request.context['shelf.io.connection_info'];
 
     return Response.ok(
       sseController.stream.map((s) => utf8.encode(s)),
@@ -153,34 +232,53 @@ class MultiplayerServer {
 
   Future<Response> _handleAnswer(Request request) async {
     try {
-      final bodyString = await request.readAsString();
-      final body = jsonDecode(bodyString) as Map<String, dynamic>;
+      final body = await _readMessage(request);
       final answer = body['answer'] as String? ?? '';
 
+      if (_session == null ||
+          request.headers['authorization'] != 'Bearer $_session') {
+        return Response.forbidden('Session ended');
+      }
+      if (answer.isEmpty || answer.length > 1024) {
+        throw const FormatException();
+      }
       _eventController.add(MultiplayerGuesserAnswerReceived(answer));
 
       return Response.ok(
         jsonEncode({'success': true}),
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
       );
-    } catch (e) {
-      return Response.badRequest(
-        body: jsonEncode({'success': false, 'error': e.toString()}),
-      );
+    } catch (_) {
+      return Response.badRequest(body: 'Invalid message');
     }
   }
 
   Response _handleLeave(Request request) {
+    _expiry?.cancel();
+    _session = null;
+    for (final stream in _sseClients.toList()) {
+      unawaited(stream.close());
+    }
+    _sseClients.clear();
     _eventController.add(MultiplayerClientLeft());
     return Response.ok(
       jsonEncode({'success': true}),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     );
   }
 
   /// Stops server and closes client connections.
   Future<void> stop() async {
-    for (final client in _sseClients) {
+    _expiry?.cancel();
+    _session = null;
+    _invitation = null;
+    for (final client in _sseClients.toList()) {
       if (!client.isClosed) {
         await client.close();
       }

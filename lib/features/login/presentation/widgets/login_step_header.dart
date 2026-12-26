@@ -20,7 +20,8 @@ class LoginStepHeader extends StatelessWidget {
         SizedBox(height: 8),
         Text(
           description,
-          style: Theme.of(context).textTheme.labelMedium,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           textAlign: TextAlign.left,
         ),
       ],

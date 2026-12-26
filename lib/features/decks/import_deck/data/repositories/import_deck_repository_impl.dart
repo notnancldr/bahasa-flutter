@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
+import 'package:bahasa/features/decks/data/datasources/save_deck.dart';
 
 import '../../domain/entities/euy_deck.dart';
 import '../../domain/entities/euy_file_property.dart';
@@ -32,7 +35,7 @@ class ImportDeckRepositoryImpl implements ImportDeckRepository {
 
   @override
   Future<EuyFileProperty> getFileProperty(String filePath) async {
-    final name = filePath.split(Platform.pathSeparator).last;
+    final name = filePath.split(kIsWeb ? '/' : Platform.pathSeparator).last;
     final size = await _fileDataSource.getFileSizeFormatted(filePath);
     return EuyFileProperty(path: filePath, name: name, sizeFormatted: size);
   }
@@ -40,8 +43,8 @@ class ImportDeckRepositoryImpl implements ImportDeckRepository {
   @override
   Future<EuyValidationResult> validateFile(String filePath) async {
     try {
-      final deckModel = await _fileDataSource.readEuyFile(filePath);
       final size = await _fileDataSource.getFileSizeFormatted(filePath);
+      final deckModel = await _fileDataSource.readEuyFile(filePath);
       return EuyValidationResult.valid(
         deck: deckModel,
         fileSizeFormatted: size,
@@ -52,69 +55,10 @@ class ImportDeckRepositoryImpl implements ImportDeckRepository {
   }
 
   @override
-  Future<void> importDeck(EuyDeck deck) async {
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-
-    // 1. Insert or update deck in basa.sqlite
-    final mainDb = await _mainDbLoader.openDatabase(
-      overrideDirectory: _overrideStorageDirectory,
-    );
-    try {
-      final stmt = mainDb.prepare('''
-        INSERT OR REPLACE INTO decks (
-          id, name, language, difficulty, description, rolePlay,
-          explanationRolePlay, activeTime, lastStudiedAt, createdAt, updatedAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-      ''');
-      stmt.execute([
-        deck.id,
-        deck.name,
-        deck.language,
-        deck.difficulty,
-        deck.explanationRolePlay,
-        deck.rolePlay,
-        deck.explanationRolePlay,
-        0,
-        null,
-        nowMs,
-        nowMs,
-      ]);
-      stmt.close();
-    } finally {
-      mainDb.close();
-    }
-
-    // 2. Insert or update cards in deck_<uuid>.sqlite
-    final deckDb = await _deckDbLoader.openDeckDatabase(
-      deck.id,
-      overrideDirectory: _overrideStorageDirectory,
-    );
-    try {
-      final stmt = deckDb.prepare('''
-        INSERT OR REPLACE INTO cards (
-          idCard, defaultLanguage, translation, phoneticLang, audioPath,
-          additionalContext, reps, correctAnswer, finalScore, createdAt, updatedAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-      ''');
-
-      for (final card in deck.listCards) {
-        stmt.execute([
-          card.idCard,
-          card.defaultLanguage,
-          card.translation,
-          card.phoneticLang,
-          null,
-          card.additionalContext,
-          card.reps,
-          card.correctAnswer,
-          card.finalScore,
-          nowMs,
-          nowMs,
-        ]);
-      }
-      stmt.close();
-    } finally {
-      deckDb.close();
-    }
-  }
+  Future<void> importDeck(EuyDeck deck) => saveDeck(
+    deck,
+    mainLoader: _mainDbLoader,
+    deckLoader: _deckDbLoader,
+    directory: _overrideStorageDirectory,
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:bahasa/core/server/transfer_address.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/core/widgets/page_header.dart';
@@ -17,7 +18,7 @@ class ShareDataInputStep extends StatelessWidget {
 
   Future<void> _handleScanQr(BuildContext context) async {
     final scanned = await QrScannerModal.show(context);
-    if (scanned != null && scanned.trim().isNotEmpty) {
+    if (context.mounted && scanned != null && scanned.trim().isNotEmpty) {
       controller.text = scanned.trim();
     }
   }
@@ -25,7 +26,10 @@ class ShareDataInputStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: c.outline),
+    );
 
     return Column(
       children: [
@@ -63,27 +67,37 @@ class ShareDataInputStep extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: controller,
-                  decoration: InputDecoration(
-                    hintText: l.shareData_ipPlaceholder,
-                    filled: true,
-                    fillColor: isDark ? const Color(0xFF1E2630) : Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: c.outline, width: 1.2),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: c.outline, width: 1.2),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: c.primary, width: 1.5),
+                ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, value, _) => TextField(
+                    controller: controller,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (value) {
+                      if (parseTransferAddress(value) != null) {
+                        onStartTransfer();
+                      }
+                    },
+                    decoration: InputDecoration(
+                      hintText: l.shareData_ipPlaceholder,
+                      errorMaxLines: 3,
+                      errorText:
+                          value.text.isNotEmpty &&
+                              parseTransferAddress(value.text) == null
+                          ? l.shareData_invalidAddress
+                          : null,
+                      filled: true,
+                      fillColor: c.surfaceContainerLow,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      border: border,
+                      enabledBorder: border,
+                      focusedBorder: border.copyWith(
+                        borderSide: BorderSide(color: c.primary, width: 2),
+                      ),
                     ),
                   ),
                 ),
@@ -123,15 +137,19 @@ class ShareDataInputStep extends StatelessWidget {
           ),
         ),
 
-        // Bottom Start Button
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
           child: SizedBox(
             width: double.infinity,
-            child: EmbossedButton(
-              l.shareData_startButton,
-              type: EmbossedButtonType.filled,
-              onPressed: onStartTransfer,
+            child: ValueListenableBuilder(
+              valueListenable: controller,
+              builder: (context, value, _) => EmbossedButton(
+                l.shareData_startButton,
+                type: EmbossedButtonType.filled,
+                onPressed: parseTransferAddress(value.text) == null
+                    ? null
+                    : onStartTransfer,
+              ),
             ),
           ),
         ),

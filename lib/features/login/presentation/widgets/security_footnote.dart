@@ -1,4 +1,4 @@
-import 'package:bahasa/l10n/app_localizations.dart';
+import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
 class SecurityFootnote extends StatelessWidget {
@@ -6,20 +6,20 @@ class SecurityFootnote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-
-    return Opacity(
-      opacity: 0.5,
-      child: Column(
-        children: [
-          Icon(Icons.lock_open_outlined, size: 18),
-          Text(
+    final WidgetVars(:l, :t, :c) = WidgetVars.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.devices_outlined, size: 18, color: c.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
             l.securityFootnote,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12),
+            style: t.labelMedium,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

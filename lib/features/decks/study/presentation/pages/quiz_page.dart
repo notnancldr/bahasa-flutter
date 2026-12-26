@@ -166,22 +166,24 @@ class _QuizSessionView extends StatelessWidget {
                           color: Colors.black26,
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: QuizFeedbackSheet(
-                              question: currentQuestion,
-                              isCorrect:
-                                  feedbackStatus == QuizFeedbackStatus.correct,
-                              onContinue: () => context.read<QuizBloc>().add(
-                                const NextQuizQuestionEvent(),
-                              ),
-                            )
-                                .animate()
-                                .slideY(
-                                  begin: 1.0,
-                                  end: 0.0,
-                                  duration: 350.ms,
-                                  curve: Curves.easeOutCubic,
-                                )
-                                .fadeIn(duration: 200.ms),
+                            child:
+                                QuizFeedbackSheet(
+                                      question: currentQuestion,
+                                      isCorrect:
+                                          feedbackStatus ==
+                                          QuizFeedbackStatus.correct,
+                                      onContinue: () => context
+                                          .read<QuizBloc>()
+                                          .add(const NextQuizQuestionEvent()),
+                                    )
+                                    .animate()
+                                    .slideY(
+                                      begin: 1.0,
+                                      end: 0.0,
+                                      duration: 350.ms,
+                                      curve: Curves.easeOutCubic,
+                                    )
+                                    .fadeIn(duration: 200.ms),
                           ),
                         ).animate().fadeIn(duration: 200.ms),
                       ),

@@ -10,8 +10,13 @@ class CancelHostState extends TransferState {}
 class ListeningState extends TransferState {
   final String ipHost;
   final int repeat;
+  final String address;
 
-  ListeningState({required this.ipHost, required this.repeat});
+  ListeningState({
+    required this.ipHost,
+    required this.address,
+    required this.repeat,
+  });
 }
 
 class ReceiveState extends TransferState {

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:bahasa/core/server/transfer_payload.dart';
 import 'package:bahasa/core/server/transfer_server.dart';
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
@@ -9,7 +8,6 @@ import 'package:bahasa/features/settings/data/datasources/data_storage_local_dat
 import 'package:bahasa/features/settings/data/datasources/data_transfer_client.dart';
 import 'package:bahasa/features/settings/data/datasources/profile_local_data_source.dart';
 import 'package:bahasa/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:bahasa/features/settings/data/models/app_theme_mode_model.dart';
 import 'package:bahasa/features/settings/data/models/user_profile_model.dart';
 import 'package:bahasa/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,7 +57,11 @@ void main() {
     receiverProfileSource = ProfileLocalDataSourceImpl();
     receiverSettingsSource = SettingsLocalDataSourceImpl();
 
-    receiverServer = TransferServer(() async => receiverDir);
+    receiverServer = TransferServer(
+      tempDirectory: () async => receiverDir,
+      getAddress: () async => '127.0.0.1',
+      port: 0,
+    );
 
     receiverRepository = TransferRepositoryImpl(
       transferServer: receiverServer,
@@ -128,70 +130,9 @@ void main() {
       senderDeckDb.close();
     }
 
-    // 2. Start receiver server
-    try {
-      await receiverRepository.startServer();
-    } catch (_) {
-      // In environment without Wi-Fi interface, start() throws NoHostIp.
-      // In that case, we verify direct payload export and import.
-      final exportedPayload = TransferPayload(
-        exportedAt: DateTime.now(),
-        profile: (await senderProfileSource.getProfile()).toJson(),
-        settings: {
-          'themeMode': AppThemeModeModel.toStorage(
-            await senderSettingsSource.getThemeMode(),
-          ),
-        },
-        database: {
-          'decks': [
-            {
-              'id': deckId,
-              'name': 'Japanese N5',
-              'language': 'ja',
-              'difficulty': 'beginner',
-              'createdAt': 1700000000000,
-              'updatedAt': 1700000000000,
-            },
-          ],
-          'globalDailyActivity': [
-            {
-              'date': '2026-10-15',
-              'activeTime': 3600,
-              'cardsReviewed': 15,
-              'decksStudied': 1,
-            },
-          ],
-          'deckDatabases': {
-            deckId: {
-              'cards': [
-                {
-                  'idCard': 'card-jp-1',
-                  'defaultLanguage': 'Arigatou',
-                  'translation': 'Thank you',
-                  'createdAt': 1700000000000,
-                  'updatedAt': 1700000000000,
-                },
-              ],
-            },
-          },
-        },
-      );
-
-      final manualFile = File('${receiverDir.path}/manual_transfer.json');
-      await manualFile.writeAsString(exportedPayload.toJsonString());
-
-      final validation = await receiverRepository.validateTransferredFile(
-        manualFile.path,
-      );
-      expect(validation.isValid, isTrue);
-      expect(validation.username, 'alice_wanderer');
-
-      final restoredProfile = await receiverProfileSource.getProfile();
-      expect(restoredProfile.username, 'alice_wanderer');
-      return;
-    }
-
-    // Server started successfully on Wi-Fi IP
+    final ready = receiverServer.events.first;
+    await receiverRepository.startServer();
+    final session = await ready as TransferServerListening;
     String? receivedFilePath;
     final fileReceivedCompleter = receiverServer.events.firstWhere(
       (e) => e is TransferServerComplete,
@@ -199,13 +140,14 @@ void main() {
 
     // 3. Sender sends data to receiver
     final transferResult = await senderDataSource.transferData(
-      receiverCode: '127.0.0.1:7000',
+      receiverCode: session.address,
     );
     expect(transferResult.isSuccess, isTrue);
 
     final event = await fileReceivedCompleter;
     receivedFilePath = (event as TransferServerComplete).filePath;
 
+    await receiverProfileSource.clearProfile();
     // 4. Receiver validates and restores
     final validation = await receiverRepository.validateTransferredFile(
       receivedFilePath,
@@ -229,6 +171,15 @@ void main() {
       expect(rows.first['name'], 'Japanese N5');
     } finally {
       receiverMainDb.close();
+    }
+    final restored = await receiverDeckDbLoader.openDeckDatabase(deckId);
+    try {
+      expect(
+        restored.select('SELECT translation FROM cards').single['translation'],
+        'Thank you',
+      );
+    } finally {
+      restored.close();
     }
   });
 }

@@ -51,8 +51,16 @@ app.*.map.json
 .agents/
 
 .env
+*.p12
+*.jks
+*.keystore
+key.properties
+*.apk
 *.tar.gz
 *.zip
 *.litertlm
 *.bin
 *.jdk
+
+# Local architecture index
+**/graphify-out/

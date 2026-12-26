@@ -10,6 +10,8 @@ class InputState extends LoginState {
 
   final bool isUsernameValid;
   final bool isLanguageValid;
+  final bool saving;
+  final bool saveFailed;
 
   final LoginStep step;
 
@@ -18,6 +20,8 @@ class InputState extends LoginState {
     required this.language,
     required this.isUsernameValid,
     required this.isLanguageValid,
+    this.saving = false,
+    this.saveFailed = false,
     required this.step,
   });
 
@@ -26,6 +30,8 @@ class InputState extends LoginState {
     String? language,
     bool? isUsernameValid,
     bool? isLanguageValid,
+    bool? saving,
+    bool? saveFailed,
     LoginStep? step,
   }) {
     return InputState(
@@ -33,6 +39,8 @@ class InputState extends LoginState {
       language: language ?? this.language,
       isUsernameValid: isUsernameValid ?? this.isUsernameValid,
       isLanguageValid: isLanguageValid ?? this.isLanguageValid,
+      saving: saving ?? this.saving,
+      saveFailed: saveFailed ?? this.saveFailed,
       step: step ?? this.step,
     );
   }
@@ -46,12 +54,21 @@ class InputState extends LoginState {
         other.language == language &&
         other.isUsernameValid == isUsernameValid &&
         other.isLanguageValid == isLanguageValid &&
+        other.saving == saving &&
+        other.saveFailed == saveFailed &&
         other.step == step;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(username, language, isUsernameValid, isLanguageValid);
+  int get hashCode => Object.hash(
+    username,
+    language,
+    isUsernameValid,
+    isLanguageValid,
+    step,
+    saving,
+    saveFailed,
+  );
 }
 
 class DefaultLoginState extends InputState {

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'home_dashboard_state.dart';
+import '../../domain/entities/home_dashboard.dart';
 
 @immutable
 sealed class HomeState {
@@ -16,7 +16,7 @@ class HomeLoading extends HomeState {
 }
 
 class HomeLoaded extends HomeState {
-  final HomeDashboardState dashboard;
+  final HomeDashboard dashboard;
 
   const HomeLoaded(this.dashboard);
 }

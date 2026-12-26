@@ -25,8 +25,13 @@ class LocaleCubit extends Cubit<LanguageState> {
   static const _defaultLanguageCode = 'id';
   final ProfileRepository? _profileRepository;
 
-  LocaleCubit([this._profileRepository])
-    : super(const LanguageState(Locale(_defaultLanguageCode))) {
+  static Locale get _deviceLocale {
+    final language =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    return Locale(language == 'en' ? 'en' : _defaultLanguageCode);
+  }
+
+  LocaleCubit([this._profileRepository]) : super(LanguageState(_deviceLocale)) {
     _loadSavedLanguage();
   }
 
@@ -35,9 +40,11 @@ class LocaleCubit extends Cubit<LanguageState> {
 
     if (_profileRepository != null) {
       try {
-        final profile = await _profileRepository.getProfile();
-        if (profile.defaultLanguage.isNotEmpty) {
-          savedLanguage = profile.defaultLanguage;
+        if (await _profileRepository.hasProfile()) {
+          final profile = await _profileRepository.getProfile();
+          if (profile.defaultLanguage.isNotEmpty) {
+            savedLanguage = profile.defaultLanguage;
+          }
         }
       } catch (_) {
         // Fallback to SharedPreferences if profile is not yet available
@@ -49,10 +56,16 @@ class LocaleCubit extends Cubit<LanguageState> {
       savedLanguage = prefs.getString(_prefsKey);
     }
 
-    if (savedLanguage != null && savedLanguage != state.locale.languageCode) {
+    if (!isClosed &&
+        savedLanguage != null &&
+        savedLanguage != state.locale.languageCode) {
       emit(LanguageState(Locale(savedLanguage)));
     }
   }
+
+  /// Apply the choice immediately without writing a profile during sign-up.
+  void previewLanguage(String language) =>
+      emit(LanguageState(Locale(language)));
 
   /// Persists [language] and applies it as the active app locale immediately.
   Future<void> changeLanguage(String language) async {
@@ -77,6 +90,6 @@ class LocaleCubit extends Cubit<LanguageState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefsKey);
 
-    emit(const LanguageState(Locale(_defaultLanguageCode)));
+    emit(LanguageState(_deviceLocale));
   }
 }

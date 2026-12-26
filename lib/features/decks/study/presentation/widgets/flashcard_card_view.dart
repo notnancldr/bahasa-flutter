@@ -44,22 +44,37 @@ class _FlashcardCardViewState extends State<FlashcardCardView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.card.idCard == widget.card.idCard &&
         oldWidget.isFlipped != widget.isFlipped) {
-      _controller.toggleCard();
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.toggleCardWithoutAnimation();
+      } else {
+        _controller.toggleCard();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onFlip,
-      child: FlipCard(
-        key: ValueKey(widget.card.idCard),
-        controller: _controller,
-        flipOnTouch: false,
-        direction: FlipDirection.HORIZONTAL,
-        speed: 350,
-        front: _QuestionCardFace(card: widget.card),
-        back: _AnswerCardFace(card: widget.card),
+    return Semantics(
+      button: true,
+      liveRegion: true,
+      child: GestureDetector(
+        onTap: widget.onFlip,
+        child: FlipCard(
+          key: ValueKey(widget.card.idCard),
+          controller: _controller,
+          flipOnTouch: false,
+          direction: FlipDirection.HORIZONTAL,
+          speed: 350,
+          side: widget.isFlipped ? CardSide.BACK : CardSide.FRONT,
+          front: ExcludeSemantics(
+            excluding: widget.isFlipped,
+            child: _QuestionCardFace(card: widget.card),
+          ),
+          back: ExcludeSemantics(
+            excluding: !widget.isFlipped,
+            child: _AnswerCardFace(card: widget.card),
+          ),
+        ),
       ),
     );
   }
@@ -76,7 +91,12 @@ class _QuestionCardFace extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 330),
+      constraints: BoxConstraints(
+        minHeight: (MediaQuery.sizeOf(context).height * .39).clamp(
+          205.0,
+          330.0,
+        ),
+      ),
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -94,7 +114,7 @@ class _QuestionCardFace extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -114,27 +134,24 @@ class _QuestionCardFace extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: t.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: c.onSurfaceVariant,
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(
-                Symbols.cached,
-                size: 16,
-                color: c.onSurfaceVariant.withAlpha(180),
-              ),
+              Icon(Symbols.cached, size: 16, color: c.onSurfaceVariant),
               const SizedBox(width: 6),
               Text(
                 l.flashcard_tap_to_flip,
                 style: t.labelSmall?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: c.onSurfaceVariant.withAlpha(190),
+                  color: c.onSurfaceVariant,
                 ),
               ),
             ],
@@ -160,7 +177,12 @@ class _AnswerCardFace extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 330),
+      constraints: BoxConstraints(
+        minHeight: (MediaQuery.sizeOf(context).height * .39).clamp(
+          205.0,
+          330.0,
+        ),
+      ),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -198,7 +220,7 @@ class _AnswerCardFace extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: t.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: c.onSurfaceVariant,
                     ),
                   ),
                 ],

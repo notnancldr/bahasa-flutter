@@ -1,7 +1,10 @@
+import 'package:bahasa/core/storage/sqlite_platform.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/common.dart';
 
 /// Database loader utility for per-deck databases (`decks/deck_<uuid>.sqlite`).
 ///
@@ -28,6 +31,9 @@ class DeckDbLoader {
   Future<Directory> getDecksDirectory({Directory? overrideDirectory}) async {
     final rootDir = overrideDirectory ?? await getStorageDirectory();
     final decksDir = Directory('${rootDir.path}/$decksSubdirectory');
+    if (await FileSystemEntity.isLink(decksDir.path)) {
+      throw const FileSystemException('Invalid deck storage directory.');
+    }
     if (!await decksDir.exists()) {
       await decksDir.create(recursive: true);
     }
@@ -35,24 +41,52 @@ class DeckDbLoader {
   }
 
   /// Generates the database filename for a given [deckId].
-  static String formatDatabaseFileName(String deckId) => 'deck_$deckId.sqlite';
+  static final _id = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
+
+  static void validateId(Object? value) {
+    if (value is! String || !_id.hasMatch(value)) {
+      throw const FormatException('Invalid deck ID.');
+    }
+  }
+
+  static String formatDatabaseFileName(String deckId) {
+    validateId(deckId);
+    return 'deck_$deckId.sqlite';
+  }
 
   /// Opens the SQLite database connection for [deckId] and initializes its schema.
-  Future<Database> openDeckDatabase(
+  Future<CommonDatabase> openDeckDatabase(
     String deckId, {
     Directory? overrideDirectory,
   }) async {
+    final path = await databasePath(
+      deckId,
+      overrideDirectory: overrideDirectory,
+    );
+    final db = await openStore(path);
+    try {
+      initializeSchema(db);
+      return db;
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
+  }
+
+  Future<String> databasePath(
+    String deckId, {
+    Directory? overrideDirectory,
+  }) async {
+    final name = formatDatabaseFileName(deckId);
+    if (kIsWeb) return '/$name';
     final decksDir = await getDecksDirectory(
       overrideDirectory: overrideDirectory,
     );
-    final dbPath = '${decksDir.path}/${formatDatabaseFileName(deckId)}';
-    final db = sqlite3.open(dbPath);
-    initializeSchema(db);
-    return db;
+    return '${decksDir.path}/$name';
   }
 
   /// Initializes the SQLite schema for the deck database tables.
-  static void initializeSchema(Database db) {
+  static void initializeSchema(CommonDatabase db) {
     db.execute('PRAGMA foreign_keys = ON;');
 
     // Table: cards

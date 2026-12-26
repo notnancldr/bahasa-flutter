@@ -10,11 +10,7 @@ class BasaAppLogo extends StatelessWidget {
   final double borderRadius;
 
   /// Creates a [BasaAppLogo].
-  const BasaAppLogo({
-    super.key,
-    this.size = 64,
-    this.borderRadius = 16,
-  });
+  const BasaAppLogo({super.key, this.size = 64, this.borderRadius = 16});
 
   @override
   Widget build(BuildContext context) {

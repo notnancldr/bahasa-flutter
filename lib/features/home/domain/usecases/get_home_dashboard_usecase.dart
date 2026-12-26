@@ -1,4 +1,4 @@
-import '../../presentation/bloc/home_dashboard_state.dart';
+import '../entities/home_dashboard.dart';
 import '../repositories/home_repository.dart';
 
 /// Use case that orchestrates retrieval of the Home dashboard state.
@@ -7,5 +7,5 @@ class GetHomeDashboardUseCase {
 
   const GetHomeDashboardUseCase(this.repository);
 
-  Future<HomeDashboardState> call() => repository.getDashboardData();
+  Future<HomeDashboard> call() => repository.getDashboardData();
 }

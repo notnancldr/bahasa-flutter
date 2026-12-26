@@ -146,7 +146,7 @@ void main() {
       expect(find.text('ALAMAT PERANGKAT INI'), findsOneWidget);
       expect(
         find.text(
-          'Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.',
+          'Koneksi terenkripsi dengan QR undangan. Sambungkan kedua perangkat ke Wi-Fi tepercaya.',
         ),
         findsOneWidget,
       );

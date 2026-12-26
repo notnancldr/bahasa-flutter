@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
+import 'package:bahasa/features/decks/data/datasources/save_deck.dart';
 import 'package:bahasa/features/decks/generate_deck/data/datasources/gemini_deck_generator_datasource.dart';
 import 'package:bahasa/features/decks/generate_deck/data/datasources/local_gemma_deck_generator_datasource.dart';
 import 'package:bahasa/features/decks/import_deck/data/models/euy_deck_model.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';
 
@@ -54,11 +55,16 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
       final aiMode = await _settingsRepository.getAiModelPreference();
       final EuyDeckModel deck;
 
+      if (aiMode == AiModelType.disabled) {
+        return GeneratedDeckResult.failure(
+          'Select an AI model in Settings first.',
+        );
+      }
       if (aiMode == AiModelType.local) {
         final modelPath = await _downloadService.getModelPathIfAvailable();
         if (modelPath == null) {
           return GeneratedDeckResult.failure(
-            'Local AI model is not ready. Please download it first or switch to Online AI in Settings.',
+            'Local AI model is not ready. Download it in Settings first.',
           );
         }
 
@@ -77,11 +83,10 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
           );
         }
 
-        // Obtain developer-provided Gemini API key
-        final apiKey = GeminiConfig.developerGeminiApiKey;
-        if (!GeminiConfig.isConfigured) {
+        final apiKey = GeminiConfig.debugApiKey;
+        if (apiKey == null) {
           return GeneratedDeckResult.failure(
-            'Gemini API key is not configured by the developer. Please configure GEMINI_API_KEY in the .env file or pass --dart-define=GEMINI_API_KEY=your_key.',
+            'Online AI is unavailable. Please use the local model.',
           );
         }
 
@@ -92,9 +97,14 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
         );
       }
 
-      await _persistDeck(deck);
+      await saveDeck(
+        deck,
+        mainLoader: _mainDbLoader,
+        deckLoader: _deckDbLoader,
+        directory: _overrideStorageDirectory,
+      );
 
-      if (aiMode != AiModelType.local) {
+      if (aiMode == AiModelType.online) {
         await _settingsRepository.recordOnlineDeckGeneration();
       }
 
@@ -113,73 +123,9 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
           'Tidak ada koneksi internet. Silakan periksa koneksi Wi-Fi/Data seluler Anda atau gunakan AI Lokal (Offline) di Settings.',
         );
       }
-      return GeneratedDeckResult.failure(msg);
-    }
-  }
-
-  Future<void> _persistDeck(EuyDeckModel deck) async {
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-
-    // 1. Commit deck record to basa.sqlite
-    final mainDb = await _mainDbLoader.openDatabase(
-      overrideDirectory: _overrideStorageDirectory,
-    );
-    try {
-      final stmt = mainDb.prepare('''
-        INSERT OR REPLACE INTO decks (
-          id, name, language, difficulty, description, rolePlay,
-          explanationRolePlay, activeTime, lastStudiedAt, createdAt, updatedAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-      ''');
-      stmt.execute([
-        deck.id,
-        deck.name,
-        deck.language,
-        deck.difficulty,
-        deck.explanationRolePlay,
-        deck.rolePlay,
-        deck.explanationRolePlay,
-        0,
-        null,
-        nowMs,
-        nowMs,
-      ]);
-      stmt.close();
-    } finally {
-      mainDb.close();
-    }
-
-    // 2. Commit cards to deck_<uuid>.sqlite
-    final deckDb = await _deckDbLoader.openDeckDatabase(
-      deck.id,
-      overrideDirectory: _overrideStorageDirectory,
-    );
-    try {
-      final stmt = deckDb.prepare('''
-        INSERT OR REPLACE INTO cards (
-          idCard, defaultLanguage, translation, phoneticLang, audioPath,
-          additionalContext, reps, correctAnswer, finalScore, createdAt, updatedAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-      ''');
-
-      for (final card in deck.listCards) {
-        stmt.execute([
-          card.idCard,
-          card.defaultLanguage,
-          card.translation,
-          card.phoneticLang,
-          null,
-          card.additionalContext,
-          card.reps,
-          card.correctAnswer,
-          card.finalScore,
-          nowMs,
-          nowMs,
-        ]);
-      }
-      stmt.close();
-    } finally {
-      deckDb.close();
+      return GeneratedDeckResult.failure(
+        'Could not generate the deck. Please try again.',
+      );
     }
   }
 }

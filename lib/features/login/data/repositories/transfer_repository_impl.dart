@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bahasa/core/constants/server_routes.dart';
 import 'package:bahasa/core/server/base.dart';
 import 'package:bahasa/core/server/transfer_payload.dart';
 import 'package:bahasa/core/server/transfer_server.dart';
@@ -65,25 +66,6 @@ class TransferRepositoryImpl implements TransferRepository {
       );
     }
 
-    // If file is simulated error or doesn't exist (when not simulated dummy)
-    if (tempFilePath.contains('invalid') || tempFilePath.contains('error')) {
-      await cleanupTempFiles(tempFilePath);
-      return const TransferValidationResult(
-        isValid: false,
-        errorMessage: 'Corrupted data or transfer aborted.',
-      );
-    }
-
-    // Dummy / simulated fast-path
-    if (tempFilePath.contains('dummy') || tempFilePath.contains('simulated')) {
-      return const TransferValidationResult(
-        isValid: true,
-        username: 'nandaahmad',
-        defaultLanguage: 'id',
-        joinSince: '2026-01-01T00:00:00.000',
-      );
-    }
-
     final file = File(tempFilePath);
     if (!await file.exists()) {
       return const TransferValidationResult(
@@ -93,51 +75,40 @@ class TransferRepositoryImpl implements TransferRepository {
     }
 
     try {
-      final content = await file.readAsString();
-      final payload = TransferPayload.fromJsonString(content);
-
+      if (await file.length() > maxTransferBytes) throw const FormatException();
+      final payload = TransferPayload.fromJsonString(await file.readAsString());
       final username = payload.profile['username'] as String?;
-      final defaultLanguage =
+      final language =
           (payload.profile['default_language'] ??
                   payload.profile['defaultLanguage'])
               as String?;
-
       if (username == null ||
           username.trim().isEmpty ||
-          defaultLanguage == null ||
-          defaultLanguage.trim().isEmpty) {
-        await cleanupTempFiles(tempFilePath);
-        return const TransferValidationResult(
-          isValid: false,
-          errorMessage: 'Invalid profile data inside transferred file.',
+          username.length > 64 ||
+          language == null ||
+          !RegExp(r'^[a-zA-Z]{2}$').hasMatch(language)) {
+        throw const FormatException();
+      }
+      final profileModel = UserProfileModel.fromJson({
+        ...payload.profile,
+        'default_language': language,
+        'photo_path': null,
+      });
+      final theme = payload.settings['themeMode'] as String?;
+      final notifications = payload.settings['notificationsEnabled'] as bool?;
+      _validateDatabase(payload.database);
+      await _restoreDatabase(payload.database);
+      if (theme != null) {
+        await _settingsDataSource.saveThemeMode(
+          AppThemeModeModel.fromStorage(theme),
         );
       }
-
-      // 1. Restore Profile
-      final profileModel = UserProfileModel.fromJson(payload.profile);
-      await _profileDataSource.saveProfile(profileModel);
-
-      // 2. Restore Settings
-      if (payload.settings.isNotEmpty) {
-        final themeStr = payload.settings['themeMode'] as String?;
-        if (themeStr != null) {
-          await _settingsDataSource.saveThemeMode(
-            AppThemeModeModel.fromStorage(themeStr),
-          );
-        }
-        final notifEnabled = payload.settings['notificationsEnabled'] as bool?;
-        if (notifEnabled != null) {
-          await _settingsDataSource.saveNotificationSettings(
-            NotificationSettingsModel(isEnabled: notifEnabled),
-          );
-        }
+      if (notifications != null) {
+        await _settingsDataSource.saveNotificationSettings(
+          NotificationSettingsModel(isEnabled: notifications),
+        );
       }
-
-      // 3. Restore SQLite databases
-      await _restoreDatabase(payload.database);
-
-      // 4. Clean up temporary file after successful import
-      await cleanupTempFiles(tempFilePath);
+      await _profileDataSource.saveProfile(profileModel);
 
       return TransferValidationResult(
         isValid: true,
@@ -146,13 +117,76 @@ class TransferRepositoryImpl implements TransferRepository {
         joinSince: (profileModel.updatedAt ?? payload.exportedAt)
             .toIso8601String(),
       );
-    } catch (e) {
-      await cleanupTempFiles(tempFilePath);
-      return TransferValidationResult(
+    } catch (_) {
+      return const TransferValidationResult(
         isValid: false,
-        errorMessage: 'Failed to process transferred data: $e',
+        errorMessage: 'Invalid transfer or storage unavailable.',
       );
+    } finally {
+      await cleanupTempFiles(tempFilePath);
     }
+  }
+
+  // Validate all identifiers and row structures before opening any database.
+  void _validateDatabase(Map<String, dynamic> database) {
+    final ids = <String>{};
+    for (final deck in _rows(database, 'decks')) {
+      DeckDbLoader.validateId(deck['id']);
+      if (!ids.add(deck['id'] as String) ||
+          deck['name'] is! String ||
+          deck['language'] is! String ||
+          deck['difficulty'] is! String) {
+        throw const FormatException();
+      }
+    }
+    for (final row in _rows(database, 'globalDailyActivity')) {
+      if (row['date'] is! String) throw const FormatException();
+    }
+    final files = database['deckDatabases'] as Map<String, dynamic>? ?? {};
+    for (final entry in files.entries) {
+      if (!ids.contains(entry.key)) throw const FormatException();
+      final tables = entry.value as Map<String, dynamic>;
+      final cards = <String>{};
+      final sessions = <String>{};
+      final logs = <String>{};
+      for (final row in _rows(tables, 'cards')) {
+        if (row['defaultLanguage'] is! String ||
+            row['translation'] is! String ||
+            !cards.add(row['idCard'] as String)) {
+          throw const FormatException();
+        }
+      }
+      for (final row in _rows(tables, 'sessions')) {
+        if (row['gameType'] is! String ||
+            row['startedAt'] is! int ||
+            !sessions.add(row['idSession'] as String)) {
+          throw const FormatException();
+        }
+      }
+      for (final row in _rows(tables, 'logs')) {
+        if (!cards.contains(row['idCard']) ||
+            !sessions.contains(row['idSession']) ||
+            row['questionType'] is! String ||
+            row['timestamp'] is! int ||
+            !logs.add(row['idLog'] as String)) {
+          throw const FormatException();
+        }
+      }
+      for (final row in _rows(tables, 'dailyDeckStats')) {
+        if (row['date'] is! String) throw const FormatException();
+      }
+    }
+  }
+
+  List<Map<String, dynamic>> _rows(Map<String, dynamic> data, String key) {
+    final rows = data[key] as List<dynamic>? ?? [];
+    for (final row in rows) {
+      if (row is! Map<String, dynamic> ||
+          row.values.any((v) => v != null && v is! String && v is! num)) {
+        throw const FormatException();
+      }
+    }
+    return rows.cast<Map<String, dynamic>>();
   }
 
   Future<void> _restoreDatabase(Map<String, dynamic> dbPayload) async {
@@ -163,6 +197,7 @@ class TransferRepositoryImpl implements TransferRepository {
       overrideDirectory: _overrideStorageDirectory,
     );
     try {
+      mainDb.execute('BEGIN;');
       final decks = dbPayload['decks'] as List<dynamic>? ?? [];
       for (final d in decks) {
         final m = d as Map<String, dynamic>;
@@ -207,7 +242,9 @@ class TransferRepositoryImpl implements TransferRepository {
           ],
         );
       }
+      mainDb.execute('COMMIT;');
     } finally {
+      // Closing an uncommitted SQLite connection rolls back this database.
       mainDb.close();
     }
 
@@ -221,6 +258,7 @@ class TransferRepositoryImpl implements TransferRepository {
         overrideDirectory: _overrideStorageDirectory,
       );
       try {
+        deckDb.execute('BEGIN;');
         final cards = tables['cards'] as List<dynamic>? ?? [];
         for (final c in cards) {
           final m = c as Map<String, dynamic>;
@@ -236,7 +274,7 @@ class TransferRepositoryImpl implements TransferRepository {
               m['defaultLanguage'],
               m['translation'],
               m['phoneticLang'],
-              m['audioPath'],
+              null,
               m['additionalContext'],
               m['reps'] ?? 0,
               m['correctAnswer'] ?? 0,
@@ -309,6 +347,7 @@ class TransferRepositoryImpl implements TransferRepository {
             ],
           );
         }
+        deckDb.execute('COMMIT;');
       } finally {
         deckDb.close();
       }
@@ -323,7 +362,9 @@ class TransferRepositoryImpl implements TransferRepository {
         if (await file.exists()) {
           await file.delete();
         }
-      } catch (_) {}
+      } on FileSystemException {
+        // A cache cleanup error must not repeat a completed restore.
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import 'package:bahasa/core/theme/app_colors.dart';
+import 'package:bahasa/features/decks/presentation/widgets/period_segment.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
@@ -34,62 +34,20 @@ class ProgressPeriodToggle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _ToggleSegmentButton(
+            child: PeriodSegment(
               label: l.deck_progress_tab_month,
               isSelected: activeTab == DeckProgressPeriodTab.month,
               onPressed: () => onTabSelected(DeckProgressPeriodTab.month),
             ),
           ),
           Expanded(
-            child: _ToggleSegmentButton(
+            child: PeriodSegment(
               label: l.deck_progress_tab_year,
               isSelected: activeTab == DeckProgressPeriodTab.year,
               onPressed: () => onTabSelected(DeckProgressPeriodTab.year),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ToggleSegmentButton extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onPressed;
-
-  const _ToggleSegmentButton({
-    required this.label,
-    required this.isSelected,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final WidgetVars(:t, :c) = WidgetVars.of(context);
-
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: isSelected ? AppColors.primary : Colors.transparent,
-        foregroundColor: isSelected
-            ? AppColors.primaryDark
-            : c.onSurfaceVariant,
-        elevation: 0,
-        minimumSize: const Size.fromHeight(34),
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        side: isSelected
-            ? const BorderSide(color: AppColors.primaryDark, width: 1)
-            : BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      ),
-      child: Text(
-        label,
-        style: t.labelMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-          fontSize: 12,
-          color: isSelected ? AppColors.primaryDark : c.onSurfaceVariant,
-        ),
       ),
     );
   }

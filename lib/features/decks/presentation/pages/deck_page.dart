@@ -229,7 +229,9 @@ class _DeckCompilationViewState extends State<_DeckCompilationView> {
                   ),
 
                   // Floating Add Button (default mode)
-                  if (!isSelectionMode)
+                  if (!isSelectionMode &&
+                      state is DeckLoaded &&
+                      state.allDecks.isNotEmpty)
                     Positioned(
                       right: 20,
                       bottom: 20,
@@ -300,8 +302,9 @@ class _DeckBodyContent extends StatelessWidget {
     final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
 
     final genBlocState = context.watch<GenerateDeckBloc?>()?.state;
-    final genInProgress =
-        genBlocState is GenerateDeckInProgressState ? genBlocState : null;
+    final genInProgress = genBlocState is GenerateDeckInProgressState
+        ? genBlocState
+        : null;
 
     return switch (state) {
       DeckInitial() ||
@@ -328,7 +331,11 @@ class _DeckBodyContent extends StatelessWidget {
       ) =>
         (() {
           if (allDecks.isEmpty && genInProgress == null) {
-            return Center(child: HomeEmptyState(onCreateDeck: onAddDeck));
+            return Center(
+              child: SingleChildScrollView(
+                child: HomeEmptyState(onCreateDeck: onAddDeck),
+              ),
+            );
           }
 
           if (filteredDecks.isEmpty && genInProgress == null) {

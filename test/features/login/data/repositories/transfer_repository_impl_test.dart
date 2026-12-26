@@ -175,4 +175,80 @@ void main() {
       expect(result.isValid, isFalse);
     },
   );
+
+  test('a filename cannot bypass parsing or select a sample profile', () async {
+    final file = File('${tempDir.path}/dummy_simulated.json');
+    await file.writeAsString('not JSON');
+    final result = await repository.validateTransferredFile(file.path);
+    expect(result.isValid, isFalse);
+    expect(await file.exists(), isFalse);
+    expect(await profileDataSource.hasProfile(), isFalse);
+  });
+
+  test(
+    'unrecognized versions and unsafe deck IDs fail before saving',
+    () async {
+      for (final version in [1, 2]) {
+        final payload = TransferPayload(
+          version: version,
+          exportedAt: DateTime.now(),
+          profile: {'username': 'alice', 'default_language': 'id'},
+          settings: {'themeMode': 'dark'},
+          database: version == 1
+              ? {
+                  'deckDatabases': {'../bad': {}},
+                }
+              : {},
+        );
+        final file = File('${tempDir.path}/incoming.json');
+        await file.writeAsString(payload.toJsonString());
+        expect(
+          (await repository.validateTransferredFile(file.path)).isValid,
+          isFalse,
+        );
+        expect(await profileDataSource.hasProfile(), isFalse);
+        expect(
+          await settingsDataSource.getThemeMode(),
+          isNot(AppThemeMode.dark),
+        );
+        expect(await tempDir.list().isEmpty, isTrue);
+      }
+    },
+  );
+
+  test(
+    'invalid card data is rejected before deck metadata is written',
+    () async {
+      final payload = TransferPayload(
+        exportedAt: DateTime.now(),
+        profile: {'username': 'alice', 'default_language': 'id'},
+        settings: {},
+        database: {
+          'decks': [
+            {
+              'id': 'deck1',
+              'name': 'Test',
+              'language': 'en',
+              'difficulty': 'beginner',
+            },
+          ],
+          'deckDatabases': {
+            'deck1': {
+              'cards': [
+                {'idCard': 'x', 'translation': 'Test'},
+              ],
+            },
+          },
+        },
+      );
+      final file = File('${tempDir.path}/restore.json');
+      await file.writeAsString(payload.toJsonString());
+      expect(
+        (await repository.validateTransferredFile(file.path)).isValid,
+        isFalse,
+      );
+      expect(await profileDataSource.hasProfile(), isFalse);
+      expect(await tempDir.list().isEmpty, isTrue);
+    },
+  );
 }

@@ -94,4 +94,22 @@ void main() {
       await expectLater(dataSource.deleteAppData(), completes);
     });
   });
+
+  test(
+    'deletion preserves unrelated documents and unknown deck files',
+    () async {
+      final decks = await deckDbLoader.getDecksDirectory();
+      final other = File('${tempDir.path}/notes.txt');
+      final inside = File('${decks.path}/other.sqlite');
+      final legacy = File('${tempDir.path}/data/doc.txt');
+      for (final file in [other, inside, legacy]) {
+        await file.create(recursive: true);
+        await file.writeAsString('keep');
+      }
+      await dataSource.deleteAppData();
+      for (final file in [other, inside, legacy]) {
+        expect(await file.readAsString(), 'keep');
+      }
+    },
+  );
 }

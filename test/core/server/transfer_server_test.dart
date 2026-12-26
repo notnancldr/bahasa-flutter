@@ -1,87 +1,97 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bahasa/core/constants/server_routes.dart';
 import 'package:bahasa/core/server/transfer_server.dart';
+import 'package:bahasa/core/server/peer_tls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  late Directory tempDir;
+  late Directory temp;
   late TransferServer server;
-
+  late TransferServerListening session;
+  late HttpClient client;
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('transfer_server_test_');
-    server = TransferServer(() async => tempDir);
+    temp = await Directory.systemTemp.createTemp('transfer_server_');
+    server = TransferServer(
+      tempDirectory: () async => temp,
+      getAddress: () async => '127.0.0.1',
+      port: 0,
+    );
+    final ready = server.events.first;
+    await server.start();
+    session = await ready as TransferServerListening;
+    client = peerClient(
+      Uri.parse(
+        'https://127.0.0.1:${session.port}#${session.code}.${session.pin}',
+      ),
+    );
   });
 
   tearDown(() async {
+    client.close(force: true);
     await server.dispose();
-    if (await tempDir.exists()) {
-      await tempDir.delete(recursive: true);
-    }
+    await temp.delete(recursive: true);
   });
 
-  test('TransferServer starts and responds to /check and /transfer', () async {
-    // In unit test environment, getWifiIP() may return null or loopback.
-    // If start throws NoHostIp, we can test against shelf handler directly or test events.
-    try {
-      await server.start();
-    } catch (_) {
-      // If no Wi-Fi on machine/container, skip socket listening test
-      return;
-    }
+  Future<int> upload(
+    String? code, {
+    bool empty = false,
+    bool chunked = false,
+  }) async {
+    final request = await client.postUrl(
+      Uri.parse('https://127.0.0.1:${session.port}$receivePath'),
+    );
+    if (code != null) request.headers.set(transferHeader, code);
+    request.headers.contentType = ContentType.parse(
+      'multipart/form-data; boundary=BasaTest',
+    );
+    final bytes = utf8.encode(
+      '--BasaTest\r\n'
+      'Content-Disposition: form-data; name="file"; filename="dummy.json"\r\n'
+      'Content-Type: application/json\r\n\r\n'
+      '${empty ? '' : '{"version":1}'}\r\n--BasaTest--\r\n',
+    );
+    if (!chunked) request.contentLength = bytes.length;
+    request.add(bytes);
+    final response = await request.close();
+    await response.drain<void>();
+    return response.statusCode;
+  }
 
-    expect(server.isRunning, isTrue);
+  test('missing and wrong session codes leave storage untouched', () async {
+    expect(await upload(null), HttpStatus.forbidden);
+    expect(await upload('incorrect'), HttpStatus.forbidden);
+    expect(await temp.list().isEmpty, isTrue);
+  });
 
-    final client = HttpClient();
-    try {
-      // Test /check endpoint
-      final checkReq = await client.getUrl(
-        Uri.parse('http://127.0.0.1:7000/check'),
-      );
-      final checkRes = await checkReq.close();
-      expect(checkRes.statusCode, HttpStatus.ok);
-      final checkBody = await checkRes.transform(utf8.decoder).join();
-      expect(checkBody, 'OK');
+  test('accepted upload gets a local name and consumes the code', () async {
+    final completed = server.events.firstWhere(
+      (event) => event is TransferServerComplete,
+    );
+    final health =
+        await client.getUrl(
+            Uri.parse('https://127.0.0.1:${session.port}/check'),
+          )
+          ..followRedirects = false;
+    health.headers.set(transferHeader, session.code);
+    expect((await health.close()).statusCode, HttpStatus.ok);
+    expect(await upload(session.code), HttpStatus.ok);
+    final file = File((await completed as TransferServerComplete).filePath);
+    expect(
+      file.uri.pathSegments.last,
+      matches(r'^basa_[a-zA-Z0-9]{24}\.json$'),
+    );
+    expect(await file.readAsString(), '{"version":1}');
+    expect(await upload(session.code), HttpStatus.forbidden);
+  });
 
-      // Test /transfer endpoint with multipart form data
-      final completer = Completer<String>();
-      server.events.listen((event) {
-        if (event is TransferServerComplete) {
-          completer.complete(event.filePath);
-        }
-      });
-
-      const boundary = '----TestBoundary123';
-      final transferReq = await client.postUrl(
-        Uri.parse('http://127.0.0.1:7000/transfer'),
-      );
-      transferReq.headers.set(
-        HttpHeaders.contentTypeHeader,
-        'multipart/form-data; boundary=$boundary',
-      );
-
-      final payloadText = '{"version": 1, "profile": {"username": "test"}}';
-      final multipartBody =
-          '--$boundary\r\n'
-          'Content-Disposition: form-data; name="file"; filename="test_bundle.json"\r\n'
-          'Content-Type: application/json\r\n\r\n'
-          '$payloadText\r\n'
-          '--$boundary--\r\n';
-
-      transferReq.write(multipartBody);
-      final transferRes = await transferReq.close();
-      expect(transferRes.statusCode, HttpStatus.ok);
-
-      final savedPath = await completer.future.timeout(
-        const Duration(seconds: 5),
-      );
-      final savedFile = File(savedPath);
-      expect(await savedFile.exists(), isTrue);
-      final savedContent = await savedFile.readAsString();
-      expect(savedContent, payloadText);
-    } finally {
-      client.close(force: true);
-    }
+  test('missing length and empty file are rejected without residue', () async {
+    expect(
+      await upload(session.code, chunked: true),
+      HttpStatus.lengthRequired,
+    );
+    expect(await upload(session.code, empty: true), HttpStatus.badRequest);
+    expect(await temp.list().isEmpty, isTrue);
   });
 }

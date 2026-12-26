@@ -1,3 +1,5 @@
+import 'package:bahasa/core/utils/deck_db_loader.dart';
+
 import '../../domain/entities/euy_deck.dart';
 import 'euy_card_model.dart';
 
@@ -31,6 +33,7 @@ class EuyDeckModel extends EuyDeck {
       }
     }
 
+    DeckDbLoader.validateId(json['id']);
     final diff = json['difficulty'] as String;
     if (diff != 'beginner' && diff != 'intermediate' && diff != 'expert') {
       throw FormatException(

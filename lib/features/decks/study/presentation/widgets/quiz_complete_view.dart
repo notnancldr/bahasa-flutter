@@ -43,14 +43,14 @@ class QuizCompleteView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            l.flashcard_complete_title,
-            textAlign: TextAlign.center,
-            style: t.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w900,
-              fontSize: 26,
-              color: c.onSurface,
-            ),
-          )
+                l.flashcard_complete_title,
+                textAlign: TextAlign.center,
+                style: t.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 26,
+                  color: c.onSurface,
+                ),
+              )
               .animate()
               .slideY(
                 begin: 0.3,
@@ -76,17 +76,17 @@ class QuizCompleteView extends StatelessWidget {
             itemBuilder: (context, index) {
               final isCorrect = result.outcomes[index];
               return Center(
-                child: Icon(
-                  Symbols.star,
-                  fill: 1,
-                  size: 46,
-                  color: isCorrect
-                      ? const Color(0xFFFF6D00)
-                      : (Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFF37474F)
-                          : const Color(0xFFCFD8DC)),
-                ),
-              )
+                    child: Icon(
+                      Symbols.star,
+                      fill: 1,
+                      size: 46,
+                      color: isCorrect
+                          ? const Color(0xFFFF6D00)
+                          : (Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF37474F)
+                                : const Color(0xFFCFD8DC)),
+                    ),
+                  )
                   .animate()
                   .scale(
                     delay: (250 + index * 60).ms,
@@ -104,66 +104,66 @@ class QuizCompleteView extends StatelessWidget {
 
           // 2-column summary stats row
           IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.quiz_complete_score_value(
-                          result.correctCount,
-                          result.totalQuestions,
-                        ),
-                        style: t.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 20,
-                          color: c.onSurface,
-                        ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l.quiz_complete_score_value(
+                              result.correctCount,
+                              result.totalQuestions,
+                            ),
+                            style: t.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              color: c.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l.quiz_complete_correct_label,
+                            style: t.labelSmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: c.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l.quiz_complete_correct_label,
-                        style: t.labelSmall?.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: c.onSurfaceVariant,
-                        ),
+                    ),
+                    VerticalDivider(color: c.outline, width: 16, thickness: 1),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l.flashcard_complete_active_time_value(
+                              result.durationMinutes,
+                              result.durationSeconds,
+                            ),
+                            style: t.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              color: c.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l.flashcard_complete_active_time_label,
+                            style: t.labelSmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: c.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                VerticalDivider(color: c.outline, width: 16, thickness: 1),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.flashcard_complete_active_time_value(
-                          result.durationMinutes,
-                          result.durationSeconds,
-                        ),
-                        style: t.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 20,
-                          color: c.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l.flashcard_complete_active_time_label,
-                        style: t.labelSmall?.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: c.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          )
+              )
               .animate()
               .slideY(
                 begin: 0.3,
@@ -176,9 +176,9 @@ class QuizCompleteView extends StatelessWidget {
           const SizedBox(height: 24),
 
           EmbossedButton(
-            l.flashcard_complete_finish_button,
-            onPressed: onFinish,
-          )
+                l.flashcard_complete_finish_button,
+                onPressed: onFinish,
+              )
               .animate()
               .slideY(
                 begin: 0.4,

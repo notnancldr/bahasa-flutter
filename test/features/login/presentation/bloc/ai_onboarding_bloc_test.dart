@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_bloc.dart';
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_event.dart';
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_state.dart';
@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 class _FakeSettingsRepository implements SettingsRepository {
   AiModelType aiModelPreference = AiModelType.online;
   bool onboardingCompleted = false;
-  String? geminiApiKey;
 
   @override
   Future<AiModelType> getAiModelPreference() async => aiModelPreference;
@@ -29,14 +28,6 @@ class _FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setOnboardingCompleted(bool completed) async {
     onboardingCompleted = completed;
-  }
-
-  @override
-  Future<String?> getGeminiApiKey() async => geminiApiKey;
-
-  @override
-  Future<void> setGeminiApiKey(String apiKey) async {
-    geminiApiKey = apiKey;
   }
 
   @override
@@ -83,7 +74,7 @@ class _FakeModelDownloadService extends ModelDownloadService {
   }
 
   @override
-  Future<void> startDownload({String? downloadUrl}) async {
+  Future<void> startDownload() async {
     wasStartDownloadCalled = true;
   }
 
@@ -110,20 +101,49 @@ void main() {
       bloc.close();
     });
 
+    test(
+      'skipping AI completes onboarding without selecting the cloud',
+      () async {
+        final bloc = AiOnboardingBloc(
+          settingsRepository: settingsRepo,
+          downloadService: downloadService,
+        );
+        addTearDown(bloc.close);
+        final finished = bloc.stream.first;
+        bloc.add(const SkipAiEvent());
+        expect(
+          await finished,
+          isA<AiOnboardingFinishedState>().having(
+            (s) => s.chosenMode,
+            'chosenMode',
+            AiModelType.disabled,
+          ),
+        );
+        expect(settingsRepo.aiModelPreference, AiModelType.disabled);
+        expect(settingsRepo.onboardingCompleted, isTrue);
+        expect(downloadService.wasStartDownloadCalled, isFalse);
+      },
+    );
+
     test('ChooseOnlineAiEvent saves preference, completes onboarding, and emits finished', () async {
       final bloc = AiOnboardingBloc(
         settingsRepository: settingsRepo,
         downloadService: downloadService,
       );
 
+      final finished = bloc.stream.first;
       bloc.add(const ChooseOnlineAiEvent());
-      await Future<void>.delayed(Duration.zero);
+      await finished;
 
       expect(settingsRepo.aiModelPreference, equals(AiModelType.online));
       expect(settingsRepo.onboardingCompleted, isTrue);
       expect(
         bloc.state,
-        equals(const AiOnboardingFinishedState(AiModelType.online)),
+        isA<AiOnboardingFinishedState>().having(
+          (s) => s.chosenMode,
+          'chosenMode',
+          AiModelType.online,
+        ),
       );
 
       await bloc.close();

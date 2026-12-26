@@ -25,7 +25,7 @@ class NonReceiveStep extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PageHeader(title: "Transfer Profil"),
+              PageHeader(title: l.welcome_transfer_title),
               SizedBox(height: 8),
               Expanded(child: ScaleFadeSwitcher(child: _buildStep(state))),
             ],
@@ -56,10 +56,7 @@ class NonReceiveStep extends StatelessWidget {
         key: ValueKey("nonreceive-listening"),
         state: state,
       ),
-      StartHostState() => StartHostStep(
-        key: ValueKey("nonreceive-starthost"),
-        // state: NO STATE,
-      ),
+      StartHostState() => StartHostStep(key: ValueKey("nonreceive-starthost")),
       _ => Row(),
     };
   }

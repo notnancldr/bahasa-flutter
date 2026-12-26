@@ -98,7 +98,7 @@ class RecentActivityTile extends StatelessWidget {
                       style: t.bodySmall?.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF8A979D),
+                        color: c.onSurfaceVariant,
                       ),
                     ),
                   ],

@@ -1,4 +1,4 @@
-import 'package:bahasa/core/server/transfer_server.dart';
+import 'package:bahasa/core/server/transfer_events.dart';
 
 abstract class TransferServerBase {
   Stream<TransferServerEvent> get events;

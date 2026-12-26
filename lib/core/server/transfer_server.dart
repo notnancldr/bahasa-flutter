@@ -1,78 +1,38 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-
-import 'package:bahasa/core/constants/server_routes.dart';
-import 'package:bahasa/core/errors/transfer_error.dart';
-import 'package:bahasa/core/server/base.dart';
-import 'package:bahasa/core/utils/random_char.dart';
 
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
-import 'package:shelf_router/shelf_router.dart';
 import 'package:shelf_multipart/shelf_multipart.dart';
+import 'package:shelf_router/shelf_router.dart';
 
-import 'dart:developer' as developer;
+import '../constants/server_routes.dart';
+import '../errors/transfer_error.dart';
+import '../utils/random_char.dart';
+import 'base.dart';
+import 'peer_tls.dart';
+import 'transfer_events.dart';
 
-/// Events emitted by [TransferServer] while it runs.
-/// A Bloc (or anything else) subscribes to [TransferServer.events]
-/// to track status without touching the server internals.
-sealed class TransferServerEvent {}
+export 'transfer_events.dart';
 
-class TransferServerListening extends TransferServerEvent {
-  final String ipHost;
-  TransferServerListening(this.ipHost);
-}
-
-class TransferServerReceiving extends TransferServerEvent {
-  final String? ipOrigin;
-  final String fileName;
-  final int? fileSize;
-  final int progress;
-  TransferServerReceiving({
-    required this.ipOrigin,
-    required this.fileName,
-    required this.fileSize,
-    required this.progress,
-  });
-}
-
-class TransferServerComplete extends TransferServerEvent {
-  final String filePath;
-  TransferServerComplete(this.filePath);
-}
-
-class TransferServerCancelled extends TransferServerEvent {}
-
-class TransferServerError extends TransferServerEvent {
-  final Exception error;
-  TransferServerError(this.error);
-}
-
-/// Owns the Shelf HTTP server used for the local Wi-Fi file-transfer flow.
-/// Pure infrastructure — no Bloc/state imports here.
 class TransferServer implements TransferServerBase {
-  static const _progressInterval = Duration(milliseconds: 100);
-  static const _flushThreshold = 512 * 1024; // flush every 512 KB
-
-  final Future<Directory> Function()? _tempDirProvider;
-
-  /// Creates a [TransferServer] with an optional custom [tempDirProvider].
-  TransferServer([this._tempDirProvider]);
-
-  HttpServer? _server;
+  final Future<Directory> Function() _tempDirectory;
+  final Future<String?> Function() _getAddress;
+  final int _port;
   final _controller = StreamController<TransferServerEvent>.broadcast();
+  HttpServer? _server;
+  String? _code;
+  Timer? _expiry;
+  Future<Response>? _active;
 
-  // Track the in-flight transfer so cancel() can reach into it.
-  StreamSubscription<List<int>>? _activeSub;
-  IOSink? _activeSink;
-  String? _activeTempPath;
-  bool _cancelRequested = false;
-
-  Completer<Response>? _activeCompleter;
+  TransferServer({
+    Future<Directory> Function()? tempDirectory,
+    Future<String?> Function()? getAddress,
+    this._port = transferPort,
+  }) : _tempDirectory = tempDirectory ?? getTemporaryDirectory,
+       _getAddress = getAddress ?? (() => NetworkInfo().getWifiIP());
 
   @override
   Stream<TransferServerEvent> get events => _controller.stream;
@@ -81,32 +41,40 @@ class TransferServer implements TransferServerBase {
   bool get isRunning => _server != null;
 
   @override
-  bool get isReceiving => _activeSub != null;
-
-  Router _createHandler() {
-    final handler = Router();
-    handler.get(checkPath, (Request request) => Response.ok("OK"));
-    handler.post(receivePath, _receive);
-    return handler;
-  }
+  bool get isReceiving => _active != null;
 
   @override
   Future<void> start() async {
     await stop();
+    final ip = await _getAddress();
+    if (ip == null) throw NoHostIp();
+    final identity = await peerIdentity(ip);
+    final code = randomChar(transferCodeLength);
+    final router = Router()
+      ..get(checkPath, (Request request) => Response.ok('OK'))
+      ..post(receivePath, _receive);
 
-    developer.log("Starting server", name: "transfer.server");
-
-    final info = NetworkInfo();
-    final ip = await info.getWifiIP();
-    if (ip == null) {
-      final error = NoHostIp();
-      _controller.add(TransferServerError(error));
-      throw error;
-    }
-
-    final handler = _createHandler();
-    _server = await io.serve(handler.call, '0.0.0.0', 7000);
-    _controller.add(TransferServerListening(ip));
+    _server = await io.serve(
+      (request) {
+        if (_code != code || request.headers[transferHeader] != code) {
+          return Response.forbidden('Invalid session');
+        }
+        return router.call(request);
+      },
+      ip,
+      _port,
+      securityContext: identity.context,
+    );
+    _code = code;
+    _expiry = Timer(const Duration(minutes: 5), () {
+      if (_code == code && !isReceiving) {
+        unawaited(stop());
+        _controller.add(TransferServerError(TransferNotValid()));
+      }
+    });
+    _controller.add(
+      TransferServerListening(ip, _server!.port, code, identity.pin),
+    );
   }
 
   @override
@@ -114,51 +82,19 @@ class TransferServer implements TransferServerBase {
 
   @override
   Future<void> stop() async {
-    await _cleanupActiveTransfer(deleteFile: false);
-    await _server?.close();
+    _expiry?.cancel();
+    _code = null;
+    final server = _server;
     _server = null;
+    await server?.close(force: true);
+    await _active;
   }
 
-  /// Cancel the transfer currently in progress, if any. No-op if idle.
   @override
   Future<void> cancel() async {
-    if (_activeSub == null) return;
-    _cancelRequested = true;
-    final completer = _activeCompleter;
-    await _cleanupActiveTransfer(deleteFile: true);
-    _activeCompleter = null;
-    if (completer != null && !completer.isCompleted) {
-      completer.complete(
-        Response(
-          499,
-          body: jsonEncode({"success": false, "message": "Cancelled"}),
-        ),
-      );
-    }
+    if (!isReceiving) return;
+    await stop();
     _controller.add(TransferServerCancelled());
-  }
-
-  Future<void> _cleanupActiveTransfer({required bool deleteFile}) async {
-    await _activeSub?.cancel();
-    _activeSub = null;
-
-    try {
-      await _activeSink?.flush();
-    } catch (_) {}
-    try {
-      await _activeSink?.close();
-    } catch (_) {}
-    _activeSink = null;
-
-    if (deleteFile && _activeTempPath != null) {
-      final f = File(_activeTempPath!);
-      if (await f.exists()) {
-        try {
-          await f.delete();
-        } catch (_) {}
-      }
-    }
-    _activeTempPath = null;
   }
 
   @override
@@ -167,145 +103,80 @@ class TransferServer implements TransferServerBase {
     await _controller.close();
   }
 
-  Response _badRequest() {
-    final error = TransferNotValid();
-    _controller.add(TransferServerError(error));
-    return Response.badRequest(
-      body: jsonEncode({
-        "success": false,
-        "message": error.runtimeType.toString(),
-      }),
-    );
-  }
-
   Future<Response> _receive(Request request) async {
-    developer.log("Receiving", name: "transfer.server");
-
-    final multipart = request.formData();
-    if (multipart == null) return _badRequest();
-
-    final clientIp =
-        (request.context['shelf.io.connection_info'] as HttpConnectionInfo?)
-            ?.remoteAddress
-            .address;
-    final totalBytes = int.tryParse(request.headers['content-length'] ?? '');
-
-    Response? result;
-    await for (final data in multipart.formData) {
-      developer.log("[Form data] ${data.filename}", name: "transfer.server");
-      // Non-file fields, or anything after the first file: consume and skip.
-      if (result != null || data.filename == null) {
-        developer.log("[Form data] draining...", name: "transfer.server");
-        await data.part.drain<void>();
-        developer.log("[Form data] drained", name: "transfer.server");
-        continue;
-      }
-      developer.log("[Form data] saving...", name: "transfer.server");
-      result = await _saveFile(data, clientIp, totalBytes);
-      developer.log("[Form data] saved", name: "transfer.server");
-      if (_cancelRequested) break; // client is being dropped anyway
+    if (isReceiving) return Response(HttpStatus.conflict);
+    final length = request.contentLength;
+    if (length == null) return Response(HttpStatus.lengthRequired);
+    if (length > maxTransferBytes) {
+      return Response(HttpStatus.requestEntityTooLarge);
     }
-
-    return result ?? _badRequest();
+    try {
+      _active = _save(request, length);
+      return await _active!;
+    } finally {
+      _active = null;
+    }
   }
 
-  Future<Response> _saveFile(
-    FormData data,
-    String? clientIp,
-    int? totalBytes,
-  ) async {
-    final fileName = data.filename ?? 'unnamed_${randomChar(8)}';
-    final tempDir = _tempDirProvider != null
-        ? await _tempDirProvider()
-        : await getTemporaryDirectory();
-    final path = "${tempDir.path}/${randomChar(16)}_$fileName";
-    final sink = File(path).openWrite();
+  Future<Response> _save(Request request, int length) async {
+    File? partial;
+    try {
+      final body = request.read().timeout(const Duration(seconds: 30));
+      final multipart = request.change(body: body).formData();
+      if (multipart == null) throw const FormatException();
 
-    _activeSink = sink;
-    _activeTempPath = path;
-    _cancelRequested = false;
+      final origin =
+          request.context['shelf.io.connection_info'] as HttpConnectionInfo?;
+      var received = 0;
+      final clock = Stopwatch()..start();
+      void progress() {
+        _controller.add(
+          TransferServerReceiving(
+            ipOrigin: origin?.remoteAddress.address,
+            fileName: 'bahasa_transfer_bundle.json',
+            fileSize: length,
+            progress: received,
+          ),
+        );
+        clock.reset();
+      }
 
-    final completer = Completer<Response>();
-    _activeCompleter = completer;
-
-    var received = 0;
-    var unflushed = 0;
-    final clock = Stopwatch()..start();
-    var lastEmitMs = 0;
-
-    void emitProgress({bool force = false}) {
-      final now = clock.elapsedMilliseconds;
-      if (!force && now - lastEmitMs < _progressInterval.inMilliseconds) return;
-      lastEmitMs = now;
-      _controller.add(
-        TransferServerReceiving(
-          ipOrigin: clientIp,
-          fileName: fileName,
-          fileSize: totalBytes,
-          progress: received,
-        ),
-      );
-    }
-
-    emitProgress(force: true);
-
-    void reset() {
-      _activeSub = null;
-      _activeSink = null;
-      _activeTempPath = null;
-      _activeCompleter = null;
-    }
-
-    late final StreamSubscription<List<int>> sub;
-    sub = data.part.listen(
-      (chunk) {
-        sink.add(chunk);
-        received += chunk.length;
-        unflushed += chunk.length;
-        emitProgress();
-
-        // Backpressure: stop reading from the socket until the disk catches up.
-        if (unflushed >= _flushThreshold) {
-          unflushed = 0;
-          sub.pause();
-          sink.flush().catchError((_) {}).whenComplete(sub.resume);
+      await for (final part in multipart.formData) {
+        if (partial != null || part.name != 'file' || part.filename == null) {
+          throw const FormatException();
         }
-      },
-      onDone: () async {
+        final directory = await _tempDirectory();
+        partial = File('${directory.path}/basa_${randomChar(24)}.json');
+        await partial.create(exclusive: true);
+        final output = await partial.open(mode: FileMode.write);
         try {
-          await sink.flush();
-          await sink.close();
-          emitProgress(force: true);
-          _controller.add(TransferServerComplete(path));
-          if (!completer.isCompleted) {
-            completer.complete(
-              Response.ok(
-                jsonEncode({"success": true, "message": "File sent"}),
-              ),
-            );
-          }
-        } catch (e) {
-          _controller.add(TransferServerError(Exception(e.toString())));
-          if (!completer.isCompleted) {
-            completer.complete(
-              Response.internalServerError(body: e.toString()),
-            );
+          progress();
+          await for (final chunk in part.part) {
+            if (_code == null) throw TransferAborted();
+            received += chunk.length;
+            if (received > maxTransferBytes) throw const FormatException();
+            await output.writeFrom(chunk);
+            if (clock.elapsedMilliseconds >= 100) progress();
           }
         } finally {
-          reset();
+          await output.close();
         }
-      },
-      onError: (Object e) {
-        _controller.add(TransferServerError(Exception(e.toString())));
-        if (!completer.isCompleted) {
-          completer.complete(Response.internalServerError(body: e.toString()));
-        }
-        reset();
-      },
-      cancelOnError: true,
-    );
-    _activeSub = sub;
-
-    return completer.future;
+      }
+      if (partial == null || received == 0) throw const FormatException();
+      if (_code == null) throw TransferAborted();
+      _code = null;
+      progress();
+      _controller.add(TransferServerComplete(partial.path));
+      partial = null;
+      return Response.ok('{"success":true}');
+    } catch (_) {
+      if (_code != null) {
+        _code = null;
+        _controller.add(TransferServerError(TransferNotValid()));
+      }
+      return Response.badRequest(body: 'Invalid transfer');
+    } finally {
+      if (partial != null && await partial.exists()) await partial.delete();
+    }
   }
 }

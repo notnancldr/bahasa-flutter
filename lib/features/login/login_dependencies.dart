@@ -7,7 +7,7 @@ import 'package:bahasa/features/login/domain/usecases/start_transfer_server_usec
 import 'package:bahasa/features/login/domain/usecases/validate_transferred_file_usecase.dart';
 import 'package:bahasa/features/login/presentation/bloc/login/login_bloc.dart';
 import 'package:bahasa/features/login/presentation/bloc/transfer/transfer_bloc.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/login/presentation/bloc/ai_onboarding/ai_onboarding_bloc.dart';
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';

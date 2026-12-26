@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
 import 'package:bahasa/features/decks/domain/entities/deck_item.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/common.dart';
 
 import '../../domain/entities/deck_card_item.dart';
 import '../../domain/entities/deck_details_data.dart';
@@ -278,7 +278,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
     }
   }
 
-  List<DeckCardItem> _queryCards(Database deckDb) {
+  List<DeckCardItem> _queryCards(CommonDatabase deckDb) {
     final rows = deckDb.select('''
       SELECT idCard, defaultLanguage, translation, phoneticLang, additionalContext,
              reps, correctAnswer, finalScore
@@ -406,7 +406,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
   }
 
   List<WeakCardSummary> _queryWeakestCardsOverall(
-    Database deckDb,
+    CommonDatabase deckDb,
     List<DeckCardItem> cards,
   ) {
     if (cards.isEmpty) return const [];

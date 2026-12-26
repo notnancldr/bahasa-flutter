@@ -90,4 +90,21 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+
+  test('deck input is bounded before decoding JSON', () async {
+    final file = File('${tempDir.path}/large.euy');
+    final handle = await file.open(mode: FileMode.write);
+    await handle.truncate(EuyFileDataSourceImpl.maxBytes + 1);
+    await handle.close();
+    await expectLater(
+      dataSource.readEuyFile(file.path),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('8 MiB'),
+        ),
+      ),
+    );
+  });
 }

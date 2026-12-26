@@ -1,4 +1,5 @@
 import 'package:bahasa/core/utils/app_notification_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -115,10 +116,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
       ),
     );
 
-    // Keep CPU awake during background AI generation
-    try {
-      await WakelockPlus.enable();
-    } catch (_) {}
+    await _setWakeLock(true);
 
     // Initial system notification for progress
     AppNotificationService().showProgressNotification(
@@ -166,16 +164,23 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
           errorMessage: result.errorMessage ?? 'Deck generation failed.',
         );
       }
-    } catch (e) {
-      emit(GenerateDeckErrorState(e.toString()));
+    } catch (_) {
+      const message = 'Deck generation failed.';
+      emit(GenerateDeckErrorState(message));
       AppNotificationService().showFailureNotification(
         deckName: wizard.name,
-        errorMessage: e.toString(),
+        errorMessage: message,
       );
     } finally {
-      try {
-        await WakelockPlus.disable();
-      } catch (_) {}
+      await _setWakeLock(false);
+    }
+  }
+
+  Future<void> _setWakeLock(bool enabled) async {
+    try {
+      await WakelockPlus.toggle(enable: enabled);
+    } catch (error) {
+      debugPrint('Wake lock unavailable (${error.runtimeType}).');
     }
   }
 

@@ -9,8 +9,8 @@
     <img src="https://img.shields.io/badge/🌐_Visit_Website-bahasa--web.vercel.app-5889A2?style=for-the-badge&logoColor=white" alt="Visit Website" height="42" />
   </a>
   &nbsp;&nbsp;
-  <a href="https://github.com/notnancldr/bahasa-flutter/releases/download/v0.1.0/BASA.apk">
-    <img src="https://img.shields.io/badge/Download_on_GitHub-BASA.apk_(v0.1.0)-181717?style=for-the-badge&logo=github&logoColor=white" alt="Download on GitHub" height="42" />
+  <a href="https://github.com/notnancldr/bahasa-flutter/releases/latest">
+    <img src="https://img.shields.io/badge/Download_on_GitHub-BASA.apk-181717?style=for-the-badge&logo=github&logoColor=white" alt="Download on GitHub" height="42" />
   </a>
 </p>
 
@@ -24,6 +24,16 @@
 </div>
 
 ---
+
+## Contributor guide
+
+[Agent quick start](agent.md) · [Architecture](docs/ARSITEKTUR.md) · [Phase 1](docs/FASE-1.md) · [Security](docs/KEAMANAN.md) · [Audit results](docs/AUDIT.md)
+
+**Android v1.1.0 is for fresh installations.** A new signing key prevents an in-place update from v0.1.0. Keep your old installation if you need its local study data. Uninstalling it can erase that data. Profile transfer and multiplayer require the new protocol on both devices.
+
+To sign a release, configure the ignored `android/key.properties` locally with `storeFile` (absolute path), `storePassword`, `keyAlias` and `keyPassword`. Keep the keystore and passwords out of Git. Without these settings, Gradle leaves release builds unsigned. The ARM64 release command is `flutter build apk --release --target-platform android-arm64 --split-per-abi`.
+
+The linked website is maintained separately. This repository contains the native Flutter client. The `web/` folder alone does not make the native storage, networking and AI integrations browser-compatible.
 
 ## Overview
 
@@ -40,22 +50,22 @@
 - **Smart Recommendations:** Context-aware study reminders based on spaced review and recent activity.
 
 ### 🤖 Hybrid AI Deck Generation
-- **Cloud AI (Google Gemini 1.5 Flash):** Fast, cloud-assisted deck generation from custom user prompts.
-- **Local On-Device AI (Google Gemma 4-E4B via LiteRT-LM):** 100% private, offline, and unlimited deck generation running directly on device hardware using `flutter_litert_lm`.
+- **Cloud AI (Gemini):** Optional in debug builds with a development key. A server-side integration is required before enabling this in a release.
+- **Local On-Device AI (Gemma via LiteRT-LM):** After downloading the model, generate decks on compatible devices using `flutter_litert_lm`.
 - **Integrated Model Downloader:** Streamed background downloading and lifecycle management for local AI models directly in Settings.
 
 ### 👥 Cooperative Multiplayer ("Latihan Bersama")
-- **Zero-Cloud Local Wi-Fi Play:** 2-player cooperative study sessions connected directly via local Wi-Fi / Hotspot using an embedded Shelf HTTP server and Server-Sent Events (SSE).
+- **Zero-Cloud Local Wi-Fi Play:** 2-player cooperative study sessions connected directly via local Wi-Fi / Hotspot using an embedded TLS server and Server-Sent Events (SSE).
 - **QR Code Joining:** Instant room pairing with QR code generation and integrated camera scanning (`mobile_scanner`).
 - **Real-Time Co-Op Mechanics:** Simultaneous question answering, shared combo streaks, cooperative star score tallying, and session recaps.
 
 ### 📦 Deck Management & Import/Export
 - **Isolated SQLite Storage:** Every deck operates within its own SQLite database (`deck_<uuid>.sqlite`), ensuring clean data boundaries and snappy queries.
-- **Custom `.euy` Package Format:** Export and import flashcard decks as portable `.euy` archive files with metadata and card definitions.
+- **Deck import:** Open UTF-8 JSON `.euy` files up to 8 MiB.
 - **Batch Operations:** Multi-select deck deletion, search filtering, and flag palette dynamic theming.
 
 ### 📲 Peer-to-Peer Data Migration
-- Seamlessly migrate profile data, learning history, and all decks between devices over local Wi-Fi without needing cloud backups or third-party accounts.
+- On the receiving device, open profile transfer. In Share Data on the sender, scan the QR code or enter the entire address with its one-time code. Both devices need the updated protocol. The invitation QR pins an ephemeral TLS certificate. Keep it private and use a trusted private Wi-Fi network. Transfers are limited to 32 MiB including multipart framing. Verify the restored data on the receiving device.
 
 ### 🎨 Design & Experience
 - **Material 3 Design:** Carefully crafted UI supporting dynamic **Light**, **Dark**, and **System** themes.
@@ -66,7 +76,7 @@
 
 ## 🏗️ Architecture
 
-Bahasa adheres to **Clean Architecture** principles and the **BLoC (Business Logic Component)** design pattern:
+Basa groups code by feature and uses BLoC/Cubit for state management.
 
 ```text
 lib/
@@ -75,7 +85,7 @@ lib/
 │   ├── errors/                     # Failure definitions and error handling
 │   ├── localization/               # LocaleCubit and language switcher
 │   ├── router/                     # GoRouter configuration and route declarations
-│   ├── server/                     # Embedded Shelf HTTP server for P2P data transfer
+│   ├── server/                     # Embedded TLS server for pinned local P2P transfer
 │   ├── theme/                      # AppTheme (Light & Dark), semantic colors, and typography
 │   ├── utils/                      # Database loaders (MainDbLoader, DeckDbLoader) and helpers
 │   └── widgets/                    # Core reusable atomic UI widgets
@@ -96,7 +106,7 @@ lib/
 
 ### Layer Separation
 1. **Domain Layer:** Pure Dart containing Entities, Use Cases, and Repository Interfaces (strictly no UI or framework dependencies).
-2. **Data Layer:** Repository Implementations, Local Data Sources (SQLite via `sqlite3`, `sqlite3_flutter_libs`, `shared_preferences`), Models, and Network/Server sources.
+2. **Data Layer:** Repository Implementations, Local Data Sources (SQLite via `sqlite3`, `shared_preferences`), Models, and Network/Server sources.
 3. **Presentation Layer:** State management via BLoC/Cubit (`flutter_bloc`), modular screens/pages, and reusable UI components.
 
 ---
@@ -105,12 +115,12 @@ lib/
 
 | Category | Libraries / Tools |
 |---|---|
-| **Framework** | Flutter (SDK `^3.13.3`), Dart |
-| **State Management** | `flutter_bloc`, `hydrated_bloc` |
+| **Framework** | Flutter 3.47.4, Dart `^3.13.3` |
+| **State Management** | `flutter_bloc` |
 | **Navigation** | `go_router` |
-| **Local Persistence** | `sqlite3`, `sqlite3_flutter_libs`, `shared_preferences`, `path_provider` |
+| **Local Persistence** | `sqlite3`, `shared_preferences`, `path_provider` |
 | **Networking & P2P** | `shelf`, `shelf_router`, `shelf_multipart`, `network_info_plus`, SSE |
-| **Artificial Intelligence** | `google_generative_ai` (Gemini 1.5 Flash), `flutter_litert_lm` (Gemma 4-E4B) |
+| **Artificial Intelligence** | `google_generative_ai` (Gemini, debug only), `flutter_litert_lm` (Gemma) |
 | **UI, Assets & Icons** | `flutter_animate`, `material_symbols_icons`, `flutter_svg`, `country_flags` |
 | **Camera & QR** | `mobile_scanner`, `pretty_qr_code` |
 | **Palette Extraction** | `palette_generator_master` |
@@ -121,8 +131,8 @@ lib/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (`^3.13.3` or later)
-- [Dart SDK](https://dart.dev/get-dart)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (tested with 3.47.4)
+- [Dart SDK](https://dart.dev/get-dart) 3.13.3 or compatible
 - Android Studio / VS Code with Flutter extensions
 - Android device or emulator (Android 8.0+ recommended for LiteRT-LM support)
 
@@ -136,26 +146,18 @@ lib/
 
 2. **Install project dependencies:**
    ```bash
-   flutter pub get
+   flutter pub get --enforce-lockfile
    ```
 
-3. **Configure Environment Variables:**
-   Create a `.env` file in the project root (or copy from example):
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   ```
+3. **Generate localizations if you changed an ARB file**
 
-   Alternatively, pass the API key at build/run time:
    ```bash
-   flutter run --dart-define=GEMINI_API_KEY=your_gemini_api_key_here
+   flutter gen-l10n
    ```
 
-   > For full setup details, refer to [docs/GEMINI_SETUP.md](docs/GEMINI_SETUP.md).
+4. **Optional local Gemini development**
 
-4. **Run Code Generation & Localizations (if needed):**
-   ```bash
-   dart run build_runner build --delete-conflicting-outputs
-   ```
+   Only for a private debug build, copy `.env.example` to `.env`, set a disposable development key and use `flutter run --dart-define-from-file=.env`. Keep this file outside version control and never distribute a build containing that key. The default setup requires no credentials.
 
 5. **Launch the application:**
    ```bash
@@ -178,7 +180,7 @@ flutter analyze
 
 Format code according to Dart conventions:
 ```bash
-dart format .
+dart format lib test
 ```
 
 ---

@@ -195,14 +195,14 @@ class _MultiplayerRoomPageState extends State<MultiplayerRoomPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text(
                       ipHost,
-                      style: t.titleLarge?.copyWith(
+                      style: t.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        fontSize: 22,
+                        fontSize: 14,
                       ),
                     ),
                     OutlinedButton.icon(
@@ -300,7 +300,7 @@ class _MultiplayerRoomPageState extends State<MultiplayerRoomPage> {
                     ],
                   ),
                   child: PrettyQrView.data(
-                    data: 'http://$ipHost:7001',
+                    data: ipHost,
                     decoration: const PrettyQrDecoration(
                       shape: PrettyQrSmoothSymbol(),
                     ),

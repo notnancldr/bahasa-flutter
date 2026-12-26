@@ -67,13 +67,13 @@ class MultiplayerCompletePage extends StatelessWidget {
 
                     // Header
                     Text(
-                      l.multiplayer_complete_title,
-                      textAlign: TextAlign.center,
-                      style: t.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 24,
-                      ),
-                    )
+                          l.multiplayer_complete_title,
+                          textAlign: TextAlign.center,
+                          style: t.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 24,
+                          ),
+                        )
                         .animate()
                         .slideY(
                           begin: 0.3,
@@ -88,9 +88,9 @@ class MultiplayerCompletePage extends StatelessWidget {
 
                     // Star grid (10 questions)
                     MultiplayerStarGrid(
-                      outcomes: outcomes,
-                      totalQuestions: totalQuestions,
-                    )
+                          outcomes: outcomes,
+                          totalQuestions: totalQuestions,
+                        )
                         .animate()
                         .scale(
                           delay: 250.ms,
@@ -111,70 +111,70 @@ class MultiplayerCompletePage extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     Row(
-                      children: [
-                        // Jawaban Tepat
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                l.multiplayer_complete_correct_count(
-                                  correctCount,
-                                  totalQuestions,
-                                ),
-                                style: t.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 20,
-                                ),
+                          children: [
+                            // Jawaban Tepat
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    l.multiplayer_complete_correct_count(
+                                      correctCount,
+                                      totalQuestions,
+                                    ),
+                                    style: t.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l.multiplayer_complete_correct_label,
+                                    style: t.bodySmall?.copyWith(
+                                      color: isDark
+                                          ? const Color(0xFF94A3B8)
+                                          : const Color(0xFF64748B),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l.multiplayer_complete_correct_label,
-                                style: t.bodySmall?.copyWith(
-                                  color: isDark
-                                      ? const Color(0xFF94A3B8)
-                                      : const Color(0xFF64748B),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                            ),
 
-                        // Vertical separator
-                        Container(
-                          width: 1,
-                          height: 36,
-                          color: isDark
-                              ? const Color(0xFF2E3846)
-                              : const Color(0xFFE2E8F0),
-                        ),
+                            // Vertical separator
+                            Container(
+                              width: 1,
+                              height: 36,
+                              color: isDark
+                                  ? const Color(0xFF2E3846)
+                                  : const Color(0xFFE2E8F0),
+                            ),
 
-                        // Waktu Aktif Sesi
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                durationText,
-                                style: t.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 20,
-                                ),
+                            // Waktu Aktif Sesi
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    durationText,
+                                    style: t.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l.multiplayer_complete_time_label,
+                                    style: t.bodySmall?.copyWith(
+                                      color: isDark
+                                          ? const Color(0xFF94A3B8)
+                                          : const Color(0xFF64748B),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l.multiplayer_complete_time_label,
-                                style: t.bodySmall?.copyWith(
-                                  color: isDark
-                                      ? const Color(0xFF94A3B8)
-                                      : const Color(0xFF64748B),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
+                            ),
+                          ],
+                        )
                         .animate()
                         .slideY(
                           begin: 0.3,
@@ -189,18 +189,18 @@ class MultiplayerCompletePage extends StatelessWidget {
 
                     // Kembali Button
                     SizedBox(
-                      width: double.infinity,
-                      child: EmbossedButton(
-                        l.multiplayer_back_button,
-                        type: EmbossedButtonType.filled,
-                        onPressed: () {
-                          context.read<MultiplayerBloc>().add(
-                            const LeaveMultiplayerEvent(),
-                          );
-                          context.go(AppRoutes.multiplayer);
-                        },
-                      ),
-                    )
+                          width: double.infinity,
+                          child: EmbossedButton(
+                            l.multiplayer_back_button,
+                            type: EmbossedButtonType.filled,
+                            onPressed: () {
+                              context.read<MultiplayerBloc>().add(
+                                const LeaveMultiplayerEvent(),
+                              );
+                              context.go(AppRoutes.multiplayer);
+                            },
+                          ),
+                        )
                         .animate()
                         .slideY(
                           begin: 0.4,

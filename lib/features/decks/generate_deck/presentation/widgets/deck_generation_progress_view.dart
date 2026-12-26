@@ -72,7 +72,10 @@ class DeckGenerationProgressView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
             isLocalAi && collectedCards > 0
-                ? l.deck_gen_cards_collected_progress(collectedCards, totalCards)
+                ? l.deck_gen_cards_collected_progress(
+                    collectedCards,
+                    totalCards,
+                  )
                 : l.deck_gen_progress_subtitle,
             style: t.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,

@@ -1,4 +1,4 @@
-import 'package:bahasa/core/server/transfer_server.dart';
+import 'package:bahasa/core/server/transfer_events.dart';
 import 'package:bahasa/features/login/domain/entities/transfer_validation_result.dart';
 
 abstract class TransferRepository {

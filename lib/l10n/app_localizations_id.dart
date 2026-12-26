@@ -13,56 +13,51 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'BASA';
 
   @override
-  String get welcome_startUsing => 'Mulai Gunakan';
+  String get welcome_startUsing => 'Selamat datang di Basa';
 
   @override
   String get welcome_description =>
-      'Pilih cara Anda memulai pembelajaran hari ini.';
+      'Belajar kosakata lewat kartu dan kuis singkat.';
 
   @override
-  String get welcome_newProfile_title => 'Buat Profil Baru';
+  String get welcome_newProfile_title => 'Buat profil';
 
   @override
   String get welcome_newProfile_description =>
-      'Mulai dari awal dengan profil baru.';
+      'Pilih nama dan bahasa aplikasi.';
 
   @override
-  String get welcome_transfer_title => 'Pindahkan Profil Lama';
+  String get welcome_transfer_title => 'Pindahkan profil';
 
   @override
-  String get welcome_transfer_description =>
-      'Pindahkan profil dari perangkat lama Anda.';
+  String get welcome_transfer_description => 'Ambil data dari perangkat lama.';
 
   @override
-  String get welcome_nextButton => 'Mulai Sekarang';
+  String get newProfile_title => 'Profil baru';
 
   @override
-  String get newProfile_title => 'Registrasi Profil';
-
-  @override
-  String get newProfile_step_username_title => 'Masukkan Username';
+  String get newProfile_step_username_title => 'Pilih nama pengguna';
 
   @override
   String get newProfile_step_username_description =>
-      'Nama ini akan digunakan sebagai tampilan akun belajar Anda di perangkat ini';
+      'Nama ini akan terlihat di profilmu.';
 
   @override
-  String get newProfile_step_username_fieldName => 'Username';
+  String get newProfile_step_username_fieldName => 'Nama pengguna';
 
   @override
-  String get newProfile_step_username_fieldPlaceholder =>
-      'Masukkan username...';
+  String get newProfile_step_username_fieldPlaceholder => 'Misalnya, rani.23';
 
   @override
   String get newProfile_step_username_fieldHint =>
-      'Dapat menggunakan huruf, angka, atau tanda titik.';
+      '3–20 karakter. Gunakan A–Z, a–z atau angka. Pisahkan dengan satu titik jika perlu.';
 
   @override
-  String get newProfile_step_language_title => 'Pilih Bahasa Utama';
+  String get newProfile_step_language_title => 'Bahasa aplikasi';
 
   @override
   String get newProfile_step_language_description =>
-      'Bahasa ini akan digunakan sebagai bahasa utama navigasi dan pengantar latihan.';
+      'Pilih bahasa menu dan petunjuk. Bahasa yang dipelajari bisa berbeda.';
 
   @override
   String get newProfile_step_language_search => 'Cari bahasa...';
@@ -74,25 +69,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get newProfile_saveButton => 'Simpan';
 
   @override
-  String get newProfile_complete_title => 'Profil Berhasil Dibuat';
+  String get newProfile_saving => 'Menyimpan…';
 
   @override
-  String get newProfile_complete_description =>
-      'Profilmu sudah siap digunakan. Mari lanjutkan pengalaman belajarmu dengan tenang.';
+  String get newProfile_saveError => 'Profil belum tersimpan. Coba lagi.';
 
   @override
-  String get securityFootnote =>
-      'Profil Anda tersimpan aman di perangkat ini tanpa kata sandi';
+  String get newProfile_complete_title => 'Profilmu sudah siap';
+
+  @override
+  String get securityFootnote => 'Profil disimpan di perangkat ini.';
 
   @override
   String get transfer_listening_title => 'Menunggu Perangkat Lain';
 
   @override
   String get transfer_listening_description =>
-      'Buka [NAMA_APLIKASI :v] di perangkat lama, lalu masukkan alamat berikut untuk memulai pemindahan profil.';
+      'Buka Bagikan Data di Basa pada perangkat lama. Pindai kode QR atau masukkan alamat lengkap.';
 
   @override
-  String get transfer_listening_address => 'Alamat Perangkat Ini';
+  String get transfer_listening_address => 'Alamat dan kode sekali pakai';
 
   @override
   String get transfer_listening_aboveQr => 'atau pindai kode ini';
@@ -103,7 +99,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get transfer_listening_note =>
-      'Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.';
+      'Transfer memakai TLS dan verifikasi sertifikat pada QR. Gunakan Wi-Fi tepercaya dan rahasiakan kode undangan.';
 
   @override
   String get transfer_receive_name => 'Penerimaan Berkas';
@@ -146,12 +142,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Proses pemindahan terputus sebelum semua data profil Anda selesai disalin ke perangkat ini.';
 
   @override
-  String get transfer_error_cleanup_title =>
-      'Data yang gagal sudah kami hapus dari perangkat ini.';
+  String get transfer_error_cleanup_title => 'Periksa perangkat penerima';
 
   @override
   String get transfer_error_cleanup_description =>
-      'Penyimpanan lokal perangkat tetap bersih dan aman.';
+      'Periksa profil dan deck sebelum mencoba lagi.';
 
   @override
   String get transfer_complete_title => 'Profil Berhasil Dipindahkan';
@@ -423,17 +418,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get data_deleteData_subtitle => 'Hapus seluruh riwayat dan progres';
 
   @override
+  String get shareData_invalidAddress =>
+      'Masukkan alamat lengkap, kode satu kali, dan pin sertifikat pada QR penerima.';
+
+  @override
+  String get shareData_sent =>
+      'Berkas terkirim. Periksa data di perangkat penerima.';
+
+  @override
   String get shareData_title => 'Bagikan Data';
 
   @override
   String get shareData_subtitle =>
-      'Masukkan IP dari perangkat penerima untuk mengirim data.';
+      'Pindai QR atau masukkan alamat lengkap penerima. Transfer terenkripsi dengan sertifikat sesi. Gunakan Wi-Fi tepercaya.';
 
   @override
-  String get shareData_ipLabel => 'Alamat IP Penerima';
+  String get shareData_ipLabel => 'Alamat dan kode penerima';
 
   @override
-  String get shareData_ipPlaceholder => 'Masukkan alamat IP...';
+  String get shareData_ipPlaceholder => '192.168.1.2:7000#…';
 
   @override
   String get shareData_startButton => 'Mulai Transfer';
@@ -503,16 +506,98 @@ class AppLocalizationsId extends AppLocalizations {
   String get deleteData_success_homeButton => 'Kembali ke Beranda';
 
   @override
-  String get home_consecutiveDays => 'Hari Beruntun';
+  String get tour_replay => 'Lihat panduan';
+
+  @override
+  String get tour_skip => 'Lewati';
+
+  @override
+  String get tour_next => 'Lanjut';
+
+  @override
+  String get tour_ok => 'OK';
+
+  @override
+  String get tour_startTitle => 'Coba lima kartu';
+
+  @override
+  String get tour_startHint =>
+      'Simpan deck pertama, lalu ketuk kartu untuk melihat artinya.';
+
+  @override
+  String get tour_reviewTitle => 'Lanjut belajar';
+
+  @override
+  String get tour_reviewHint =>
+      'Buka deck ini untuk berlatih dengan kartu atau kuis.';
+
+  @override
+  String get tour_deckTitle => 'Koleksi kartu';
+
+  @override
+  String get tour_deckHint =>
+      'Buka Deck untuk memilih kumpulan kartu atau menambah yang baru.';
+
+  @override
+  String get tour_streakTitle => 'Pantau progres';
+
+  @override
+  String get tour_streakHint =>
+      'Ketuk ikon api untuk melihat riwayat. Ulangi panduan lewat ikon bantuan.';
+
+  @override
+  String home_streakDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari berturut-turut',
+      zero: 'Mulai belajar hari ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get home_viewHistory => 'Lihat riwayat belajar';
+
+  @override
+  String get home_starterTitle => 'Sapaan bahasa Inggris';
+
+  @override
+  String get home_starterHint =>
+      'Lima kartu untuk percakapan sehari-hari. Bisa dipelajari tanpa internet.';
+
+  @override
+  String get home_starterAction => 'Simpan dan belajar';
+
+  @override
+  String get home_starterSaving => 'Menyimpan kartu…';
+
+  @override
+  String get home_starterError => 'Kartu belum tersimpan. Coba lagi.';
+
+  @override
+  String get home_addOther => 'Tambah deck lain';
 
   @override
   String get home_emptyDeckTitle => 'Kamu belum punya deck!';
 
   @override
-  String get home_createDeckButton => 'Buat Deck';
+  String get home_createDeckButton => 'Tambah deck';
 
   @override
-  String get home_rarelyStudied => 'Jarang Dipelajari';
+  String get home_neverStudied => 'Belum pernah dipelajari.';
+
+  @override
+  String get home_lastStudiedToday => 'Terakhir dipelajari hari ini.';
+
+  @override
+  String get home_lastStudiedYesterday => 'Terakhir dipelajari kemarin.';
+
+  @override
+  String get home_loadError => 'Progres belajar belum bisa dimuat.';
+
+  @override
+  String get home_rarelyStudied => 'Saran belajar';
 
   @override
   String get home_reviewButton => 'Ulas';
@@ -533,6 +618,8 @@ class AppLocalizationsId extends AppLocalizations {
       other: '$cards kartu',
     );
     String _temp1 = intl.Intl.selectLogic(unit, {
+      'justNow': 'Baru saja',
+      'minutesAgo': '$time menit lalu',
       'hoursAgo': '$time jam lalu',
       'yesterday': 'Kemarin',
       'daysAgo': '$time hari lalu',
@@ -560,26 +647,27 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get deck_method_title => 'Tambah Deck Baru';
+  String get deck_method_title => 'Tambah deck';
 
   @override
-  String get deck_method_subtitle => 'Pilih cara kamu ingin membuat deck.';
+  String get deck_method_subtitle => 'Satu deck berisi kumpulan kartu belajar.';
 
   @override
-  String get deck_method_generate_title => 'Generate Deck';
+  String get deck_method_generate_title => 'Buat dengan AI';
 
   @override
-  String get deck_method_generate_subtitle => 'Buat deck baru secara otomatis.';
+  String get deck_method_generate_subtitle =>
+      'Pilih bahasa, topik, dan tingkat kesulitan.';
 
   @override
   String get deck_method_generate_cta => 'Mulai';
 
   @override
-  String get deck_method_import_title => 'Impor Deck';
+  String get deck_method_import_title => 'Impor deck';
 
   @override
   String get deck_method_import_subtitle =>
-      'Gunakan berkas .euy yang sudah ada.';
+      'Pilih berkas .euy dari perangkat ini.';
 
   @override
   String get deck_method_import_cta => 'Pilih Berkas';
@@ -931,11 +1019,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get flashcard_loadError => 'Latihan belum bisa dibuka. Coba lagi.';
+
+  @override
+  String get flashcard_assess => 'Apakah kamu ingat artinya?';
+
+  @override
   String get flashcard_title => 'Flashcard';
 
   @override
-  String get flashcard_instruction =>
-      'Perhatikan kata berikut lalu balik kartu untuk melihat arti:';
+  String get flashcard_instruction => 'Tebak artinya, lalu balik kartu.';
 
   @override
   String flashcard_card_progress(int current, int total) {
@@ -952,7 +1045,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get flashcard_tap_to_flip => 'Ketuk untuk melihat arti';
 
   @override
-  String get flashcard_flip_button => 'Balik Kartu';
+  String get flashcard_flip_button => 'Balik kartu';
 
   @override
   String get flashcard_not_memorized => 'Belum hafal';
@@ -961,26 +1054,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get flashcard_memorized => 'Sudah hafal';
 
   @override
-  String get flashcard_complete_title => 'Latihan Selesai';
+  String get flashcard_complete_title => 'Latihan selesai';
 
   @override
   String flashcard_complete_cards_value(int count) {
-    return '${count}Card';
+    return '$count kartu';
   }
 
   @override
-  String get flashcard_complete_memorized_label => 'Sudah Hafal';
+  String get flashcard_complete_memorized_label => 'Sudah hafal';
 
   @override
-  String get flashcard_complete_not_memorized_label => 'Belum Hafal';
+  String get flashcard_complete_not_memorized_label => 'Belum hafal';
 
   @override
   String flashcard_complete_active_time_value(int minutes, int seconds) {
-    return '+${minutes}m ${seconds}d';
+    return '$minutes mnt $seconds dtk';
   }
 
   @override
-  String get flashcard_complete_active_time_label => 'Waktu Aktif Sesi';
+  String get flashcard_complete_active_time_label => 'Waktu belajar';
 
   @override
   String get flashcard_complete_finish_button => 'Selesai';
@@ -1161,7 +1254,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get multiplayer_room_wifi_note =>
-      'Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.';
+      'Koneksi terenkripsi dengan QR undangan. Sambungkan kedua perangkat ke Wi-Fi tepercaya.';
 
   @override
   String get multiplayer_join_scan_qr => 'Ketuk untuk pindai QR Host';
@@ -1288,16 +1381,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ai_mode_choose_subtitle =>
-      'Tentukan bagaimana AI BASA membuat kartu kosakata untuk Anda. Pilihan ini dapat diubah kapan saja di Pengaturan.';
+      'Kamu bisa langsung belajar. AI hanya diperlukan untuk membuat kartu otomatis dan bisa diaktifkan nanti di Pengaturan.';
 
   @override
   String get ai_mode_feature_header => 'Fitur';
 
   @override
+  String get ai_onlineUnavailable => 'AI online tidak tersedia pada versi ini.';
+
+  @override
+  String get ai_webUnavailable =>
+      'Pembuatan deck AI dan model lokal tidak tersedia di browser ini. Gunakan aplikasi Android atau impor deck yang sudah ada.';
+
+  @override
+  String get ai_setupRequired =>
+      'Pilih model AI di Pengaturan sebelum membuat deck. Untuk AI lokal, unduh modelnya terlebih dahulu.';
+
+  @override
+  String get ai_skip => 'Lanjut tanpa AI';
+
+  @override
   String get ai_mode_online_header => 'Online';
 
   @override
-  String get ai_mode_local_header => 'Local';
+  String get ai_mode_local_header => 'Lokal';
 
   @override
   String get ai_feature_unlimited_generation => 'Generate deck tanpa batasan';
@@ -1330,30 +1437,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get ai_feature_data_training => 'Data digunakan untuk melatih AI';
 
   @override
-  String get ai_button_start_download => 'Mulai Download (2.59GB)';
+  String get ai_button_start_download => 'Unduh AI lokal (2,48 GB)';
 
   @override
-  String get ai_button_continue_online => 'lanjut menggunakan model online';
+  String get ai_button_continue_online => 'Gunakan AI online';
 
   @override
-  String get ai_download_progress_title => 'Download AI local Berlangsung...';
+  String get ai_download_progress_title => 'Mengunduh AI lokal…';
 
   @override
-  String get ai_download_continue_in_background =>
-      'Lanjutkan di Latar Belakang';
+  String get ai_download_continue_in_background => 'Lanjut sambil mengunduh';
 
   @override
-  String get ai_download_retry => 'Coba Unduh Lagi';
+  String get ai_download_retry => 'Coba unduh lagi';
 
   @override
-  String get ai_download_error_title => 'Download Gagal';
+  String get ai_download_error_title => 'Unduhan gagal';
 
   @override
-  String get ai_download_complete_title => 'Download AI Berhasil';
+  String get ai_download_error_hint =>
+      'Periksa koneksi dan ruang penyimpanan, atau lanjut tanpa AI.';
+
+  @override
+  String get ai_download_complete_title => 'AI lokal siap digunakan';
 
   @override
   String get ai_download_complete_subtitle =>
-      'Profilmu sudah siap digunakan. Mari lanjutkan perjalanan belajarmu dengan tenang.';
+      'Sekarang kamu bisa membuat kartu tanpa internet.';
 
   @override
   String get ai_download_complete_button => 'Selesai';
@@ -1389,7 +1499,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settings_local_model_not_downloaded => 'Belum Diunduh';
 
   @override
-  String get settings_download_local_model => 'Unduh Model Lokal (2.59GB)';
+  String get settings_download_local_model => 'Unduh AI lokal (2,48 GB)';
 
   @override
   String get settings_delete_local_model => 'Hapus Model Lokal';
@@ -1407,7 +1517,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settings_delete_local_model_confirm_desc =>
-      'Tindakan ini akan menghapus file model 2.59 GB dari penyimpanan perangkat. Anda dapat mengunduhnya kembali kapan saja.';
+      'Model 2,48 GB akan dihapus dari perangkat ini. Kamu bisa mengunduhnya lagi.';
 
   @override
   String get settings_local_model_downloading =>

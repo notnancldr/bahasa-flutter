@@ -1,24 +1,24 @@
 import 'package:bahasa/features/home/domain/repositories/home_repository.dart';
 import 'package:bahasa/features/home/domain/usecases/get_home_dashboard_usecase.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_bloc.dart';
-import 'package:bahasa/features/home/presentation/bloc/home_dashboard_state.dart';
+import 'package:bahasa/features/home/domain/entities/home_dashboard.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_event.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeHomeRepository implements HomeRepository {
   final bool shouldFail;
-  final HomeDashboardState? result;
+  final HomeDashboard? result;
 
   _FakeHomeRepository({this.shouldFail = false, this.result});
 
   @override
-  Future<HomeDashboardState> getDashboardData() async {
+  Future<HomeDashboard> getDashboardData() async {
     if (shouldFail) {
       throw Exception('Database query error');
     }
     return result ??
-        const HomeDashboardState(
+        const HomeDashboard(
           streakCount: 3,
           hasDecks: true,
           recommendation: null,
@@ -42,7 +42,7 @@ void main() {
         final bloc = HomeBloc(
           getHomeDashboardUseCase: GetHomeDashboardUseCase(
             _FakeHomeRepository(
-              result: const HomeDashboardState(
+              result: const HomeDashboard(
                 streakCount: 5,
                 hasDecks: true,
                 recommendation: null,

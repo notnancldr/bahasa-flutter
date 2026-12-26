@@ -60,18 +60,12 @@ class LanguageSettingsView extends StatelessWidget {
           ),
           title: Row(
             children: [
-              Icon(
-                Symbols.info,
-                color: c.primary,
-                size: 28,
-              ),
+              Icon(Symbols.info, color: c.primary, size: 28),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   l.settings_language_alert_title,
-                  style: t.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -99,8 +93,8 @@ class LanguageSettingsView extends StatelessWidget {
                 Navigator.of(dialogContext).pop();
                 // 1. Update persisted account profile
                 context.read<AccountBloc>().add(
-                      ChangeDefaultLanguageEvent(newLanguageCode),
-                    );
+                  ChangeDefaultLanguageEvent(newLanguageCode),
+                );
                 // 2. Change active app locale immediately
                 context.read<LocaleCubit>().changeLanguage(newLanguageCode);
               },

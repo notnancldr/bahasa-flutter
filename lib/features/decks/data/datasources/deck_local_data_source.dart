@@ -1,3 +1,5 @@
+import 'package:bahasa/core/storage/sqlite_platform.dart';
+
 import 'dart:io';
 
 import 'package:bahasa/core/utils/deck_db_loader.dart';
@@ -63,6 +65,7 @@ class DeckLocalDataSourceImpl implements DeckLocalDataSource {
   @override
   Future<void> deleteDecks(List<String> deckIds) async {
     if (deckIds.isEmpty) return;
+    deckIds.forEach(DeckDbLoader.validateId);
 
     final mainDb = await _mainDbLoader.openDatabase(
       overrideDirectory: _overrideStorageDirectory,
@@ -88,20 +91,13 @@ class DeckLocalDataSourceImpl implements DeckLocalDataSource {
       mainDb.close();
     }
 
-    // Remove isolated per-deck SQLite database files and sidecars
-    final decksDir = await _deckDbLoader.getDecksDirectory(
-      overrideDirectory: _overrideStorageDirectory,
-    );
-
     for (final id in deckIds) {
-      final baseFilePath =
-          '${decksDir.path}/${DeckDbLoader.formatDatabaseFileName(id)}';
-      for (final suffix in const ['', '-wal', '-shm', '-journal']) {
-        final file = File('$baseFilePath$suffix');
-        if (await file.exists()) {
-          await file.delete();
-        }
-      }
+      await deleteStore(
+        await _deckDbLoader.databasePath(
+          id,
+          overrideDirectory: _overrideStorageDirectory,
+        ),
+      );
     }
   }
 }

@@ -3,83 +3,59 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class OptionCard extends StatelessWidget {
-  final Color bgColor;
-  final Color iconColor;
+  final bool primary;
   final IconData icon;
   final String route;
-
   final String title;
   final String description;
-  final String nextText;
 
   const OptionCard({
     super.key,
-    required this.bgColor,
-    required this.iconColor,
+    this.primary = false,
     required this.icon,
     required this.route,
-
     required this.title,
     required this.description,
-    required this.nextText,
   });
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:c, :s, :theme) = WidgetVars.of(context);
-
-    final cardShape = theme.cardTheme.shape as RoundedRectangleBorder;
-
-    return ClipRRect(
-      borderRadius: cardShape.borderRadius,
-      child: Card(
+    final WidgetVars(:c, :t) = WidgetVars.of(context);
+    final ink = primary ? c.onPrimaryContainer : c.onSurface;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: primary ? c.primaryContainer : c.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          side: primary ? BorderSide.none : BorderSide(color: c.outlineVariant),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () {
-            context.push(route);
-          },
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          onTap: () => context.push(route),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: Row(
               children: [
-                Container(
-                  padding: EdgeInsets.all(10),
-                  margin: EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    color: bgColor,
-                  ),
-                  child: Icon(icon, weight: 700, color: iconColor, size: 24),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  title,
-                  textAlign: TextAlign.left,
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  description,
-                  textAlign: TextAlign.left,
-                  style: TextStyle(color: Colors.grey.shade500),
-                ),
-
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Row(
+                Icon(icon, color: ink, size: 26),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(title, style: t.titleMedium?.copyWith(color: ink)),
+                      const SizedBox(height: 4),
                       Text(
-                        nextText,
-                        style: TextStyle(
-                          color: s.primaryDark,
-                          fontWeight: FontWeight.bold,
+                        description,
+                        style: t.bodyMedium?.copyWith(
+                          color: primary ? ink : c.onSurfaceVariant,
                         ),
                       ),
-                      SizedBox(width: 8),
-                      Icon(Icons.arrow_forward, color: s.primaryDark, size: 16),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right_rounded, color: ink),
               ],
             ),
           ),

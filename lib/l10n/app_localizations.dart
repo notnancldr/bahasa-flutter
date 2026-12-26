@@ -107,91 +107,85 @@ abstract class AppLocalizations {
   /// No description provided for @welcome_startUsing.
   ///
   /// In id, this message translates to:
-  /// **'Mulai Gunakan'**
+  /// **'Selamat datang di Basa'**
   String get welcome_startUsing;
 
   /// No description provided for @welcome_description.
   ///
   /// In id, this message translates to:
-  /// **'Pilih cara Anda memulai pembelajaran hari ini.'**
+  /// **'Belajar kosakata lewat kartu dan kuis singkat.'**
   String get welcome_description;
 
   /// No description provided for @welcome_newProfile_title.
   ///
   /// In id, this message translates to:
-  /// **'Buat Profil Baru'**
+  /// **'Buat profil'**
   String get welcome_newProfile_title;
 
   /// No description provided for @welcome_newProfile_description.
   ///
   /// In id, this message translates to:
-  /// **'Mulai dari awal dengan profil baru.'**
+  /// **'Pilih nama dan bahasa aplikasi.'**
   String get welcome_newProfile_description;
 
   /// No description provided for @welcome_transfer_title.
   ///
   /// In id, this message translates to:
-  /// **'Pindahkan Profil Lama'**
+  /// **'Pindahkan profil'**
   String get welcome_transfer_title;
 
   /// No description provided for @welcome_transfer_description.
   ///
   /// In id, this message translates to:
-  /// **'Pindahkan profil dari perangkat lama Anda.'**
+  /// **'Ambil data dari perangkat lama.'**
   String get welcome_transfer_description;
-
-  /// No description provided for @welcome_nextButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Mulai Sekarang'**
-  String get welcome_nextButton;
 
   /// No description provided for @newProfile_title.
   ///
   /// In id, this message translates to:
-  /// **'Registrasi Profil'**
+  /// **'Profil baru'**
   String get newProfile_title;
 
   /// No description provided for @newProfile_step_username_title.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan Username'**
+  /// **'Pilih nama pengguna'**
   String get newProfile_step_username_title;
 
   /// No description provided for @newProfile_step_username_description.
   ///
   /// In id, this message translates to:
-  /// **'Nama ini akan digunakan sebagai tampilan akun belajar Anda di perangkat ini'**
+  /// **'Nama ini akan terlihat di profilmu.'**
   String get newProfile_step_username_description;
 
   /// No description provided for @newProfile_step_username_fieldName.
   ///
   /// In id, this message translates to:
-  /// **'Username'**
+  /// **'Nama pengguna'**
   String get newProfile_step_username_fieldName;
 
   /// No description provided for @newProfile_step_username_fieldPlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan username...'**
+  /// **'Misalnya, rani.23'**
   String get newProfile_step_username_fieldPlaceholder;
 
   /// No description provided for @newProfile_step_username_fieldHint.
   ///
   /// In id, this message translates to:
-  /// **'Dapat menggunakan huruf, angka, atau tanda titik.'**
+  /// **'3–20 karakter. Gunakan A–Z, a–z atau angka. Pisahkan dengan satu titik jika perlu.'**
   String get newProfile_step_username_fieldHint;
 
   /// No description provided for @newProfile_step_language_title.
   ///
   /// In id, this message translates to:
-  /// **'Pilih Bahasa Utama'**
+  /// **'Bahasa aplikasi'**
   String get newProfile_step_language_title;
 
   /// No description provided for @newProfile_step_language_description.
   ///
   /// In id, this message translates to:
-  /// **'Bahasa ini akan digunakan sebagai bahasa utama navigasi dan pengantar latihan.'**
+  /// **'Pilih bahasa menu dan petunjuk. Bahasa yang dipelajari bisa berbeda.'**
   String get newProfile_step_language_description;
 
   /// No description provided for @newProfile_step_language_search.
@@ -212,22 +206,28 @@ abstract class AppLocalizations {
   /// **'Simpan'**
   String get newProfile_saveButton;
 
+  /// No description provided for @newProfile_saving.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyimpan…'**
+  String get newProfile_saving;
+
+  /// No description provided for @newProfile_saveError.
+  ///
+  /// In id, this message translates to:
+  /// **'Profil belum tersimpan. Coba lagi.'**
+  String get newProfile_saveError;
+
   /// No description provided for @newProfile_complete_title.
   ///
   /// In id, this message translates to:
-  /// **'Profil Berhasil Dibuat'**
+  /// **'Profilmu sudah siap'**
   String get newProfile_complete_title;
-
-  /// No description provided for @newProfile_complete_description.
-  ///
-  /// In id, this message translates to:
-  /// **'Profilmu sudah siap digunakan. Mari lanjutkan pengalaman belajarmu dengan tenang.'**
-  String get newProfile_complete_description;
 
   /// No description provided for @securityFootnote.
   ///
   /// In id, this message translates to:
-  /// **'Profil Anda tersimpan aman di perangkat ini tanpa kata sandi'**
+  /// **'Profil disimpan di perangkat ini.'**
   String get securityFootnote;
 
   /// No description provided for @transfer_listening_title.
@@ -239,13 +239,13 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_listening_description.
   ///
   /// In id, this message translates to:
-  /// **'Buka [NAMA_APLIKASI :v] di perangkat lama, lalu masukkan alamat berikut untuk memulai pemindahan profil.'**
+  /// **'Buka Bagikan Data di Basa pada perangkat lama. Pindai kode QR atau masukkan alamat lengkap.'**
   String get transfer_listening_description;
 
   /// No description provided for @transfer_listening_address.
   ///
   /// In id, this message translates to:
-  /// **'Alamat Perangkat Ini'**
+  /// **'Alamat dan kode sekali pakai'**
   String get transfer_listening_address;
 
   /// No description provided for @transfer_listening_aboveQr.
@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_listening_note.
   ///
   /// In id, this message translates to:
-  /// **'Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.'**
+  /// **'Transfer memakai TLS dan verifikasi sertifikat pada QR. Gunakan Wi-Fi tepercaya dan rahasiakan kode undangan.'**
   String get transfer_listening_note;
 
   /// No description provided for @transfer_receive_name.
@@ -341,13 +341,13 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_error_cleanup_title.
   ///
   /// In id, this message translates to:
-  /// **'Data yang gagal sudah kami hapus dari perangkat ini.'**
+  /// **'Periksa perangkat penerima'**
   String get transfer_error_cleanup_title;
 
   /// No description provided for @transfer_error_cleanup_description.
   ///
   /// In id, this message translates to:
-  /// **'Penyimpanan lokal perangkat tetap bersih dan aman.'**
+  /// **'Periksa profil dan deck sebelum mencoba lagi.'**
   String get transfer_error_cleanup_description;
 
   /// No description provided for @transfer_complete_title.
@@ -776,6 +776,18 @@ abstract class AppLocalizations {
   /// **'Hapus seluruh riwayat dan progres'**
   String get data_deleteData_subtitle;
 
+  /// No description provided for @shareData_invalidAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan alamat lengkap, kode satu kali, dan pin sertifikat pada QR penerima.'**
+  String get shareData_invalidAddress;
+
+  /// No description provided for @shareData_sent.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas terkirim. Periksa data di perangkat penerima.'**
+  String get shareData_sent;
+
   /// No description provided for @shareData_title.
   ///
   /// In id, this message translates to:
@@ -785,19 +797,19 @@ abstract class AppLocalizations {
   /// No description provided for @shareData_subtitle.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan IP dari perangkat penerima untuk mengirim data.'**
+  /// **'Pindai QR atau masukkan alamat lengkap penerima. Transfer terenkripsi dengan sertifikat sesi. Gunakan Wi-Fi tepercaya.'**
   String get shareData_subtitle;
 
   /// No description provided for @shareData_ipLabel.
   ///
   /// In id, this message translates to:
-  /// **'Alamat IP Penerima'**
+  /// **'Alamat dan kode penerima'**
   String get shareData_ipLabel;
 
   /// No description provided for @shareData_ipPlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan alamat IP...'**
+  /// **'192.168.1.2:7000#…'**
   String get shareData_ipPlaceholder;
 
   /// No description provided for @shareData_startButton.
@@ -920,11 +932,125 @@ abstract class AppLocalizations {
   /// **'Kembali ke Beranda'**
   String get deleteData_success_homeButton;
 
-  /// No description provided for @home_consecutiveDays.
+  /// No description provided for @tour_replay.
   ///
   /// In id, this message translates to:
-  /// **'Hari Beruntun'**
-  String get home_consecutiveDays;
+  /// **'Lihat panduan'**
+  String get tour_replay;
+
+  /// No description provided for @tour_skip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get tour_skip;
+
+  /// No description provided for @tour_next.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get tour_next;
+
+  /// No description provided for @tour_ok.
+  ///
+  /// In id, this message translates to:
+  /// **'OK'**
+  String get tour_ok;
+
+  /// No description provided for @tour_startTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lima kartu'**
+  String get tour_startTitle;
+
+  /// No description provided for @tour_startHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan deck pertama, lalu ketuk kartu untuk melihat artinya.'**
+  String get tour_startHint;
+
+  /// No description provided for @tour_reviewTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut belajar'**
+  String get tour_reviewTitle;
+
+  /// No description provided for @tour_reviewHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka deck ini untuk berlatih dengan kartu atau kuis.'**
+  String get tour_reviewHint;
+
+  /// No description provided for @tour_deckTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Koleksi kartu'**
+  String get tour_deckTitle;
+
+  /// No description provided for @tour_deckHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Deck untuk memilih kumpulan kartu atau menambah yang baru.'**
+  String get tour_deckHint;
+
+  /// No description provided for @tour_streakTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau progres'**
+  String get tour_streakTitle;
+
+  /// No description provided for @tour_streakHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk ikon api untuk melihat riwayat. Ulangi panduan lewat ikon bantuan.'**
+  String get tour_streakHint;
+
+  /// No description provided for @home_streakDays.
+  ///
+  /// In id, this message translates to:
+  /// **'{days, plural, =0{Mulai belajar hari ini} other{{days} hari berturut-turut}}'**
+  String home_streakDays(int days);
+
+  /// No description provided for @home_viewHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat riwayat belajar'**
+  String get home_viewHistory;
+
+  /// No description provided for @home_starterTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sapaan bahasa Inggris'**
+  String get home_starterTitle;
+
+  /// No description provided for @home_starterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Lima kartu untuk percakapan sehari-hari. Bisa dipelajari tanpa internet.'**
+  String get home_starterHint;
+
+  /// No description provided for @home_starterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan dan belajar'**
+  String get home_starterAction;
+
+  /// No description provided for @home_starterSaving.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyimpan kartu…'**
+  String get home_starterSaving;
+
+  /// No description provided for @home_starterError.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu belum tersimpan. Coba lagi.'**
+  String get home_starterError;
+
+  /// No description provided for @home_addOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah deck lain'**
+  String get home_addOther;
 
   /// No description provided for @home_emptyDeckTitle.
   ///
@@ -935,13 +1061,37 @@ abstract class AppLocalizations {
   /// No description provided for @home_createDeckButton.
   ///
   /// In id, this message translates to:
-  /// **'Buat Deck'**
+  /// **'Tambah deck'**
   String get home_createDeckButton;
+
+  /// No description provided for @home_neverStudied.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum pernah dipelajari.'**
+  String get home_neverStudied;
+
+  /// No description provided for @home_lastStudiedToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir dipelajari hari ini.'**
+  String get home_lastStudiedToday;
+
+  /// No description provided for @home_lastStudiedYesterday.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir dipelajari kemarin.'**
+  String get home_lastStudiedYesterday;
+
+  /// No description provided for @home_loadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Progres belajar belum bisa dimuat.'**
+  String get home_loadError;
 
   /// No description provided for @home_rarelyStudied.
   ///
   /// In id, this message translates to:
-  /// **'Jarang Dipelajari'**
+  /// **'Saran belajar'**
   String get home_rarelyStudied;
 
   /// No description provided for @home_reviewButton.
@@ -965,7 +1115,7 @@ abstract class AppLocalizations {
   /// Subtitle for recent activity item showing card count and time description
   ///
   /// In id, this message translates to:
-  /// **'{cards, plural, other{{cards} kartu}} • {unit, select, hoursAgo{{time} jam lalu} yesterday{Kemarin} daysAgo{{time} hari lalu} other{{time}}}'**
+  /// **'{cards, plural, other{{cards} kartu}} • {unit, select, justNow{Baru saja} minutesAgo{{time} menit lalu} hoursAgo{{time} jam lalu} yesterday{Kemarin} daysAgo{{time} hari lalu} other{{time}}}'**
   String home_recentActivitySubtitle(int cards, int time, String unit);
 
   /// No description provided for @home_cardsCount.
@@ -995,25 +1145,25 @@ abstract class AppLocalizations {
   /// No description provided for @deck_method_title.
   ///
   /// In id, this message translates to:
-  /// **'Tambah Deck Baru'**
+  /// **'Tambah deck'**
   String get deck_method_title;
 
   /// No description provided for @deck_method_subtitle.
   ///
   /// In id, this message translates to:
-  /// **'Pilih cara kamu ingin membuat deck.'**
+  /// **'Satu deck berisi kumpulan kartu belajar.'**
   String get deck_method_subtitle;
 
   /// No description provided for @deck_method_generate_title.
   ///
   /// In id, this message translates to:
-  /// **'Generate Deck'**
+  /// **'Buat dengan AI'**
   String get deck_method_generate_title;
 
   /// No description provided for @deck_method_generate_subtitle.
   ///
   /// In id, this message translates to:
-  /// **'Buat deck baru secara otomatis.'**
+  /// **'Pilih bahasa, topik, dan tingkat kesulitan.'**
   String get deck_method_generate_subtitle;
 
   /// No description provided for @deck_method_generate_cta.
@@ -1025,13 +1175,13 @@ abstract class AppLocalizations {
   /// No description provided for @deck_method_import_title.
   ///
   /// In id, this message translates to:
-  /// **'Impor Deck'**
+  /// **'Impor deck'**
   String get deck_method_import_title;
 
   /// No description provided for @deck_method_import_subtitle.
   ///
   /// In id, this message translates to:
-  /// **'Gunakan berkas .euy yang sudah ada.'**
+  /// **'Pilih berkas .euy dari perangkat ini.'**
   String get deck_method_import_subtitle;
 
   /// No description provided for @deck_method_import_cta.
@@ -1667,6 +1817,18 @@ abstract class AppLocalizations {
   /// **'{percent}% Akurat'**
   String deck_progress_accurate_percent(int percent);
 
+  /// No description provided for @flashcard_loadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Latihan belum bisa dibuka. Coba lagi.'**
+  String get flashcard_loadError;
+
+  /// No description provided for @flashcard_assess.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah kamu ingat artinya?'**
+  String get flashcard_assess;
+
   /// Header title for the Flashcard game screen
   ///
   /// In id, this message translates to:
@@ -1676,7 +1838,7 @@ abstract class AppLocalizations {
   /// Instruction text displayed above the flashcard
   ///
   /// In id, this message translates to:
-  /// **'Perhatikan kata berikut lalu balik kartu untuk melihat arti:'**
+  /// **'Tebak artinya, lalu balik kartu.'**
   String get flashcard_instruction;
 
   /// Badge showing the current flashcard index out of total cards
@@ -1706,7 +1868,7 @@ abstract class AppLocalizations {
   /// Primary button label to flip the flashcard
   ///
   /// In id, this message translates to:
-  /// **'Balik Kartu'**
+  /// **'Balik kartu'**
   String get flashcard_flip_button;
 
   /// Self-assessment button label when the user has not memorized the card
@@ -1724,37 +1886,37 @@ abstract class AppLocalizations {
   /// Title shown on the completion summary screen for Flashcard and Quiz games
   ///
   /// In id, this message translates to:
-  /// **'Latihan Selesai'**
+  /// **'Latihan selesai'**
   String get flashcard_complete_title;
 
   /// Stat value showing the number of cards memorized or not memorized
   ///
   /// In id, this message translates to:
-  /// **'{count}Card'**
+  /// **'{count} kartu'**
   String flashcard_complete_cards_value(int count);
 
   /// Stat label for memorized cards count on Flashcard completion screen
   ///
   /// In id, this message translates to:
-  /// **'Sudah Hafal'**
+  /// **'Sudah hafal'**
   String get flashcard_complete_memorized_label;
 
   /// Stat label for not memorized cards count on Flashcard completion screen
   ///
   /// In id, this message translates to:
-  /// **'Belum Hafal'**
+  /// **'Belum hafal'**
   String get flashcard_complete_not_memorized_label;
 
   /// Formatted session active time in minutes and seconds
   ///
   /// In id, this message translates to:
-  /// **'+{minutes}m {seconds}d'**
+  /// **'{minutes} mnt {seconds} dtk'**
   String flashcard_complete_active_time_value(int minutes, int seconds);
 
   /// Stat label for session active time on completion screen
   ///
   /// In id, this message translates to:
-  /// **'Waktu Aktif Sesi'**
+  /// **'Waktu belajar'**
   String get flashcard_complete_active_time_label;
 
   /// Button label to finish the session and return to Deck Details
@@ -2078,7 +2240,7 @@ abstract class AppLocalizations {
   /// Advisory text regarding Wi-Fi connection
   ///
   /// In id, this message translates to:
-  /// **'Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.'**
+  /// **'Koneksi terenkripsi dengan QR undangan. Sambungkan kedua perangkat ke Wi-Fi tepercaya.'**
   String get multiplayer_room_wifi_note;
 
   /// Guesser QR scanner box label
@@ -2300,7 +2462,7 @@ abstract class AppLocalizations {
   /// Subtitle describing the AI processing mode selection
   ///
   /// In id, this message translates to:
-  /// **'Tentukan bagaimana AI BASA membuat kartu kosakata untuk Anda. Pilihan ini dapat diubah kapan saja di Pengaturan.'**
+  /// **'Kamu bisa langsung belajar. AI hanya diperlukan untuk membuat kartu otomatis dan bisa diaktifkan nanti di Pengaturan.'**
   String get ai_mode_choose_subtitle;
 
   /// Feature column header in AI mode comparison table
@@ -2308,6 +2470,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Fitur'**
   String get ai_mode_feature_header;
+
+  /// No description provided for @ai_onlineUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'AI online tidak tersedia pada versi ini.'**
+  String get ai_onlineUnavailable;
+
+  /// No description provided for @ai_webUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembuatan deck AI dan model lokal tidak tersedia di browser ini. Gunakan aplikasi Android atau impor deck yang sudah ada.'**
+  String get ai_webUnavailable;
+
+  /// No description provided for @ai_setupRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih model AI di Pengaturan sebelum membuat deck. Untuk AI lokal, unduh modelnya terlebih dahulu.'**
+  String get ai_setupRequired;
+
+  /// No description provided for @ai_skip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut tanpa AI'**
+  String get ai_skip;
 
   /// Online column header in AI mode comparison table
   ///
@@ -2318,7 +2504,7 @@ abstract class AppLocalizations {
   /// Local column header in AI mode comparison table
   ///
   /// In id, this message translates to:
-  /// **'Local'**
+  /// **'Lokal'**
   String get ai_mode_local_header;
 
   /// Feature comparison row for unlimited generation
@@ -2378,49 +2564,55 @@ abstract class AppLocalizations {
   /// Primary action button to download local AI model
   ///
   /// In id, this message translates to:
-  /// **'Mulai Download (2.59GB)'**
+  /// **'Unduh AI lokal (2,48 GB)'**
   String get ai_button_start_download;
 
   /// Secondary link button to proceed with online AI model
   ///
   /// In id, this message translates to:
-  /// **'lanjut menggunakan model online'**
+  /// **'Gunakan AI online'**
   String get ai_button_continue_online;
 
   /// Title on the local AI download progress screen
   ///
   /// In id, this message translates to:
-  /// **'Download AI local Berlangsung...'**
+  /// **'Mengunduh AI lokal…'**
   String get ai_download_progress_title;
 
   /// Action button to allow download to proceed in background
   ///
   /// In id, this message translates to:
-  /// **'Lanjutkan di Latar Belakang'**
+  /// **'Lanjut sambil mengunduh'**
   String get ai_download_continue_in_background;
 
   /// Button to retry downloading the local AI model
   ///
   /// In id, this message translates to:
-  /// **'Coba Unduh Lagi'**
+  /// **'Coba unduh lagi'**
   String get ai_download_retry;
 
   /// Title when model download encounters an error
   ///
   /// In id, this message translates to:
-  /// **'Download Gagal'**
+  /// **'Unduhan gagal'**
   String get ai_download_error_title;
+
+  /// No description provided for @ai_download_error_hint.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa koneksi dan ruang penyimpanan, atau lanjut tanpa AI.'**
+  String get ai_download_error_hint;
 
   /// Title on the download completion screen
   ///
   /// In id, this message translates to:
-  /// **'Download AI Berhasil'**
+  /// **'AI lokal siap digunakan'**
   String get ai_download_complete_title;
 
   /// Subtitle on the download completion screen
   ///
   /// In id, this message translates to:
-  /// **'Profilmu sudah siap digunakan. Mari lanjutkan perjalanan belajarmu dengan tenang.'**
+  /// **'Sekarang kamu bisa membuat kartu tanpa internet.'**
   String get ai_download_complete_subtitle;
 
   /// Button to complete onboarding after local AI model download
@@ -2486,7 +2678,7 @@ abstract class AppLocalizations {
   /// Button to download local model from settings
   ///
   /// In id, this message translates to:
-  /// **'Unduh Model Lokal (2.59GB)'**
+  /// **'Unduh AI lokal (2,48 GB)'**
   String get settings_download_local_model;
 
   /// Button to delete local model file from device storage
@@ -2516,7 +2708,7 @@ abstract class AppLocalizations {
   /// Confirmation message before deleting downloaded model
   ///
   /// In id, this message translates to:
-  /// **'Tindakan ini akan menghapus file model 2.59 GB dari penyimpanan perangkat. Anda dapat mengunduhnya kembali kapan saja.'**
+  /// **'Model 2,48 GB akan dihapus dari perangkat ini. Kamu bisa mengunduhnya lagi.'**
   String get settings_delete_local_model_confirm_desc;
 
   /// Status text while model is downloading

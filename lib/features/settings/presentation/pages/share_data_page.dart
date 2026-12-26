@@ -132,16 +132,13 @@ class _ShareDataViewState extends State<ShareDataView> {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:isDark) = WidgetVars.of(context);
+    final WidgetVars(:l, :c) = WidgetVars.of(context);
 
     return BlocConsumer<DataStorageBloc, DataStorageState>(
       listener: (context, state) {
         if (state is DataTransferSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Data transfer completed successfully!'),
-            ),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l.shareData_sent)));
           if (context.canPop()) {
             context.pop();
           } else {
@@ -153,9 +150,7 @@ class _ShareDataViewState extends State<ShareDataView> {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: isDark
-              ? const Color(0xFF13171F)
-              : const Color(0xFFF9FAFA),
+          backgroundColor: c.surface,
           body: SafeArea(child: _buildSwitcher(context, state)),
         );
       },

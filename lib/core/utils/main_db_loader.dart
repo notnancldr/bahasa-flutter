@@ -1,7 +1,10 @@
+import 'package:bahasa/core/storage/sqlite_platform.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/common.dart';
 
 /// Database loader utility for the main application database (`basa.sqlite`).
 ///
@@ -25,20 +28,31 @@ class MainDbLoader {
   }
 
   /// Opens the main database connection and creates required tables if absent.
-  Future<Database> openDatabase({Directory? overrideDirectory}) async {
+  Future<CommonDatabase> openDatabase({Directory? overrideDirectory}) async {
+    final path = kIsWeb
+        ? '/$databaseFileName'
+        : await _nativePath(overrideDirectory);
+    final db = await openStore(path);
+    try {
+      initializeSchema(db);
+      return db;
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
+  }
+
+  Future<String> _nativePath(Directory? overrideDirectory) async {
     final rootDir = overrideDirectory ?? await getStorageDirectory();
     if (!await rootDir.exists()) {
       await rootDir.create(recursive: true);
     }
 
-    final dbPath = '${rootDir.path}/$databaseFileName';
-    final db = sqlite3.open(dbPath);
-    initializeSchema(db);
-    return db;
+    return '${rootDir.path}/$databaseFileName';
   }
 
   /// Initializes the SQLite schema for the main database tables.
-  static void initializeSchema(Database db) {
+  static void initializeSchema(CommonDatabase db) {
     db.execute('PRAGMA foreign_keys = ON;');
 
     // Table: decks

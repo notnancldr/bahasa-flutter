@@ -44,8 +44,8 @@ class QuizQuestion {
 
   /// Database log label for this question type (`'translating'`, `'context'`, or `'writing'`).
   String get dbQuestionType => switch (type) {
-        QuizQuestionType.multipleChoice => 'translating',
-        QuizQuestionType.contextGuess => 'context',
-        QuizQuestionType.jumbleWords => 'writing',
-      };
+    QuizQuestionType.multipleChoice => 'translating',
+    QuizQuestionType.contextGuess => 'context',
+    QuizQuestionType.jumbleWords => 'writing',
+  };
 }

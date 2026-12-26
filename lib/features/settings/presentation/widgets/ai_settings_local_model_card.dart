@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -102,6 +102,7 @@ class _AiSettingsLocalModelCardState extends State<AiSettingsLocalModelCard> {
 
     if (shouldDelete == true && mounted) {
       await widget.downloadService.deleteDownloadedModel();
+      if (!mounted) return;
       setState(() {
         _isDownloaded = false;
       });
@@ -160,7 +161,7 @@ class _AiSettingsLocalModelCardState extends State<AiSettingsLocalModelCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _getSubtitleText(l),
+                      'Gemma LiteRT-LM',
                       style: t.bodySmall?.copyWith(
                         color: c.onSurfaceVariant,
                         fontSize: 12,
@@ -275,21 +276,13 @@ class _AiSettingsLocalModelCardState extends State<AiSettingsLocalModelCard> {
       return l.settings_local_model_downloading;
     }
     if (_isDownloaded) {
-      return l.settings_local_model_downloaded('2.59GB');
+      return l.settings_local_model_downloaded(
+        l.localeName == 'id' ? '2,48 GB' : '2.48 GB',
+      );
     }
     if (_progress.status == ModelDownloadStatus.failed) {
       return l.ai_download_error_title;
     }
     return l.settings_local_model_not_downloaded;
-  }
-
-  String _getSubtitleText(AppLocalizations l) {
-    if (_progress.status == ModelDownloadStatus.downloading) {
-      return 'Gemma 4-E4B LiteRT-LM';
-    }
-    if (_isDownloaded) {
-      return 'Gemma 4-E4B LiteRT-LM (Offline Ready)';
-    }
-    return 'Gemma 4-E4B (2.59 GB)';
   }
 }

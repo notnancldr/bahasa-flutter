@@ -59,38 +59,52 @@ class _AiModelDownloadView extends StatelessWidget {
                   );
                 },
               ),
-              AiModelDownloadErrorState(:final errorMessage) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 32,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, size: 64, color: c.error),
-                    const SizedBox(height: 16),
-                    Text(
-                      l.ai_download_error_title,
-                      style: t.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+              AiModelDownloadErrorState() => Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error_outline, size: 64, color: c.error),
+                      const SizedBox(height: 16),
+                      Text(
+                        l.ai_download_error_title,
+                        style: t.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      errorMessage,
-                      textAlign: TextAlign.center,
-                      style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 24),
-                    EmbossedButton(
-                      l.ai_download_retry,
-                      onPressed: () {
-                        context.read<AiOnboardingBloc>().add(
-                          const RetryLocalAiDownloadEvent(),
-                        );
-                      },
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        l.ai_download_error_hint,
+                        textAlign: TextAlign.center,
+                        style: t.bodyMedium?.copyWith(
+                          color: c.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      EmbossedButton(
+                        l.ai_download_retry,
+                        onPressed: () {
+                          context.read<AiOnboardingBloc>().add(
+                            const RetryLocalAiDownloadEvent(),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.onSurface,
+                        ),
+                        onPressed: () => context.read<AiOnboardingBloc>().add(
+                          const SkipAiEvent(),
+                        ),
+                        child: Text(l.ai_skip),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               _ => const Center(child: CircularProgressIndicator()),
