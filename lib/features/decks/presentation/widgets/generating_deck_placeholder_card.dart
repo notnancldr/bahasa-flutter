@@ -17,8 +17,7 @@ class GeneratingDeckPlaceholderCard extends StatelessWidget {
     final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final subtitleText =
-        progressState.isLocalAi && progressState.collectedCards > 0
+    final subtitleText = progressState.collectedCards > 0
         ? l.deck_gen_cards_collected_progress(
             progressState.collectedCards,
             progressState.totalCards,

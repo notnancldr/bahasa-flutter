@@ -1387,15 +1387,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get ai_mode_feature_header => 'Fitur';
 
   @override
-  String get ai_onlineUnavailable => 'AI online tidak tersedia pada versi ini.';
-
-  @override
   String get ai_webUnavailable =>
-      'Pembuatan deck AI dan model lokal tidak tersedia di browser ini. Gunakan aplikasi Android atau impor deck yang sudah ada.';
+      'Impor deck untuk mulai belajar. Pembuatan dengan AI tersedia di Android dan iOS.';
 
   @override
   String get ai_setupRequired =>
-      'Pilih model AI di Pengaturan sebelum membuat deck. Untuk AI lokal, unduh modelnya terlebih dahulu.';
+      'Hubungkan kunci API dan pilih model di Pengaturan, atau unduh AI lokal.';
 
   @override
   String get ai_skip => 'Lanjut tanpa AI';
@@ -1414,18 +1411,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Dapat digunakan tanpa internet (offline)';
 
   @override
-  String get ai_feature_private_storage =>
-      'Data tersimpan aman di perangkat (privat)';
-
-  @override
-  String get ai_feature_faster_process => 'Proses generate lebih cepat';
-
-  @override
-  String get ai_feature_broader_context =>
-      'Konteks data kosakata lebih luas & dinamis';
-
-  @override
-  String get ai_feature_more_accurate => 'Hasil kosakata lebih akurat';
+  String get ai_feature_private_storage => 'Isi permintaan tetap di perangkat';
 
   @override
   String get ai_feature_daily_limit => 'Batas 1 deck per hari';
@@ -1434,13 +1420,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get ai_feature_requires_internet => 'Memerlukan koneksi internet';
 
   @override
-  String get ai_feature_data_training => 'Data digunakan untuk melatih AI';
-
-  @override
   String get ai_button_start_download => 'Unduh AI lokal (2,48 GB)';
 
   @override
-  String get ai_button_continue_online => 'Gunakan AI online';
+  String get ai_button_continue_online => 'Hubungkan AI online';
 
   @override
   String get ai_download_progress_title => 'Mengunduh AI lokal…';
@@ -1469,23 +1452,147 @@ class AppLocalizationsId extends AppLocalizations {
   String get ai_download_complete_button => 'Selesai';
 
   @override
+  String get ai_manage => 'Kelola koneksi';
+
+  @override
+  String get ai_key => 'Kunci API';
+
+  @override
+  String get ai_provider => 'Penyedia';
+
+  @override
+  String ai_connect(String provider) {
+    return 'Hubungkan ke $provider';
+  }
+
+  @override
+  String get ai_disconnect => 'Putuskan koneksi';
+
+  @override
+  String get ai_replace => 'Gunakan kunci lain';
+
+  @override
+  String get ai_remember => 'Ingat di perangkat ini';
+
+  @override
+  String get ai_session => 'Hanya sesi ini';
+
+  @override
+  String get ai_active => 'Aktif';
+
+  @override
+  String get ai_safety =>
+      'Secara default, kunci hilang saat aplikasi ditutup. Kunci yang diingat tetap berisiko jika perangkat disusupi.';
+
+  @override
+  String get ai_catalogNotice =>
+      'Kunci hanya dikirim ke penyedia yang dipilih untuk melihat daftar model. Belum ada permintaan pembuatan deck.';
+
+  @override
+  String ai_tokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String get ai_search => 'Cari model';
+
+  @override
+  String get ai_refresh => 'Muat ulang';
+
+  @override
+  String get ai_unknown => 'Kompatibilitas belum diketahui';
+
+  @override
+  String get ai_recommended => 'Disarankan untuk teks';
+
+  @override
+  String get ai_previous => 'Pilihan terakhir';
+
+  @override
+  String get ai_pick => 'Pilih model teks untuk membuat deck.';
+
+  @override
+  String get ai_missing => 'Pilih ulang model untuk melanjutkan.';
+
+  @override
+  String get ai_save => 'Simpan dan gunakan';
+
+  @override
+  String get ai_incomplete => 'Baru sebagian model yang dimuat.';
+
+  @override
+  String get ai_noMatch => 'Tidak ada model yang cocok.';
+
+  @override
+  String get ai_conflict => 'Periksa format kunci dan penyedia yang dipilih.';
+
+  @override
+  String ai_disclosure(int count) {
+    return 'Topik, bahasa, tingkat, deskripsi, dan kosakata yang dihasilkan dalam sesi ini akan dikirim ke penyedia. Hingga $count permintaan dapat dikenai biaya.';
+  }
+
+  @override
+  String get ai_forwarded =>
+      'OpenRouter dapat meneruskan data ini ke penyedia model.';
+
+  @override
+  String ai_partial(int count) {
+    return 'Deck tersimpan sebagian. $count dari 100 kartu berhasil dibuat.';
+  }
+
+  @override
+  String get ai_invalidKey =>
+      'Kunci ditolak. Periksa kunci API dan penyedianya.';
+
+  @override
+  String get ai_permission => 'Kunci tidak memiliki izin untuk permintaan ini.';
+
+  @override
+  String get ai_catalogDenied =>
+      'Kunci tidak memiliki izin untuk melihat daftar model.';
+
+  @override
+  String get ai_model =>
+      'Model tidak tersedia. Pilih model lain di Pengaturan.';
+
+  @override
+  String get ai_quota =>
+      'Batas penyedia tercapai. Periksa kuota atau coba lagi nanti.';
+
+  @override
+  String get ai_offline => 'Tidak dapat terhubung. Periksa koneksi internet.';
+
+  @override
+  String get ai_timeout => 'Waktu tunggu habis.';
+
+  @override
+  String get ai_service => 'Penyedia tidak dapat memproses permintaan.';
+
+  @override
+  String get ai_empty => 'Tidak ada model yang sesuai untuk membuat deck.';
+
+  @override
+  String get ai_invalidOutput => 'Jawaban model tidak berisi kartu yang valid.';
+
+  @override
+  String get ai_storage =>
+      'Penyimpanan aman tidak tersedia. Coba gunakan kunci hanya untuk sesi ini.';
+
+  @override
+  String get ai_cancelled => 'Koneksi berubah. Pembuatan dihentikan.';
+
+  @override
+  String get ai_busy => 'Proses masih berjalan. Tunggu hingga selesai.';
+
+  @override
+  String get ai_uncertain =>
+      'Permintaan mungkin sudah dikenai biaya. Periksa penggunaan di penyedia sebelum membuat ulang.';
+
+  @override
   String get settings_ai_title => 'Mode Pemrosesan AI';
 
   @override
-  String get settings_ai_subtitle => 'Atur model pemrosesan AI dan API Gemini';
-
-  @override
-  String get settings_gemini_api_key => 'Kunci API Gemini';
-
-  @override
-  String get settings_gemini_api_key_desc =>
-      'Dibutuhkan untuk pembuatan AI Online';
-
-  @override
-  String get settings_gemini_api_key_hint => 'Masukkan kunci API Gemini...';
-
-  @override
-  String get settings_gemini_guide => 'Panduan Pengaturan API Gemini';
+  String get settings_ai_subtitle => 'Pilih AI lokal atau hubungkan kunci API';
 
   @override
   String get settings_local_model_status => 'Status Model Lokal';

@@ -1,8 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-
 import 'dart:async';
 
-import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
@@ -12,7 +9,10 @@ import 'package:bahasa/core/widgets/step_progress_header.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
 import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
+import 'package:bahasa/features/settings/presentation/bloc/online_ai_cubit.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -61,12 +61,18 @@ class _GenerateDeckView extends StatefulWidget {
 class _GenerateDeckViewState extends State<_GenerateDeckView> {
   final _settings = SettingsDependencies.createSettingsRepository();
   bool? _needsSetup;
+  AiConnection? _connection;
   Timer? _timer;
   String? _countdown;
 
   @override
   void initState() {
     super.initState();
+    final bloc = context.read<GenerateDeckBloc>();
+    if (bloc.state is GenerateDeckErrorState ||
+        bloc.state is GenerateDeckSuccessState) {
+      bloc.add(const ConfirmGenerationCompleted());
+    }
     _refreshAvailability();
   }
 
@@ -74,9 +80,11 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
     _timer?.cancel();
     final mode = await _settings.getAiModelPreference();
     final online = mode == AiModelType.online;
+    if (online) await SettingsDependencies.onlineAi.initialize();
+    final connection = online ? SettingsDependencies.onlineAi.active : null;
     final needsSetup = switch (mode) {
       AiModelType.disabled => true,
-      AiModelType.online => GeminiConfig.debugApiKey == null,
+      AiModelType.online => connection == null,
       AiModelType.local =>
         kIsWeb || !await ModelDownloadService().isModelDownloaded(),
     };
@@ -85,6 +93,7 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
     if (!mounted) return;
     setState(() {
       _needsSetup = needsSetup;
+      _connection = connection;
       _countdown = null;
     });
     if (!blocked) return;
@@ -133,7 +142,6 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                 GenerateDeckInProgressState(
                   :final collectedCards,
                   :final totalCards,
-                  :final isLocalAi,
                 ) =>
                   Column(
                     children: [
@@ -151,32 +159,47 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                         child: DeckGenerationProgressView(
                           collectedCards: collectedCards,
                           totalCards: totalCards,
-                          isLocalAi: isLocalAi,
                           onRunInBackground: () => context.go(AppRoutes.deck),
                         ),
                       ),
                     ],
                   ),
-                GenerateDeckErrorState(:final errorMessage) => Column(
-                  children: [
-                    Text(
-                      l.deck_gen_progress_header,
-                      style: t.titleMedium?.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: c.onSurface,
+                GenerateDeckErrorState(:final errorMessage, :final issue) =>
+                  Column(
+                    children: [
+                      Text(
+                        l.deck_gen_progress_header,
+                        style: t.titleMedium?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: c.onSurface,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: DeckGenerationErrorView(
-                        errorMessage: errorMessage,
-                        onBackToHome: () => context.go(AppRoutes.home),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: DeckGenerationErrorView(
+                          errorMessage: issue?.message(l) ?? errorMessage,
+                          onBackToHome: () {
+                            bloc.add(const ConfirmGenerationCompleted());
+                            context.go(AppRoutes.home);
+                          },
+                          onSettings: issue == null
+                              ? null
+                              : () async {
+                                  await context.push(AppRoutes.settingsAi);
+                                  if (!mounted) return;
+                                  await _refreshAvailability();
+                                  if (mounted) {
+                                    bloc.add(
+                                      const ConfirmGenerationCompleted(),
+                                    );
+                                  }
+                                },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 GenerateDeckSuccessState() => const SizedBox.shrink(),
               },
             ),
@@ -321,10 +344,11 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                 ? DeckGenerationReviewStep(
                     state: state,
                     countdown: formattedTime,
+                    connection: _connection,
                     onEditStep: (stepIdx) =>
                         bloc.add(JumpToStepRequested(stepIdx)),
                     onCreateDeck: () =>
-                        bloc.add(const SubmitGenerationRequested()),
+                        bloc.add(SubmitGenerationRequested(_connection)),
                     onCancel: () {
                       if (context.canPop()) {
                         context.pop();

@@ -7,11 +7,13 @@ import 'package:material_symbols_icons/symbols.dart';
 class DeckGenerationErrorView extends StatelessWidget {
   final String errorMessage;
   final VoidCallback onBackToHome;
+  final VoidCallback? onSettings;
 
   const DeckGenerationErrorView({
     super.key,
     required this.errorMessage,
     required this.onBackToHome,
+    this.onSettings,
   });
 
   @override
@@ -76,7 +78,8 @@ class DeckGenerationErrorView extends StatelessWidget {
           ),
         ),
 
-        // CTA
+        if (onSettings != null)
+          TextButton(onPressed: onSettings, child: Text(l.settings_ai_title)),
         EmbossedButton(
           l.deck_back_to_home,
           onPressed: onBackToHome,

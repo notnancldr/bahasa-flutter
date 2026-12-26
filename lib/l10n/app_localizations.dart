@@ -2471,22 +2471,16 @@ abstract class AppLocalizations {
   /// **'Fitur'**
   String get ai_mode_feature_header;
 
-  /// No description provided for @ai_onlineUnavailable.
-  ///
-  /// In id, this message translates to:
-  /// **'AI online tidak tersedia pada versi ini.'**
-  String get ai_onlineUnavailable;
-
   /// No description provided for @ai_webUnavailable.
   ///
   /// In id, this message translates to:
-  /// **'Pembuatan deck AI dan model lokal tidak tersedia di browser ini. Gunakan aplikasi Android atau impor deck yang sudah ada.'**
+  /// **'Impor deck untuk mulai belajar. Pembuatan dengan AI tersedia di Android dan iOS.'**
   String get ai_webUnavailable;
 
   /// No description provided for @ai_setupRequired.
   ///
   /// In id, this message translates to:
-  /// **'Pilih model AI di Pengaturan sebelum membuat deck. Untuk AI lokal, unduh modelnya terlebih dahulu.'**
+  /// **'Hubungkan kunci API dan pilih model di Pengaturan, atau unduh AI lokal.'**
   String get ai_setupRequired;
 
   /// No description provided for @ai_skip.
@@ -2522,26 +2516,8 @@ abstract class AppLocalizations {
   /// Feature comparison row for private on-device data
   ///
   /// In id, this message translates to:
-  /// **'Data tersimpan aman di perangkat (privat)'**
+  /// **'Isi permintaan tetap di perangkat'**
   String get ai_feature_private_storage;
-
-  /// Feature comparison row for faster generation speed
-  ///
-  /// In id, this message translates to:
-  /// **'Proses generate lebih cepat'**
-  String get ai_feature_faster_process;
-
-  /// Feature comparison row for broader vocabulary context
-  ///
-  /// In id, this message translates to:
-  /// **'Konteks data kosakata lebih luas & dinamis'**
-  String get ai_feature_broader_context;
-
-  /// Feature comparison row for vocabulary accuracy
-  ///
-  /// In id, this message translates to:
-  /// **'Hasil kosakata lebih akurat'**
-  String get ai_feature_more_accurate;
 
   /// Feature comparison row for daily deck limits
   ///
@@ -2555,12 +2531,6 @@ abstract class AppLocalizations {
   /// **'Memerlukan koneksi internet'**
   String get ai_feature_requires_internet;
 
-  /// Feature comparison row for AI training data usage
-  ///
-  /// In id, this message translates to:
-  /// **'Data digunakan untuk melatih AI'**
-  String get ai_feature_data_training;
-
   /// Primary action button to download local AI model
   ///
   /// In id, this message translates to:
@@ -2570,7 +2540,7 @@ abstract class AppLocalizations {
   /// Secondary link button to proceed with online AI model
   ///
   /// In id, this message translates to:
-  /// **'Gunakan AI online'**
+  /// **'Hubungkan AI online'**
   String get ai_button_continue_online;
 
   /// Title on the local AI download progress screen
@@ -2621,6 +2591,246 @@ abstract class AppLocalizations {
   /// **'Selesai'**
   String get ai_download_complete_button;
 
+  /// No description provided for @ai_manage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola koneksi'**
+  String get ai_manage;
+
+  /// No description provided for @ai_key.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci API'**
+  String get ai_key;
+
+  /// No description provided for @ai_provider.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyedia'**
+  String get ai_provider;
+
+  /// No description provided for @ai_connect.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungkan ke {provider}'**
+  String ai_connect(String provider);
+
+  /// No description provided for @ai_disconnect.
+  ///
+  /// In id, this message translates to:
+  /// **'Putuskan koneksi'**
+  String get ai_disconnect;
+
+  /// No description provided for @ai_replace.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan kunci lain'**
+  String get ai_replace;
+
+  /// No description provided for @ai_remember.
+  ///
+  /// In id, this message translates to:
+  /// **'Ingat di perangkat ini'**
+  String get ai_remember;
+
+  /// No description provided for @ai_session.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya sesi ini'**
+  String get ai_session;
+
+  /// No description provided for @ai_active.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get ai_active;
+
+  /// No description provided for @ai_safety.
+  ///
+  /// In id, this message translates to:
+  /// **'Secara default, kunci hilang saat aplikasi ditutup. Kunci yang diingat tetap berisiko jika perangkat disusupi.'**
+  String get ai_safety;
+
+  /// No description provided for @ai_catalogNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci hanya dikirim ke penyedia yang dipilih untuk melihat daftar model. Belum ada permintaan pembuatan deck.'**
+  String get ai_catalogNotice;
+
+  /// No description provided for @ai_tokens.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} token'**
+  String ai_tokens(int count);
+
+  /// No description provided for @ai_search.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari model'**
+  String get ai_search;
+
+  /// No description provided for @ai_refresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get ai_refresh;
+
+  /// No description provided for @ai_unknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Kompatibilitas belum diketahui'**
+  String get ai_unknown;
+
+  /// No description provided for @ai_recommended.
+  ///
+  /// In id, this message translates to:
+  /// **'Disarankan untuk teks'**
+  String get ai_recommended;
+
+  /// No description provided for @ai_previous.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan terakhir'**
+  String get ai_previous;
+
+  /// No description provided for @ai_pick.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih model teks untuk membuat deck.'**
+  String get ai_pick;
+
+  /// No description provided for @ai_missing.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih ulang model untuk melanjutkan.'**
+  String get ai_missing;
+
+  /// No description provided for @ai_save.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan dan gunakan'**
+  String get ai_save;
+
+  /// No description provided for @ai_incomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Baru sebagian model yang dimuat.'**
+  String get ai_incomplete;
+
+  /// No description provided for @ai_noMatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada model yang cocok.'**
+  String get ai_noMatch;
+
+  /// No description provided for @ai_conflict.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa format kunci dan penyedia yang dipilih.'**
+  String get ai_conflict;
+
+  /// No description provided for @ai_disclosure.
+  ///
+  /// In id, this message translates to:
+  /// **'Topik, bahasa, tingkat, deskripsi, dan kosakata yang dihasilkan dalam sesi ini akan dikirim ke penyedia. Hingga {count} permintaan dapat dikenai biaya.'**
+  String ai_disclosure(int count);
+
+  /// No description provided for @ai_forwarded.
+  ///
+  /// In id, this message translates to:
+  /// **'OpenRouter dapat meneruskan data ini ke penyedia model.'**
+  String get ai_forwarded;
+
+  /// No description provided for @ai_partial.
+  ///
+  /// In id, this message translates to:
+  /// **'Deck tersimpan sebagian. {count} dari 100 kartu berhasil dibuat.'**
+  String ai_partial(int count);
+
+  /// No description provided for @ai_invalidKey.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci ditolak. Periksa kunci API dan penyedianya.'**
+  String get ai_invalidKey;
+
+  /// No description provided for @ai_permission.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci tidak memiliki izin untuk permintaan ini.'**
+  String get ai_permission;
+
+  /// No description provided for @ai_catalogDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci tidak memiliki izin untuk melihat daftar model.'**
+  String get ai_catalogDenied;
+
+  /// No description provided for @ai_model.
+  ///
+  /// In id, this message translates to:
+  /// **'Model tidak tersedia. Pilih model lain di Pengaturan.'**
+  String get ai_model;
+
+  /// No description provided for @ai_quota.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas penyedia tercapai. Periksa kuota atau coba lagi nanti.'**
+  String get ai_quota;
+
+  /// No description provided for @ai_offline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat terhubung. Periksa koneksi internet.'**
+  String get ai_offline;
+
+  /// No description provided for @ai_timeout.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu tunggu habis.'**
+  String get ai_timeout;
+
+  /// No description provided for @ai_service.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyedia tidak dapat memproses permintaan.'**
+  String get ai_service;
+
+  /// No description provided for @ai_empty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada model yang sesuai untuk membuat deck.'**
+  String get ai_empty;
+
+  /// No description provided for @ai_invalidOutput.
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban model tidak berisi kartu yang valid.'**
+  String get ai_invalidOutput;
+
+  /// No description provided for @ai_storage.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyimpanan aman tidak tersedia. Coba gunakan kunci hanya untuk sesi ini.'**
+  String get ai_storage;
+
+  /// No description provided for @ai_cancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi berubah. Pembuatan dihentikan.'**
+  String get ai_cancelled;
+
+  /// No description provided for @ai_busy.
+  ///
+  /// In id, this message translates to:
+  /// **'Proses masih berjalan. Tunggu hingga selesai.'**
+  String get ai_busy;
+
+  /// No description provided for @ai_uncertain.
+  ///
+  /// In id, this message translates to:
+  /// **'Permintaan mungkin sudah dikenai biaya. Periksa penggunaan di penyedia sebelum membuat ulang.'**
+  String get ai_uncertain;
+
   /// Title for AI settings page and menu tile
   ///
   /// In id, this message translates to:
@@ -2630,32 +2840,8 @@ abstract class AppLocalizations {
   /// Subtitle for AI settings tile
   ///
   /// In id, this message translates to:
-  /// **'Atur model pemrosesan AI dan API Gemini'**
+  /// **'Pilih AI lokal atau hubungkan kunci API'**
   String get settings_ai_subtitle;
-
-  /// Label for Gemini API key field
-  ///
-  /// In id, this message translates to:
-  /// **'Kunci API Gemini'**
-  String get settings_gemini_api_key;
-
-  /// Description explaining the need for Gemini API key
-  ///
-  /// In id, this message translates to:
-  /// **'Dibutuhkan untuk pembuatan AI Online'**
-  String get settings_gemini_api_key_desc;
-
-  /// Placeholder hint for Gemini API key input
-  ///
-  /// In id, this message translates to:
-  /// **'Masukkan kunci API Gemini...'**
-  String get settings_gemini_api_key_hint;
-
-  /// Button or link text to open Gemini API setup documentation
-  ///
-  /// In id, this message translates to:
-  /// **'Panduan Pengaturan API Gemini'**
-  String get settings_gemini_guide;
 
   /// Section header for local model download status
   ///

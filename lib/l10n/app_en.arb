@@ -1111,9 +1111,8 @@
     "@ai_mode_feature_header": {
         "description": "Feature column header in AI mode comparison table"
     },
-    "ai_onlineUnavailable": "Online AI is unavailable in this build.",
-    "ai_webUnavailable": "AI deck generation and local models are not available in this browser. Use the Android app or import an existing deck.",
-    "ai_setupRequired": "Select an AI model in Settings before creating a deck. To use local AI, download the model first.",
+    "ai_webUnavailable": "Import a deck to start learning. AI generation is available on Android and iOS.",
+    "ai_setupRequired": "Connect an API key and choose a model in Settings, or download local AI.",
     "ai_skip": "Continue without AI",
     "ai_mode_online_header": "Online",
     "@ai_mode_online_header": {
@@ -1131,21 +1130,9 @@
     "@ai_feature_offline_use": {
         "description": "Feature comparison row for offline usage"
     },
-    "ai_feature_private_storage": "Data stored securely on device (private)",
+    "ai_feature_private_storage": "Deck inputs stay on this device",
     "@ai_feature_private_storage": {
         "description": "Feature comparison row for private on-device data"
-    },
-    "ai_feature_faster_process": "Faster generation process",
-    "@ai_feature_faster_process": {
-        "description": "Feature comparison row for faster generation speed"
-    },
-    "ai_feature_broader_context": "Broader & dynamic vocabulary context",
-    "@ai_feature_broader_context": {
-        "description": "Feature comparison row for broader vocabulary context"
-    },
-    "ai_feature_more_accurate": "More accurate vocabulary results",
-    "@ai_feature_more_accurate": {
-        "description": "Feature comparison row for vocabulary accuracy"
     },
     "ai_feature_daily_limit": "1 deck per day limit",
     "@ai_feature_daily_limit": {
@@ -1155,15 +1142,11 @@
     "@ai_feature_requires_internet": {
         "description": "Feature comparison row for internet connectivity requirement"
     },
-    "ai_feature_data_training": "Data used to train AI",
-    "@ai_feature_data_training": {
-        "description": "Feature comparison row for AI training data usage"
-    },
     "ai_button_start_download": "Download local AI (2.48 GB)",
     "@ai_button_start_download": {
         "description": "Primary action button to download local AI model"
     },
-    "ai_button_continue_online": "Use online AI",
+    "ai_button_continue_online": "Connect online AI",
     "@ai_button_continue_online": {
         "description": "Secondary link button to proceed with online AI model"
     },
@@ -1196,29 +1179,53 @@
     "@ai_download_complete_button": {
         "description": "Button to complete onboarding after local AI model download"
     },
+    "ai_manage": "Manage connections",
+    "ai_key": "API key",
+    "ai_provider": "Provider",
+    "ai_connect": "Connect to {provider}",
+    "ai_disconnect": "Disconnect",
+    "ai_replace": "Use another key",
+    "ai_remember": "Remember on this device",
+    "ai_session": "This session only",
+    "ai_active": "Active",
+    "ai_safety": "By default, the key is cleared when the app closes. Saved keys can be at risk on a compromised device.",
+    "ai_catalogNotice": "Only the selected provider receives the key to list models. This does not generate a deck.",
+    "ai_tokens": "{count} tokens",
+    "ai_search": "Search models",
+    "ai_refresh": "Refresh",
+    "ai_unknown": "Compatibility unknown",
+    "ai_recommended": "Suggested for text",
+    "ai_previous": "Last selection",
+    "ai_pick": "Choose a text model to create decks.",
+    "ai_missing": "Select a model again to continue.",
+    "ai_save": "Save and use",
+    "ai_incomplete": "Only some models were loaded.",
+    "ai_noMatch": "No matching models.",
+    "ai_conflict": "Check the key format and selected provider.",
+    "ai_disclosure": "Your topic, language, level, description and words generated in this session will be sent to the provider. Up to {count} requests may incur charges.",
+    "ai_forwarded": "OpenRouter may forward this data to the model provider.",
+    "ai_partial": "Partial deck saved. {count} of 100 cards were created.",
+    "ai_invalidKey": "Key rejected. Check the API key and provider.",
+    "ai_permission": "This key lacks permission for this request.",
+    "ai_catalogDenied": "This key lacks permission to list models.",
+    "ai_model": "Model unavailable. Choose another model in Settings.",
+    "ai_quota": "Provider limit reached. Check your quota or try again later.",
+    "ai_offline": "Could not connect. Check your internet connection.",
+    "ai_timeout": "The request timed out.",
+    "ai_service": "The provider could not process this request.",
+    "ai_empty": "No suitable deck models were found.",
+    "ai_invalidOutput": "The model did not return valid cards.",
+    "ai_storage": "Secure storage is unavailable. Try using the key for this session only.",
+    "ai_cancelled": "The connection changed. Generation stopped.",
+    "ai_busy": "An operation is in progress. Wait until it finishes.",
+    "ai_uncertain": "The request may have incurred charges. Check your provider usage before generating again.",
     "settings_ai_title": "AI Processing Mode",
     "@settings_ai_title": {
         "description": "Title for AI settings page and menu tile"
     },
-    "settings_ai_subtitle": "Configure AI processing model and Gemini API",
+    "settings_ai_subtitle": "Choose local AI or connect an API key",
     "@settings_ai_subtitle": {
         "description": "Subtitle for AI settings tile"
-    },
-    "settings_gemini_api_key": "Gemini API Key",
-    "@settings_gemini_api_key": {
-        "description": "Label for Gemini API key field"
-    },
-    "settings_gemini_api_key_desc": "Required for Online AI generation",
-    "@settings_gemini_api_key_desc": {
-        "description": "Description explaining the need for Gemini API key"
-    },
-    "settings_gemini_api_key_hint": "Enter your Gemini API key...",
-    "@settings_gemini_api_key_hint": {
-        "description": "Placeholder hint for Gemini API key input"
-    },
-    "settings_gemini_guide": "Gemini API Setup Guide",
-    "@settings_gemini_guide": {
-        "description": "Button or link text to open Gemini API setup documentation"
     },
     "settings_local_model_status": "Local Model Status",
     "@settings_local_model_status": {

@@ -167,7 +167,7 @@ abstract class DecksDependencies {
 
   /// Creates a [GenerateDeckRepository] instance.
   static GenerateDeckRepository createGenerateDeckRepository() {
-    return GenerateDeckRepositoryImpl();
+    return GenerateDeckRepositoryImpl(onlineAi: SettingsDependencies.onlineAi);
   }
 
   /// Creates a [GenerateDeckBloc] instance.

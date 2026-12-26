@@ -1,6 +1,7 @@
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -13,6 +14,7 @@ class DeckGenerationReviewStep extends StatelessWidget {
   final VoidCallback onCreateDeck;
   final VoidCallback onCancel;
   final String? countdown;
+  final AiConnection? connection;
 
   const DeckGenerationReviewStep({
     super.key,
@@ -21,6 +23,7 @@ class DeckGenerationReviewStep extends StatelessWidget {
     required this.onCreateDeck,
     required this.onCancel,
     this.countdown,
+    this.connection,
   });
 
   String _formatDifficulty(String diff, WidgetVars v) {
@@ -63,6 +66,16 @@ class DeckGenerationReviewStep extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
+              if (connection case final ai?) ...[
+                Text(
+                  '${ai.provider.label} · ${ai.model.id}',
+                  style: t.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                Text(l.ai_disclosure(100 ~/ ai.model.cardsPerChunk)),
+                if (ai.provider == AiProvider.openRouter) Text(l.ai_forwarded),
+                const SizedBox(height: 16),
+              ],
               // Summary Container Card
               Container(
                 padding: const EdgeInsets.all(18),

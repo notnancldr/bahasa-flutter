@@ -1410,15 +1410,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_mode_feature_header => 'Feature';
 
   @override
-  String get ai_onlineUnavailable => 'Online AI is unavailable in this build.';
-
-  @override
   String get ai_webUnavailable =>
-      'AI deck generation and local models are not available in this browser. Use the Android app or import an existing deck.';
+      'Import a deck to start learning. AI generation is available on Android and iOS.';
 
   @override
   String get ai_setupRequired =>
-      'Select an AI model in Settings before creating a deck. To use local AI, download the model first.';
+      'Connect an API key and choose a model in Settings, or download local AI.';
 
   @override
   String get ai_skip => 'Continue without AI';
@@ -1437,18 +1434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_feature_offline_use => 'Can be used without internet (offline)';
 
   @override
-  String get ai_feature_private_storage =>
-      'Data stored securely on device (private)';
-
-  @override
-  String get ai_feature_faster_process => 'Faster generation process';
-
-  @override
-  String get ai_feature_broader_context =>
-      'Broader & dynamic vocabulary context';
-
-  @override
-  String get ai_feature_more_accurate => 'More accurate vocabulary results';
+  String get ai_feature_private_storage => 'Deck inputs stay on this device';
 
   @override
   String get ai_feature_daily_limit => '1 deck per day limit';
@@ -1457,13 +1443,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_feature_requires_internet => 'Requires internet connection';
 
   @override
-  String get ai_feature_data_training => 'Data used to train AI';
-
-  @override
   String get ai_button_start_download => 'Download local AI (2.48 GB)';
 
   @override
-  String get ai_button_continue_online => 'Use online AI';
+  String get ai_button_continue_online => 'Connect online AI';
 
   @override
   String get ai_download_progress_title => 'Downloading local AI…';
@@ -1492,24 +1475,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_download_complete_button => 'Done';
 
   @override
+  String get ai_manage => 'Manage connections';
+
+  @override
+  String get ai_key => 'API key';
+
+  @override
+  String get ai_provider => 'Provider';
+
+  @override
+  String ai_connect(String provider) {
+    return 'Connect to $provider';
+  }
+
+  @override
+  String get ai_disconnect => 'Disconnect';
+
+  @override
+  String get ai_replace => 'Use another key';
+
+  @override
+  String get ai_remember => 'Remember on this device';
+
+  @override
+  String get ai_session => 'This session only';
+
+  @override
+  String get ai_active => 'Active';
+
+  @override
+  String get ai_safety =>
+      'By default, the key is cleared when the app closes. Saved keys can be at risk on a compromised device.';
+
+  @override
+  String get ai_catalogNotice =>
+      'Only the selected provider receives the key to list models. This does not generate a deck.';
+
+  @override
+  String ai_tokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String get ai_search => 'Search models';
+
+  @override
+  String get ai_refresh => 'Refresh';
+
+  @override
+  String get ai_unknown => 'Compatibility unknown';
+
+  @override
+  String get ai_recommended => 'Suggested for text';
+
+  @override
+  String get ai_previous => 'Last selection';
+
+  @override
+  String get ai_pick => 'Choose a text model to create decks.';
+
+  @override
+  String get ai_missing => 'Select a model again to continue.';
+
+  @override
+  String get ai_save => 'Save and use';
+
+  @override
+  String get ai_incomplete => 'Only some models were loaded.';
+
+  @override
+  String get ai_noMatch => 'No matching models.';
+
+  @override
+  String get ai_conflict => 'Check the key format and selected provider.';
+
+  @override
+  String ai_disclosure(int count) {
+    return 'Your topic, language, level, description and words generated in this session will be sent to the provider. Up to $count requests may incur charges.';
+  }
+
+  @override
+  String get ai_forwarded =>
+      'OpenRouter may forward this data to the model provider.';
+
+  @override
+  String ai_partial(int count) {
+    return 'Partial deck saved. $count of 100 cards were created.';
+  }
+
+  @override
+  String get ai_invalidKey => 'Key rejected. Check the API key and provider.';
+
+  @override
+  String get ai_permission => 'This key lacks permission for this request.';
+
+  @override
+  String get ai_catalogDenied => 'This key lacks permission to list models.';
+
+  @override
+  String get ai_model => 'Model unavailable. Choose another model in Settings.';
+
+  @override
+  String get ai_quota =>
+      'Provider limit reached. Check your quota or try again later.';
+
+  @override
+  String get ai_offline => 'Could not connect. Check your internet connection.';
+
+  @override
+  String get ai_timeout => 'The request timed out.';
+
+  @override
+  String get ai_service => 'The provider could not process this request.';
+
+  @override
+  String get ai_empty => 'No suitable deck models were found.';
+
+  @override
+  String get ai_invalidOutput => 'The model did not return valid cards.';
+
+  @override
+  String get ai_storage =>
+      'Secure storage is unavailable. Try using the key for this session only.';
+
+  @override
+  String get ai_cancelled => 'The connection changed. Generation stopped.';
+
+  @override
+  String get ai_busy => 'An operation is in progress. Wait until it finishes.';
+
+  @override
+  String get ai_uncertain =>
+      'The request may have incurred charges. Check your provider usage before generating again.';
+
+  @override
   String get settings_ai_title => 'AI Processing Mode';
 
   @override
-  String get settings_ai_subtitle =>
-      'Configure AI processing model and Gemini API';
-
-  @override
-  String get settings_gemini_api_key => 'Gemini API Key';
-
-  @override
-  String get settings_gemini_api_key_desc =>
-      'Required for Online AI generation';
-
-  @override
-  String get settings_gemini_api_key_hint => 'Enter your Gemini API key...';
-
-  @override
-  String get settings_gemini_guide => 'Gemini API Setup Guide';
+  String get settings_ai_subtitle => 'Choose local AI or connect an API key';
 
   @override
   String get settings_local_model_status => 'Local Model Status';

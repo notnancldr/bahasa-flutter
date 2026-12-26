@@ -66,6 +66,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<void> deleteProfileAndData() async {
+    await SettingsDependencies.onlineAi.reset();
     await _dataStorageDataSource.deleteAppData();
     await _profileDataSource.clearProfile();
     await SettingsDependencies.settingsDataSource.saveOnboardingCompleted(

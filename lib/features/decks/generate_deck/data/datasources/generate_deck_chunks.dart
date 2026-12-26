@@ -4,7 +4,7 @@ import 'package:bahasa/features/decks/import_deck/data/models/euy_deck_model.dar
 
 import 'ai_deck_json_parser.dart';
 
-/// Both models return the same JSON. Keep retries and partial results consistent.
+/// For metered requests, stop at the first failure and report any partial deck.
 Future<EuyDeckModel> generateDeckChunks({
   required DeckGenerationRequest request,
   required int totalChunks,
@@ -12,6 +12,7 @@ Future<EuyDeckModel> generateDeckChunks({
   required Duration retryDelay,
   required Future<String?> Function(String prompt) generate,
   void Function(int collected, int total)? onProgress,
+  void Function(Object error)? onPartialFailure,
 }) async {
   final total = totalChunks * cardsPerChunk;
   final cards = <EuyCardModel>[];
@@ -19,6 +20,7 @@ Future<EuyDeckModel> generateDeckChunks({
   String? explanation;
   onProgress?.call(0, total);
 
+  chunks:
   for (var index = 0; index < totalChunks; index++) {
     final prompt = _buildChunkPrompt(
       request: request,
@@ -32,16 +34,21 @@ Future<EuyDeckModel> generateDeckChunks({
       try {
         final text = await generate(prompt);
         final json = AiDeckJsonParser.cleanAndDecodeJson(text ?? '');
-        final items = AiDeckJsonParser.parseCards(
-          json['cards'] as List<dynamic>,
-        );
+        final rows = json['cards'];
+        if (rows is! List) throw const FormatException('Missing cards.');
+        final items = AiDeckJsonParser.parseCards(rows);
         if (items.isEmpty) throw const FormatException('No valid cards.');
         if (index == 0) {
           name = json['name']?.toString();
           explanation = json['explanationRolePlay']?.toString();
         }
         cards.addAll(items.take(cardsPerChunk));
-      } catch (_) {
+      } catch (error) {
+        if (onPartialFailure != null) {
+          if (cards.isEmpty) rethrow;
+          onPartialFailure(error);
+          break chunks;
+        }
         if (attempt == 3) {
           if (cards.isEmpty) rethrow;
           break;

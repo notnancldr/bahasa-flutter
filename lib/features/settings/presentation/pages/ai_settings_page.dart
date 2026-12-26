@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/page_header.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
@@ -7,18 +5,24 @@ import 'package:bahasa/features/login/data/services/model_download_service.dart'
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bahasa/features/settings/presentation/widgets/ai_settings_local_model_card.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+
+import '../../domain/repositories/online_ai_repository.dart';
+import 'online_ai_page.dart';
 
 /// Settings subpage for configuring AI processing mode and local model downloads.
 class AiSettingsPage extends StatefulWidget {
   final SettingsRepository? settingsRepository;
   final ModelDownloadService? downloadService;
+  final OnlineAiRepository? onlineAi;
 
   const AiSettingsPage({
     super.key,
     this.settingsRepository,
     this.downloadService,
+    this.onlineAi,
   });
 
   @override
@@ -31,6 +35,7 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
 
   AiModelType _currentMode = AiModelType.online;
   bool _isLoading = true;
+  late final _online = widget.onlineAi ?? SettingsDependencies.onlineAi;
 
   @override
   void initState() {
@@ -44,6 +49,7 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
 
   Future<void> _loadSettings() async {
     final mode = await _repository.getAiModelPreference();
+    await _online.initialize();
 
     if (mounted) {
       setState(() {
@@ -51,6 +57,13 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
         _isLoading = false;
       });
     }
+  }
+
+  Future<void> _configureOnline() async {
+    final saved = await OnlineAiPage.open(context, _online);
+    if (!mounted) return;
+    if (saved) await _changeAiMode(AiModelType.online);
+    if (mounted) setState(() {});
   }
 
   Future<void> _changeAiMode(AiModelType mode) async {
@@ -87,15 +100,22 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
                 ),
                 const SizedBox(height: 12),
 
-                if (GeminiConfig.debugApiKey == null)
-                  Text(l.ai_onlineUnavailable)
-                else
+                if (SettingsDependencies.supportsOnlineAi) ...[
                   _buildModeOption(
                     title: l.ai_mode_online_header,
-                    description: 'Gemini (${l.ai_feature_daily_limit})',
+                    description: _online.active == null
+                        ? l.ai_button_continue_online
+                        : '${_online.active!.provider.label} · ${_online.active!.model.id}\n${l.ai_feature_daily_limit}',
                     mode: AiModelType.online,
                     icon: Symbols.cloud,
                   ),
+                  if (_online.connections.isNotEmpty)
+                    TextButton.icon(
+                      icon: const Icon(Icons.tune),
+                      label: Text(l.ai_manage),
+                      onPressed: _configureOnline,
+                    ),
+                ],
                 const SizedBox(height: 12),
                 _buildModeOption(
                   title: l.ai_mode_local_header,
@@ -134,10 +154,14 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
     required IconData icon,
   }) {
     final WidgetVars(:c, :t) = WidgetVars.of(context);
-    final isSelected = _currentMode == mode;
+    final online = mode == AiModelType.online;
+    final isSelected =
+        _currentMode == mode && (!online || _online.active != null);
 
     return InkWell(
-      onTap: () => _changeAiMode(mode),
+      onTap: online && (_online.active == null || isSelected)
+          ? _configureOnline
+          : () => _changeAiMode(mode),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

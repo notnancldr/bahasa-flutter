@@ -1,3 +1,5 @@
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
+
 /// Parameter model containing configuration options collected during the wizard flow.
 class DeckGenerationRequest {
   /// User-defined title for the deck.
@@ -12,7 +14,10 @@ class DeckGenerationRequest {
   /// Study focus or description prompt for card generation.
   final String description;
 
+  final AiConnection? reviewed;
+
   const DeckGenerationRequest({
+    this.reviewed,
     required this.name,
     required this.language,
     required this.difficulty,
