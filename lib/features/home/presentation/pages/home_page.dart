@@ -2,24 +2,27 @@ import 'package:bahasa/core/router/app_router.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/basa_app_logo.dart';
+import 'package:bahasa/core/widgets/main_scaffold.dart';
 import 'package:bahasa/features/decks/presentation/widgets/add_deck_method_modal.dart';
 import 'package:bahasa/features/home/home_dependencies.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_bloc.dart';
-import 'package:bahasa/features/home/presentation/bloc/home_dashboard_state.dart';
+import 'package:bahasa/features/home/domain/entities/home_dashboard.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_event.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_state.dart';
-import 'package:bahasa/features/home/presentation/widgets/home_empty_state.dart';
+import 'package:bahasa/features/home/presentation/widgets/home_tour.dart';
 import 'package:bahasa/features/home/presentation/widgets/recent_activity_tile.dart';
 import 'package:bahasa/features/home/presentation/widgets/review_recommendation_card.dart';
+import 'package:bahasa/features/home/presentation/widgets/starter_lesson.dart';
 import 'package:bahasa/features/home/presentation/widgets/streak_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// The primary landing screen of the Bahasa app displaying live database metrics.
 class HomePage extends StatelessWidget {
   /// Optional dashboard state override (e.g. for testing or previews).
-  final HomeDashboardState? state;
+  final HomeDashboard? state;
 
   /// Optional bloc override for testing.
   final HomeBloc? bloc;
@@ -101,19 +104,22 @@ class _HomeViewState extends State<_HomeView> with RouteAware {
                 },
                 child: _HomeDashboardView(dashboard: dashboard),
               ),
-              HomeError(:final message) => Center(
+              HomeError() => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(message, textAlign: TextAlign.center),
+                      Text(
+                        WidgetVars.of(context).l.home_loadError,
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: () => context.read<HomeBloc>().add(
                           const LoadHomeDashboardEvent(),
                         ),
-                        child: const Text('Coba Lagi'),
+                        child: Text(WidgetVars.of(context).l.tryAgain),
                       ),
                     ],
                   ),
@@ -127,121 +133,150 @@ class _HomeViewState extends State<_HomeView> with RouteAware {
   }
 }
 
-class _HomeDashboardView extends StatelessWidget {
-  final HomeDashboardState dashboard;
+class _HomeDashboardView extends StatefulWidget {
+  final HomeDashboard dashboard;
 
   const _HomeDashboardView({required this.dashboard});
 
   @override
+  State<_HomeDashboardView> createState() => _HomeDashboardViewState();
+}
+
+class _HomeDashboardViewState extends State<_HomeDashboardView> {
+  final _study = GlobalKey();
+  final _streak = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
+    final dashboard = widget.dashboard;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // App Logo Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BasaAppLogo(size: 26, borderRadius: 8),
-              const SizedBox(width: 8),
-              Text(
-                'BASA',
-                style: t.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                  letterSpacing: 1.2,
-                  color: c.onSurface,
-                ),
+              Row(
+                children: [
+                  const BasaAppLogo(size: 36, borderRadius: 10),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l.appTitle, style: t.titleMedium)),
+                  if (MainScaffold.deckTabOf(context) != null)
+                    HomeTourButton(
+                      study: _study,
+                      streak: _streak,
+                      hasDecks: dashboard.hasDecks,
+                    ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-          // Streak Section (Flame, Counter, Label)
-          Center(
-            child: StreakSection(
-              streakCount: dashboard.streakCount,
-              onTap: () {
-                context.push(AppRoutes.deckHistory);
-              },
-            ),
-          ),
-
-          if (!dashboard.hasDecks) ...[
-            const SizedBox(height: 40),
-            HomeEmptyState(
-              onCreateDeck: () {
-                AddDeckMethodModal.show(
-                  context,
-                  onSelectGenerate: () {
-                    context.push(AppRoutes.deckGenerate);
-                  },
-                  onSelectImport: () {
-                    context.push(AppRoutes.deckImport);
-                  },
-                );
-              },
-            ),
-            const SizedBox(height: 48),
-          ] else ...[
-            const SizedBox(height: 28),
-
-            // Review Recommendation Card (e.g. Least Active Deck)
-            if (dashboard.recommendation != null) ...[
-              ReviewRecommendationCard(
-                tag: dashboard.recommendation!.tag,
-                title: dashboard.recommendation!.title,
-                subtitle: dashboard.recommendation!.subtitle,
-                onReview: () async {
-                  final homeBloc = context.read<HomeBloc?>();
-                  await context.push(
-                    AppRoutes.deckDetailsPath(dashboard.recommendation!.id),
-                  );
-                  homeBloc?.add(const RefreshHomeDashboardEvent());
+              StreakSection(
+                key: _streak,
+                streakCount: dashboard.streakCount,
+                onTap: () {
+                  context.push(AppRoutes.deckHistory);
                 },
               ),
-              const SizedBox(height: 28),
-            ],
 
-            // Recent Activities Section
-            if (dashboard.recentActivities.isNotEmpty) ...[
-              Text(
-                l.home_recentActivityTitle,
-                style: t.titleMedium?.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: c.onSurface,
+              if (!dashboard.hasDecks) ...[
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height < 600 ? 20 : 36,
                 ),
-              ),
-              const SizedBox(height: 14),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: dashboard.recentActivities.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final item = dashboard.recentActivities[index];
-                  return RecentActivityTile(
-                    title: item.title,
-                    subtitle: item.formatSubtitle(l),
-                    icon: item.icon,
-                    color: item.color,
-                    onTap: () async {
+                StarterLesson(
+                  actionKey: _study,
+                  onAdd: () {
+                    AddDeckMethodModal.show(
+                      context,
+                      onSelectGenerate: () {
+                        context.push(AppRoutes.deckGenerate);
+                      },
+                      onSelectImport: () {
+                        context.push(AppRoutes.deckImport);
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+              ] else ...[
+                const SizedBox(height: 28),
+
+                // Review Recommendation Card (e.g. Least Active Deck)
+                if (dashboard.recommendation case final recommendation?) ...[
+                  ReviewRecommendationCard(
+                    actionKey: _study,
+                    tag: l.home_rarelyStudied,
+                    title: recommendation.title,
+                    subtitle: switch (recommendation.daysSinceStudy) {
+                      null => l.home_neverStudied,
+                      <= 0 => l.home_lastStudiedToday,
+                      1 => l.home_lastStudiedYesterday,
+                      final days => l.home_lastStudiedDaysAgo(days),
+                    },
+                    onReview: () async {
                       final homeBloc = context.read<HomeBloc?>();
-                      await context.push(AppRoutes.deckDetailsPath(item.id));
+                      await context.push(
+                        AppRoutes.deckDetailsPath(recommendation.id),
+                      );
                       homeBloc?.add(const RefreshHomeDashboardEvent());
                     },
-                  );
-                },
-              ),
-              const SizedBox(height: 24),
+                  ),
+                  const SizedBox(height: 28),
+                ],
+
+                // Recent Activities Section
+                if (dashboard.recentActivities.isNotEmpty) ...[
+                  Text(
+                    l.home_recentActivityTitle,
+                    style: t.titleMedium?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: c.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: dashboard.recentActivities.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final item = dashboard.recentActivities[index];
+                      final (icon, color) = switch (index % 4) {
+                        0 => (Symbols.style, c.primary),
+                        1 => (Symbols.translate, c.tertiary),
+                        2 => (Symbols.format_quote, c.secondary),
+                        _ => (Symbols.auto_stories, c.primary),
+                      };
+                      return RecentActivityTile(
+                        title: item.title,
+                        subtitle: l.home_recentActivitySubtitle(
+                          item.cardsCount,
+                          item.timeValue,
+                          item.timeUnit,
+                        ),
+                        icon: icon,
+                        color: color,
+                        onTap: () async {
+                          final homeBloc = context.read<HomeBloc?>();
+                          await context.push(
+                            AppRoutes.deckDetailsPath(item.id),
+                          );
+                          homeBloc?.add(const RefreshHomeDashboardEvent());
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ],
             ],
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

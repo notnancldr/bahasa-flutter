@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Singleton helper managing system notifications for background AI deck generation.
@@ -21,18 +22,21 @@ class AppNotificationService {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const initSettings = InitializationSettings(android: androidSettings);
 
     try {
       await _notificationsPlugin.initialize(initSettings);
       final androidImplementation = _notificationsPlugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidImplementation?.requestNotificationsPermission();
       _isInitialized = true;
-    } catch (_) {
-      // Gracefully handle if notifications plugin is not supported in current environment
+    } catch (error) {
+      debugPrint('Notifications unavailable (${error.runtimeType}).');
     }
   }
 
@@ -43,6 +47,7 @@ class AppNotificationService {
     required int totalCards,
   }) async {
     await initialize();
+    if (!_isInitialized) return;
 
     final androidDetails = AndroidNotificationDetails(
       _channelId,
@@ -65,7 +70,9 @@ class AppNotificationService {
         'Terkumpul $collectedCards / $totalCards kartu',
         details,
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Notification failed (${error.runtimeType}).');
+    }
   }
 
   /// Displays a completion notification when deck generation finishes.
@@ -74,6 +81,7 @@ class AppNotificationService {
     required int totalCards,
   }) async {
     await initialize();
+    if (!_isInitialized) return;
 
     const androidDetails = AndroidNotificationDetails(
       _channelId,
@@ -92,7 +100,9 @@ class AppNotificationService {
         '$totalCards kartu telah siap dipelajari.',
         details,
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Notification failed (${error.runtimeType}).');
+    }
   }
 
   /// Displays a failure notification if generation fails.
@@ -101,6 +111,7 @@ class AppNotificationService {
     required String errorMessage,
   }) async {
     await initialize();
+    if (!_isInitialized) return;
 
     const androidDetails = AndroidNotificationDetails(
       _channelId,
@@ -119,6 +130,8 @@ class AppNotificationService {
         errorMessage,
         details,
       );
-    } catch (_) {}
+    } catch (error) {
+      debugPrint('Notification failed (${error.runtimeType}).');
+    }
   }
 }

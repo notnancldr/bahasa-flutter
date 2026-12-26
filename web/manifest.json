@@ -1,11 +1,11 @@
 {
-    "name": "bahasa",
-    "short_name": "bahasa",
+    "name": "Basa",
+    "short_name": "Basa",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F4F2",
+    "theme_color": "#F4F4F2",
+    "description": "Learn languages with Basa flashcards and quizzes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

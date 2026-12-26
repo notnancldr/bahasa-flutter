@@ -60,30 +60,23 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     );
   }
 
-  Future<void> _handleDefaultLanguage(
+  void _handleDefaultLanguage(
     SelectDefaultLanguage event,
     Emitter<LoginState> emit,
-  ) async {
+  ) {
     final currentState = state;
-    final isValid = _validateLanguage(event.language);
-
-    String? language =
-        event.language ??
-        (currentState is InputState ? currentState.language : null);
-
+    if (currentState is! InputState || currentState.saving) return;
+    final language = event.language ?? localeCubit.state.locale.languageCode;
+    if (!_validateLanguage(language)) return;
     emit(
-      currentState is InputState
-          ? currentState.copyWith(
-              step: LoginStep.language,
-              language: language,
-              isLanguageValid: isValid,
-            )
-          : DefaultLoginState(),
+      currentState.copyWith(
+        step: LoginStep.language,
+        language: language,
+        isLanguageValid: true,
+        saveFailed: false,
+      ),
     );
-
-    if (language == null) return;
-
-    await _changeLanguage(language);
+    localeCubit.previewLanguage(language);
   }
 
   Future<void> _handleSaveProfile(
@@ -91,41 +84,31 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     Emitter<LoginState> emit,
   ) async {
     final currentState = state;
-    if (currentState is! InputState) return;
-
-    await _saveLoginProfileUseCase(
-      username: currentState.username,
-      language: currentState.language,
-      isUsernameValid: currentState.isUsernameValid,
-      isLanguageValid: currentState.isLanguageValid,
-    );
-
-    emit(ProfileSavedState());
+    if (currentState is! InputState || currentState.saving) return;
+    emit(currentState.copyWith(saving: true, saveFailed: false));
+    try {
+      await _saveLoginProfileUseCase(
+        username: currentState.username,
+        language: currentState.language,
+        isUsernameValid: currentState.isUsernameValid,
+        isLanguageValid: currentState.isLanguageValid,
+      );
+      emit(ProfileSavedState());
+    } catch (_) {
+      emit(currentState.copyWith(saveFailed: true));
+    }
   }
 
   void _handlePreviousStep(LoginEvent event, Emitter<LoginState> emit) {
     final currentState = state;
-    if (currentState is! InputState) return;
+    if (currentState is! InputState || currentState.saving) return;
 
     emit(switch (currentState) {
       InputState(step: LoginStep.language) => currentState.copyWith(
         step: LoginStep.username,
+        saveFailed: false,
       ),
       InputState(step: LoginStep.username) => currentState,
     });
   }
-
-  /// Persists the chosen language and applies it as the active app locale.
-  Future<void> _changeLanguage(String language) async {
-    await localeCubit.changeLanguage(
-      language,
-    ); // this already saves to SharedPreferences internally
-  }
-
-  // @override
-  // Future<void> close() async {
-  //   await _subscription?.cancel();
-  //   await _importServer.dispose();
-  //   return super.close();
-  // }
 }

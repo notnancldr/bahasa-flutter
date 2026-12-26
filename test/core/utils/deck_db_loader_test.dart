@@ -45,4 +45,13 @@ void main() {
     expect(cardRow.length, equals(1));
     expect(cardRow.first['defaultLanguage'], equals('Selamat'));
   });
+
+  test('deck IDs must fit one safe filename segment', () {
+    for (final id in ['', '../outside', r'a\b', 'folder/name', 'a' * 129]) {
+      expect(
+        () => DeckDbLoader.formatDatabaseFileName(id),
+        throwsFormatException,
+      );
+    }
+  });
 }

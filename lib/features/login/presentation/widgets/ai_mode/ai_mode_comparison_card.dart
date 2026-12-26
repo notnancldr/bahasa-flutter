@@ -92,7 +92,7 @@ class AiModeComparisonCard extends StatelessWidget {
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF5F8),
+                color: c.primaryContainer.withValues(alpha: .5),
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -112,7 +112,7 @@ class AiModeComparisonCard extends StatelessWidget {
                         child: Text(
                           l.ai_mode_feature_header,
                           style: t.labelMedium?.copyWith(
-                            color: c.onSurfaceVariant.withAlpha(150),
+                            color: c.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

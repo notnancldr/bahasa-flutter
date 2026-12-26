@@ -1,4 +1,6 @@
+import 'package:bahasa/core/constants/gemini_config.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:flutter/material.dart';
@@ -25,8 +27,14 @@ class AddDeckMethodModal extends StatelessWidget {
     required VoidCallback onSelectGenerate,
     required VoidCallback onSelectImport,
   }) {
+    if (kIsWeb && GeminiConfig.debugApiKey == null) {
+      onSelectImport();
+      return Future.value();
+    }
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.4),
@@ -46,69 +54,71 @@ class AddDeckMethodModal extends StatelessWidget {
         color: c.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: c.outlineVariant,
-                borderRadius: BorderRadius.circular(999),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: c.outlineVariant,
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
+            const SizedBox(height: 18),
 
-          // Title & Subtitle
-          Text(
-            l.deck_method_title,
-            style: t.titleMedium?.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: c.onSurface,
+            // Title & Subtitle
+            Text(
+              l.deck_method_title,
+              style: t.titleMedium?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: c.onSurface,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l.deck_method_subtitle,
-            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 4),
+            Text(
+              l.deck_method_subtitle,
+              style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
 
-          // Option 1: Generate Deck
-          _MethodStackedCard(
-            badgeColor: AppColors.secondary,
-            iconColor: const Color(0xFF7C2D12),
-            icon: Symbols.auto_awesome,
-            title: l.deck_method_generate_title,
-            subtitle: l.deck_method_generate_subtitle,
-            ctaLabel: l.deck_method_generate_cta,
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSelectGenerate();
-            },
-          ),
-          const SizedBox(height: 16),
+            // Option 1: Generate Deck
+            _MethodStackedCard(
+              badgeColor: AppColors.secondary,
+              iconColor: const Color(0xFF7C2D12),
+              icon: Symbols.auto_awesome,
+              title: l.deck_method_generate_title,
+              subtitle: l.deck_method_generate_subtitle,
+              ctaLabel: l.deck_method_generate_cta,
+              onPressed: () {
+                Navigator.of(context).pop();
+                onSelectGenerate();
+              },
+            ),
+            const SizedBox(height: 16),
 
-          // Option 2: Import Deck
-          _MethodStackedCard(
-            badgeColor: AppColors.tertiary,
-            iconColor: const Color(0xFF5B21B6),
-            icon: Symbols.folder,
-            title: l.deck_method_import_title,
-            subtitle: l.deck_method_import_subtitle,
-            ctaLabel: l.deck_method_import_cta,
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSelectImport();
-            },
-          ),
-        ],
+            // Option 2: Import Deck
+            _MethodStackedCard(
+              badgeColor: AppColors.tertiary,
+              iconColor: const Color(0xFF5B21B6),
+              icon: Symbols.folder,
+              title: l.deck_method_import_title,
+              subtitle: l.deck_method_import_subtitle,
+              ctaLabel: l.deck_method_import_cta,
+              onPressed: () {
+                Navigator.of(context).pop();
+                onSelectImport();
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

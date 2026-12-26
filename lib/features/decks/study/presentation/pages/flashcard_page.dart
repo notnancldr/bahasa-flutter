@@ -1,3 +1,5 @@
+import 'package:bahasa/core/router/app_routes.dart';
+import 'package:bahasa/core/widgets/circle_back_button.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/core/widgets/step_progress_header.dart';
@@ -44,137 +46,113 @@ class _FlashcardSessionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
 
+    void exitSession() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.deck);
+      }
+    }
+
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<FlashcardBloc, FlashcardState>(
-          builder: (context, state) {
-            return switch (state) {
-              FlashcardLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              FlashcardError(:final message) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(message, textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: () => context.read<FlashcardBloc>().add(
-                          StartFlashcardSessionEvent(deckId),
-                        ),
-                        child: Text(l.tryAgain),
-                      ),
-                    ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: BlocBuilder<FlashcardBloc, FlashcardState>(
+              builder: (context, state) {
+                final bloc = context.read<FlashcardBloc>();
+                void flip() => bloc.add(const FlipFlashcardEvent());
+                void answer(bool memorized) =>
+                    bloc.add(AnswerFlashcardEvent(isMemorized: memorized));
+
+                return SingleChildScrollView(
+                  key: ValueKey(
+                    state is FlashcardInProgress ? state.currentIndex : -1,
                   ),
-                ),
-              ),
-              FlashcardCompleted(:final result) => FlashcardCompleteView(
-                result: result,
-                onFinish: () => context.pop(),
-              ),
-              FlashcardInProgress(
-                :final currentCard,
-                :final currentIndex,
-                :final totalCards,
-                :final isFlipped,
-              ) =>
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Title
-                      Text(
-                        l.flashcard_title,
-                        textAlign: TextAlign.center,
-                        style: t.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 20,
-                          color: c.onSurface,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  child: switch (state) {
+                    FlashcardLoading() => const CircularProgressIndicator(),
+                    FlashcardError() => Column(
+                      children: [
+                        CircleBackButton(onPressed: exitSession),
+                        const SizedBox(height: 12),
+                        Text(
+                          l.flashcard_loadError,
+                          textAlign: TextAlign.center,
                         ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Progress bar
-                      StepProgressBar(current: currentIndex, total: totalCards),
-                      const SizedBox(height: 20),
-
-                      // Instruction prompt
-                      Text(
-                        l.flashcard_instruction,
-                        style: t.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: c.onSurfaceVariant,
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () =>
+                              bloc.add(StartFlashcardSessionEvent(deckId)),
+                          child: Text(l.tryAgain),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Card index badge
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: c.outline, width: 1),
-                          ),
-                          child: Text(
-                            l.flashcard_card_progress(
+                      ],
+                    ),
+                    FlashcardCompleted(:final result) => FlashcardCompleteView(
+                      result: result,
+                      onFinish: exitSession,
+                    ),
+                    FlashcardInProgress(
+                      :final currentCard,
+                      :final currentIndex,
+                      :final totalCards,
+                      :final isFlipped,
+                    ) =>
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          StepProgressHeader(
+                            current: currentIndex,
+                            total: totalCards,
+                            title: l.flashcard_title,
+                            stepLabel: l.flashcard_card_progress(
                               currentIndex + 1,
                               totalCards,
                             ),
-                            style: t.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                            onBack: exitSession,
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            isFlipped
+                                ? l.flashcard_assess
+                                : l.flashcard_instruction,
+                            textAlign: TextAlign.center,
+                            style: t.bodyMedium?.copyWith(
                               color: c.onSurfaceVariant,
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Main Flashcard
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: FlashcardCardView(
+                          const SizedBox(height: 12),
+                          FlashcardCardView(
                             card: currentCard,
                             isFlipped: isFlipped,
-                            onFlip: () => context.read<FlashcardBloc>().add(
-                              const FlipFlashcardEvent(),
+                            onFlip: flip,
+                          ),
+                          const SizedBox(height: 20),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 76),
+                            child: Center(
+                              child: isFlipped
+                                  ? FlashcardAssessmentRow(
+                                      onNotMemorized: () => answer(false),
+                                      onMemorized: () => answer(true),
+                                    )
+                                  : EmbossedButton(
+                                      l.flashcard_flip_button,
+                                      onPressed: flip,
+                                    ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-
-                      // Bottom Action Area: Flip button OR Assessment buttons
-                      if (!isFlipped)
-                        EmbossedButton(
-                          l.flashcard_flip_button,
-                          onPressed: () => context.read<FlashcardBloc>().add(
-                            const FlipFlashcardEvent(),
-                          ),
-                        )
-                      else
-                        FlashcardAssessmentRow(
-                          onNotMemorized: () =>
-                              context.read<FlashcardBloc>().add(
-                                const AnswerFlashcardEvent(isMemorized: false),
-                              ),
-                          onMemorized: () => context.read<FlashcardBloc>().add(
-                            const AnswerFlashcardEvent(isMemorized: true),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-            };
-          },
+                  },
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

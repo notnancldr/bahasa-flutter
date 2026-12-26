@@ -21,12 +21,6 @@ abstract class SettingsRepository {
   /// Persists the user's selected AI model processing mode.
   Future<void> setAiModelPreference(AiModelType mode);
 
-  /// Retrieves the stored Gemini API key (or default from env).
-  Future<String?> getGeminiApiKey();
-
-  /// Persists the Gemini API key.
-  Future<void> setGeminiApiKey(String apiKey);
-
   /// Checks if full onboarding (profile creation + AI selection) has been completed.
   Future<bool> isOnboardingCompleted();
 

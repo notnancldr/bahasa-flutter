@@ -43,9 +43,9 @@ void main() {
         );
 
         final ip = await server.start(hostPlayer: host);
-        expect(ip, '127.0.0.1');
+        expect(ip, startsWith('127.0.0.1:$testPort#'));
 
-        final baseUri = Uri.parse('http://127.0.0.1:$testPort');
+        final baseUri = client.resolveHostUri(ip);
 
         // Pre-flight check
         final isAlive = await client.checkHost(baseUri);
@@ -81,6 +81,15 @@ void main() {
       },
     );
 
+    test('only accepts local host addresses and rejects HTTPS downgrade', () {
+      expect(() => client.resolveHostUri('192.168.1.2'), throwsFormatException);
+      expect(
+        () => client.resolveHostUri('https://192.168.1.2#short'),
+        throwsFormatException,
+      );
+      expect(() => client.resolveHostUri('1.1.1.1'), throwsFormatException);
+    });
+
     test('Guesser submits answer to host server', () async {
       const host = MultiplayerPlayer(
         id: 'h1',
@@ -89,8 +98,17 @@ void main() {
         badgeText: 'P1',
       );
 
-      await server.start(hostPlayer: host);
-      final baseUri = Uri.parse('http://127.0.0.1:$testPort');
+      final invitation = await server.start(hostPlayer: host);
+      final baseUri = client.resolveHostUri(invitation);
+      await client.join(
+        baseUri,
+        const MultiplayerPlayer(
+          id: 'g2',
+          name: 'Tari',
+          isHost: false,
+          badgeText: 'P2',
+        ),
+      );
 
       final serverEventFuture = server.events.first;
       await client.sendAnswer(baseUri, 'Halo');

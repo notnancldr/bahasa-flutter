@@ -14,7 +14,7 @@ class ListeningStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:theme, :c, :t, :s, :l) = WidgetVars.of(context);
+    final WidgetVars(:c, :t, :s, :l) = WidgetVars.of(context);
 
     return SingleChildScrollView(
       child: Column(
@@ -36,16 +36,17 @@ class ListeningStep extends StatelessWidget {
                 children: [
                   Text(l.transfer_listening_address, style: t.bodyMedium),
                   SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: .spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 8,
                     children: [
-                      Text(state.ipHost, style: t.titleMedium),
+                      SelectableText(state.address, style: t.titleMedium),
                       OutlinedButton(
-                        onPressed: () {
-                          final data = ClipboardData(
-                            text: _hostUrl(state.ipHost),
-                          );
-                          Clipboard.setData(data);
+                        onPressed: () async {
+                          final data = ClipboardData(text: state.address);
+                          await Clipboard.setData(data);
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(l.copied),
@@ -59,6 +60,7 @@ class ListeningStep extends StatelessWidget {
                           }),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Symbols.content_copy),
                             SizedBox(width: 8),
@@ -78,48 +80,47 @@ class ListeningStep extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: .center,
+              child: Column(
                 children: [
-                  Column(
-                    children: [
-                      Chip(
-                        avatar: Icon(
-                          Symbols.qr_code_scanner,
-                          size: 16,
-                          color: s.primaryDark,
+                  Chip(
+                    avatar: Icon(
+                      Symbols.qr_code_scanner,
+                      size: 16,
+                      color: s.primaryDark,
+                    ),
+                    label: Text(
+                      l.transfer_listening_aboveQr,
+                      style: t.bodySmall,
+                    ),
+                    backgroundColor: c.surfaceContainerLow,
+                    side: BorderSide.none,
+                  ),
+
+                  SizedBox(height: 16),
+
+                  Card.outlined(
+                    color: Colors.white,
+                    child: SizedBox(
+                      height: 152,
+                      width: 152,
+                      child: PrettyQrView.data(
+                        decoration: const PrettyQrDecoration(
+                          shape: PrettyQrSmoothSymbol(),
+                          quietZone: .pixels(12),
                         ),
-                        label: Text(
-                          l.transfer_listening_aboveQr,
-                          style: t.bodySmall,
-                        ),
-                        backgroundColor: c.surfaceContainerLow,
-                        side: BorderSide.none,
+                        data: state.address,
                       ),
+                    ),
+                  ),
 
-                      SizedBox(height: 16),
+                  SizedBox(height: 16),
+                  WaitingDots(color: c.primary),
+                  SizedBox(height: 16),
 
-                      Card.outlined(
-                        color: Colors.white,
-                        child: SizedBox(
-                          height: 152,
-                          width: 152,
-                          child: PrettyQrView.data(
-                            decoration: const PrettyQrDecoration(
-                              shape: PrettyQrSmoothSymbol(),
-                              quietZone: .pixels(12),
-                            ),
-                            data: _hostUrl(state.ipHost),
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(height: 16),
-                      WaitingDots(color: c.primary),
-                      SizedBox(height: 16),
-
-                      Text(l.transfer_listening_belowQr, style: t.bodyMedium),
-                    ],
+                  Text(
+                    l.transfer_listening_belowQr,
+                    style: t.bodyMedium,
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
@@ -155,6 +156,4 @@ class ListeningStep extends StatelessWidget {
       ),
     );
   }
-
-  String _hostUrl(String ipHost) => "http://$ipHost:7000";
 }

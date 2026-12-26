@@ -1,5 +1,6 @@
 import 'package:bahasa/core/localization/locale_cubit.dart';
 import 'package:bahasa/core/theme/app_theme.dart';
+import 'package:bahasa/core/widgets/basa_splash.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_bloc.dart';
 import 'package:bahasa/features/multiplayer/multiplayer_dependencies.dart';
@@ -13,18 +14,11 @@ import 'package:bahasa/features/settings/settings_dependencies.dart';
 import 'package:bahasa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'core/router/app_router.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (_) {
-    // Gracefully handle missing .env file
-  }
 
   runApp(const AppBootstrap());
 }
@@ -80,13 +74,20 @@ class _BahasaAppState extends State<BahasaApp> {
   }
 
   @override
+  void dispose() {
+    _appRouter.router.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         return BlocBuilder<LocaleCubit, LanguageState>(
           builder: (context, localeState) {
             return MaterialApp.router(
-              title: AppLocalizations.of(context)?.appTitle,
+              onGenerateTitle: (context) =>
+                  AppLocalizations.of(context)!.appTitle,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               locale: localeState.locale,
@@ -94,6 +95,7 @@ class _BahasaAppState extends State<BahasaApp> {
               themeMode: themeState.themeMode,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
+              builder: (context, child) => BasaSplash(child: child!),
               routerConfig: _appRouter.router,
             );
           },

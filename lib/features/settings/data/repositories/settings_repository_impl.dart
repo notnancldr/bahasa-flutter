@@ -42,16 +42,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
   }
 
   @override
-  Future<String?> getGeminiApiKey() async {
-    return settingsDataSource.getGeminiApiKey();
-  }
-
-  @override
-  Future<void> setGeminiApiKey(String apiKey) async {
-    await settingsDataSource.saveGeminiApiKey(apiKey);
-  }
-
-  @override
   Future<bool> isOnboardingCompleted() async {
     return settingsDataSource.isOnboardingCompleted();
   }

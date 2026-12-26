@@ -29,7 +29,7 @@ class HomeEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         SizedBox(
-          width: 160,
+          width: 208,
           child: EmbossedButton(
             l.home_createDeckButton,
             onPressed: onCreateDeck,

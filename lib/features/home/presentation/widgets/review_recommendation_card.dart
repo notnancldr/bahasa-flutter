@@ -1,4 +1,3 @@
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +15,7 @@ class ReviewRecommendationCard extends StatelessWidget {
 
   /// Callback when the card or 'Ulas' action button is pressed.
   final VoidCallback onReview;
+  final GlobalKey? actionKey;
 
   const ReviewRecommendationCard({
     super.key,
@@ -23,30 +23,19 @@ class ReviewRecommendationCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onReview,
+    this.actionKey,
   });
 
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:c, :t, :l, :isDark) = WidgetVars.of(context);
 
-    final cardBgColor = isDark ? AppColors.darkSurfaceElevated : Colors.white;
-    final borderColor = isDark
-        ? AppColors.darkOutline
-        : const Color(0xFFECECEC);
-
-    final tagBgColor = isDark
-        ? const Color(0xFF1E3A45)
-        : const Color(0xFFE8F4F8);
-    final tagTextColor = isDark
-        ? const Color(0xFF7FC1D9)
-        : const Color(0xFF5B93AE);
-
-    final buttonBgColor = isDark
-        ? AppColors.darkPrimaryContainer
-        : const Color(0xFFA2D2DF);
-    final buttonTextColor = isDark
-        ? AppColors.darkOnSurface
-        : const Color(0xFF38687D);
+    final cardBgColor = c.surfaceContainerLow;
+    final borderColor = c.outlineVariant;
+    final tagBgColor = c.secondaryContainer;
+    final tagTextColor = c.onSecondaryContainer;
+    final buttonBgColor = c.primaryContainer;
+    final buttonTextColor = c.onPrimaryContainer;
 
     return Container(
       width: double.infinity,
@@ -107,7 +96,7 @@ class ReviewRecommendationCard extends StatelessWidget {
                   style: t.bodySmall?.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF8A979D),
+                    color: c.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -116,6 +105,7 @@ class ReviewRecommendationCard extends StatelessWidget {
           const SizedBox(width: 12),
           // Right side: 'Ulas' pill action button with play arrow
           FilledButton.icon(
+            key: actionKey,
             onPressed: onReview,
             iconAlignment: IconAlignment.end,
             icon: Icon(Icons.play_arrow, size: 16, color: buttonTextColor),
@@ -125,8 +115,7 @@ class ReviewRecommendationCard extends StatelessWidget {
               foregroundColor: buttonTextColor,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(48, 48),
               shape: const StadiumBorder(),
               textStyle: const TextStyle(
                 fontSize: 13,

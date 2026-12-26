@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bahasa/core/errors/settings_error.dart';
+import 'package:bahasa/core/storage/home_tour_preference.dart';
 import 'package:bahasa/features/settings/data/models/user_profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,12 +49,14 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   @override
   Future<UserProfileModel> saveProfile(UserProfileModel profile) async {
     final prefs = await _getPrefs();
+    final firstProfile = !prefs.containsKey(_profileKey);
     final map = profile.toJson();
     final encoded = jsonEncode(map);
     final success = await prefs.setString(_profileKey, encoded);
     if (!success) {
       throw const StorageOperationFailure('Failed to save profile.');
     }
+    if (firstProfile) await HomeTourPreference.schedule(prefs);
     return profile;
   }
 

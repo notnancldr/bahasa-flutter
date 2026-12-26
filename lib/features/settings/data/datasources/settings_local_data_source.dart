@@ -11,8 +11,6 @@ abstract class SettingsLocalDataSource {
   Future<void> saveNotificationSettings(NotificationSettingsModel settings);
   Future<AiModelType> getAiModelPreference();
   Future<void> saveAiModelPreference(AiModelType mode);
-  Future<String?> getGeminiApiKey();
-  Future<void> saveGeminiApiKey(String apiKey);
   Future<bool> isOnboardingCompleted();
   Future<void> saveOnboardingCompleted(bool completed);
   Future<bool> canGenerateOnlineDeckToday();
@@ -24,7 +22,6 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   static const _themeKey = 'app_theme_mode';
   static const _notificationsKey = 'app_notifications_enabled';
   static const _aiModelKey = 'app_ai_model_preference';
-  static const _geminiApiKey = 'app_gemini_api_key';
   static const _onboardingKey = 'app_onboarding_completed';
   static const _lastOnlineDeckDateKey = 'app_last_online_deck_date';
 
@@ -41,7 +38,11 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   }
 
   Future<SharedPreferences> _getPrefs() async {
-    return _prefs ?? await SharedPreferences.getInstance();
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    // Earlier versions could store this developer credential in plain text.
+    const legacyKey = 'app_gemini_api_key';
+    if (prefs.containsKey(legacyKey)) await prefs.remove(legacyKey);
+    return prefs;
   }
 
   @override
@@ -83,23 +84,6 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   Future<void> saveAiModelPreference(AiModelType mode) async {
     final prefs = await _getPrefs();
     await prefs.setString(_aiModelKey, mode.toStorage());
-  }
-
-  @override
-  Future<String?> getGeminiApiKey() async {
-    final prefs = await _getPrefs();
-    final key = prefs.getString(_geminiApiKey);
-    if (key != null && key.isNotEmpty) return key;
-    // Fallback to dart-define environment variable if configured
-    const fromEnv = String.fromEnvironment('GEMINI_API_KEY');
-    if (fromEnv.isNotEmpty) return fromEnv;
-    return null;
-  }
-
-  @override
-  Future<void> saveGeminiApiKey(String apiKey) async {
-    final prefs = await _getPrefs();
-    await prefs.setString(_geminiApiKey, apiKey.trim());
   }
 
   @override

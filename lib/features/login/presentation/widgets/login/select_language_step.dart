@@ -24,9 +24,11 @@ class SelectLanguageStep extends StatelessWidget {
           l.newProfile_step_language_title,
           description: l.newProfile_step_language_description,
         ),
-        const SizedBox(height: 32),
-        Expanded(
+        const SizedBox(height: 24),
+        AbsorbPointer(
+          absorbing: state.saving,
           child: LanguagePicker(
+            shrinkWrap: true,
             options: kAppUiLanguageOptions,
             selectedLanguage: state.language,
             onLanguageSelected: (code) {

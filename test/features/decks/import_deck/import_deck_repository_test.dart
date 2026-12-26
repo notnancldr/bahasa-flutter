@@ -7,6 +7,7 @@ import 'package:bahasa/features/decks/import_deck/data/repositories/import_deck_
 import 'package:bahasa/features/decks/import_deck/domain/entities/euy_card.dart';
 import 'package:bahasa/features/decks/import_deck/domain/entities/euy_deck.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   late Directory tempDir;
@@ -78,6 +79,19 @@ void main() {
       );
       expect(cardRows.length, equals(1));
       expect(cardRows.first['translation'], equals('Neko'));
+
+      deckDb.execute('''CREATE TRIGGER reject_card BEFORE INSERT ON cards
+        BEGIN SELECT RAISE(ABORT, 'test write failure'); END;''');
+      mainDb.execute("UPDATE decks SET name = 'Existing name'");
+      await expectLater(
+        repository.importDeck(deck),
+        throwsA(isA<SqliteException>()),
+      );
+      expect(
+        mainDb.select('SELECT name FROM decks').single['name'],
+        'Existing name',
+      );
+      expect(deckDb.select('SELECT * FROM cards').length, 1);
     },
   );
 

@@ -81,10 +81,7 @@ void main() {
     // Deck-2 has null lastStudiedAt, so it should be prioritized as least active recommendation
     expect(dashboard.recommendation, isNotNull);
     expect(dashboard.recommendation!.title, equals('Tata Bahasa Modul 2'));
-    expect(
-      dashboard.recommendation!.subtitle,
-      equals('Belum pernah dipelajari.'),
-    );
+    expect(dashboard.recommendation!.daysSinceStudy, isNull);
 
     expect(dashboard.recentActivities.length, equals(2));
     expect(dashboard.recentActivities.first.title, equals('Kosakata JLPT N5'));

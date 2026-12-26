@@ -13,55 +13,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'BASA';
 
   @override
-  String get welcome_startUsing => 'Start Using';
+  String get welcome_startUsing => 'Welcome to Basa';
 
   @override
   String get welcome_description =>
-      'Choose how you want to start learning today.';
+      'Learn new words with flashcards and short quizzes.';
 
   @override
-  String get welcome_newProfile_title => 'Create New Profile';
+  String get welcome_newProfile_title => 'Create a profile';
 
   @override
   String get welcome_newProfile_description =>
-      'Start fresh with a new profile.';
+      'Choose a name and app language.';
 
   @override
-  String get welcome_transfer_title => 'Transfer Old Profile';
+  String get welcome_transfer_title => 'Transfer a profile';
 
   @override
   String get welcome_transfer_description =>
-      'Transfer your profile from your old device.';
+      'Bring your data from another device.';
 
   @override
-  String get welcome_nextButton => 'Get Started';
+  String get newProfile_title => 'New profile';
 
   @override
-  String get newProfile_title => 'Profile Registration';
-
-  @override
-  String get newProfile_step_username_title => 'Enter Username';
+  String get newProfile_step_username_title => 'Choose a username';
 
   @override
   String get newProfile_step_username_description =>
-      'This name will be used as your learning account\'s display name on this device';
+      'This name will appear on your profile.';
 
   @override
   String get newProfile_step_username_fieldName => 'Username';
 
   @override
-  String get newProfile_step_username_fieldPlaceholder => 'Enter username...';
+  String get newProfile_step_username_fieldPlaceholder =>
+      'For example, rani.23';
 
   @override
   String get newProfile_step_username_fieldHint =>
-      'You can use letters, numbers, or periods.';
+      'Use 3–20 characters. Use A–Z, a–z or numbers, with single dots in between.';
 
   @override
-  String get newProfile_step_language_title => 'Choose Main Language';
+  String get newProfile_step_language_title => 'App language';
 
   @override
   String get newProfile_step_language_description =>
-      'This language will be used as the main language for navigation and exercise instructions.';
+      'Choose the language for menus and instructions. You can study other languages.';
 
   @override
   String get newProfile_step_language_search => 'Search language...';
@@ -73,25 +71,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newProfile_saveButton => 'Save';
 
   @override
-  String get newProfile_complete_title => 'Profile Created Successfully';
+  String get newProfile_saving => 'Saving…';
 
   @override
-  String get newProfile_complete_description =>
-      'Your profile is ready to use. Let\'s continue your learning journey with confidence.';
+  String get newProfile_saveError => 'Couldn’t save your profile. Try again.';
 
   @override
-  String get securityFootnote =>
-      'Your profile is stored securely on this device without a password';
+  String get newProfile_complete_title => 'Your profile is ready';
+
+  @override
+  String get securityFootnote => 'Your profile stays on this device.';
 
   @override
   String get transfer_listening_title => 'Waiting for Another Device';
 
   @override
   String get transfer_listening_description =>
-      'Open [APP_NAME :v] on another device, then insert the following address to start profile transfer.';
+      'Open Share Data in Basa on your old device. Scan this QR code or enter the full address.';
 
   @override
-  String get transfer_listening_address => 'Device Address';
+  String get transfer_listening_address => 'Address and one-time code';
 
   @override
   String get transfer_listening_aboveQr => 'or scan this code';
@@ -102,40 +101,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_listening_note =>
-      'Make sure both devices connected to the same network.';
+      'Transfer uses TLS and verifies the certificate in the QR. Use trusted Wi-Fi and keep the invitation private.';
 
   @override
-  String get transfer_receive_name => 'Penerimaan Berkas';
+  String get transfer_receive_name => 'File transfer';
 
   @override
-  String get transfer_receive_title => 'Menerima Berkas';
+  String get transfer_receive_title => 'Receiving file';
 
   @override
   String get transfer_receive_description =>
-      'Mohon tunggu, berkas profil Anda sedang dalam proses transfer.';
+      'Keep both devices connected while your profile is being transferred.';
 
   @override
-  String get transfer_receive_process => 'Sedang menerima';
+  String get transfer_receive_process => 'Receiving';
 
   @override
-  String get transfer_checkValid_name => 'Pemeriksaan Berkas';
+  String get transfer_checkValid_name => 'File check';
 
   @override
-  String get transfer_checkValid_title => 'Memvalidasi Berkas';
+  String get transfer_checkValid_title => 'Validating file';
 
   @override
   String get transfer_checkValid_description =>
-      'Mohon tunggu sebentar, sistem sedang memastikan berkas yang diterima aman dan lengkap.';
+      'Please wait while Basa checks the received file.';
 
   @override
-  String get transfer_checkValid_process => 'Sedang memindai';
+  String get transfer_checkValid_process => 'Checking';
 
   @override
-  String get transfer_checkValid_info_title => 'Memeriksa data profil...';
+  String get transfer_checkValid_info_title => 'Checking profile data...';
 
   @override
   String get transfer_checkValid_info_description =>
-      'Memeriksa kelengkapan riwayat belajar, kosakata tersimpan, dan integritas data profil.';
+      'Checking your study history, saved vocabulary and profile details.';
 
   @override
   String get transfer_error_invalid_title => 'Invalid Data';
@@ -145,31 +144,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Transfer process was interrupted before all your profile data could be copied to this device.';
 
   @override
-  String get transfer_error_cleanup_title =>
-      'Failed data has been removed from this device.';
+  String get transfer_error_cleanup_title => 'Check the receiving device';
 
   @override
   String get transfer_error_cleanup_description =>
-      'Device local storage remains clean and safe.';
+      'Verify your profile and decks before trying again.';
 
   @override
-  String get transfer_complete_title => 'Profil Berhasil Dipindahkan';
+  String get transfer_complete_title => 'Profile transferred';
 
   @override
   String get transfer_complete_description =>
-      'Profilmu sudah siap digunakan. Mari lanjutkan perjalanan belajarmu dengan tenang.';
+      'Your profile is ready. You can continue learning on this device.';
 
   @override
-  String get transfer_complete_profileInfo_title => 'Info Profil';
+  String get transfer_complete_profileInfo_title => 'Profile details';
 
   @override
-  String get joinSince => 'Bergabung sejak';
+  String get joinSince => 'Member since';
 
   @override
   String get username => 'Username';
 
   @override
-  String get defaultLanguage => 'Bahasa default';
+  String get defaultLanguage => 'Default language';
 
   @override
   String get process_preparing => 'Preparing';
@@ -422,17 +420,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get data_deleteData_subtitle => 'Delete all history and progress';
 
   @override
+  String get shareData_invalidAddress =>
+      'Enter the full address with the one-time code and certificate pin shown in the receiver QR code.';
+
+  @override
+  String get shareData_sent =>
+      'File sent. Check the data on the receiving device.';
+
+  @override
   String get shareData_title => 'Share Data';
 
   @override
   String get shareData_subtitle =>
-      'Enter the IP address from the receiver device to send data.';
+      'Scan the QR or enter the full receiver address. The transfer uses a pinned session certificate. Use trusted Wi-Fi.';
 
   @override
-  String get shareData_ipLabel => 'Receiver IP Address';
+  String get shareData_ipLabel => 'Receiver address and code';
 
   @override
-  String get shareData_ipPlaceholder => 'Enter IP address...';
+  String get shareData_ipPlaceholder => '192.168.1.2:7000#…';
 
   @override
   String get shareData_startButton => 'Start Transfer';
@@ -502,16 +508,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteData_success_homeButton => 'Back to Home';
 
   @override
-  String get home_consecutiveDays => 'Consecutive Days';
+  String get tour_replay => 'Show tour';
 
   @override
-  String get home_emptyDeckTitle => 'You don\'t have any deck yet!';
+  String get tour_skip => 'Skip';
 
   @override
-  String get home_createDeckButton => 'Create Deck';
+  String get tour_next => 'Next';
 
   @override
-  String get home_rarelyStudied => 'Rarely Studied';
+  String get tour_ok => 'OK';
+
+  @override
+  String get tour_startTitle => 'Try five cards';
+
+  @override
+  String get tour_startHint =>
+      'Save your first deck, then tap a card to see its meaning.';
+
+  @override
+  String get tour_reviewTitle => 'Keep learning';
+
+  @override
+  String get tour_reviewHint =>
+      'Open this deck to practice with flashcards or take a quiz.';
+
+  @override
+  String get tour_deckTitle => 'Your collection';
+
+  @override
+  String get tour_deckHint =>
+      'Open Deck to choose a set of cards or add a new one.';
+
+  @override
+  String get tour_streakTitle => 'Track your progress';
+
+  @override
+  String get tour_streakHint =>
+      'Tap the flame to see your history. Use the help icon to replay this tour.';
+
+  @override
+  String home_streakDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days in a row',
+      one: '1 day in a row',
+      zero: 'Start learning today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get home_viewHistory => 'View study history';
+
+  @override
+  String get home_starterTitle => 'Indonesian greetings';
+
+  @override
+  String get home_starterHint =>
+      'Five cards for everyday conversations. Practice offline anytime.';
+
+  @override
+  String get home_starterAction => 'Save and study';
+
+  @override
+  String get home_starterSaving => 'Saving cards…';
+
+  @override
+  String get home_starterError => 'Couldn’t save the cards. Try again.';
+
+  @override
+  String get home_addOther => 'Add another deck';
+
+  @override
+  String get home_emptyDeckTitle => 'No decks yet';
+
+  @override
+  String get home_createDeckButton => 'Add a deck';
+
+  @override
+  String get home_neverStudied => 'Never studied.';
+
+  @override
+  String get home_lastStudiedToday => 'Last studied today.';
+
+  @override
+  String get home_lastStudiedYesterday => 'Last studied yesterday.';
+
+  @override
+  String get home_loadError => 'Could not load your study progress.';
+
+  @override
+  String get home_rarelyStudied => 'Suggested practice';
 
   @override
   String get home_reviewButton => 'Review';
@@ -532,13 +621,27 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$cards cards',
       one: '1 card',
     );
-    String _temp1 = intl.Intl.selectLogic(unit, {
-      'hoursAgo': '$time hours ago',
+    String _temp1 = intl.Intl.pluralLogic(
+      time,
+      locale: localeName,
+      other: '$time minutes ago',
+      one: '1 minute ago',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      time,
+      locale: localeName,
+      other: '$time hours ago',
+      one: '1 hour ago',
+    );
+    String _temp3 = intl.Intl.selectLogic(unit, {
+      'justNow': 'Just now',
+      'minutesAgo': '$_temp1',
+      'hoursAgo': '$_temp2',
       'yesterday': 'Yesterday',
       'daysAgo': '$time days ago',
       'other': '$time',
     });
-    return '$_temp0 • $_temp1';
+    return '$_temp0 • $_temp3';
   }
 
   @override
@@ -560,26 +663,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get deck_method_title => 'Add New Deck';
+  String get deck_method_title => 'Add a deck';
 
   @override
-  String get deck_method_subtitle => 'Choose how you want to create your deck.';
+  String get deck_method_subtitle => 'A deck is a set of flashcards.';
 
   @override
-  String get deck_method_generate_title => 'Generate Deck';
+  String get deck_method_generate_title => 'Create with AI';
 
   @override
   String get deck_method_generate_subtitle =>
-      'Create a new deck automatically.';
+      'Choose a language, topic and level.';
 
   @override
   String get deck_method_generate_cta => 'Start';
 
   @override
-  String get deck_method_import_title => 'Import Deck';
+  String get deck_method_import_title => 'Import a deck';
 
   @override
-  String get deck_method_import_subtitle => 'Use an existing .euy file.';
+  String get deck_method_import_subtitle =>
+      'Choose an .euy file from this device.';
 
   @override
   String get deck_method_import_cta => 'Choose File';
@@ -930,11 +1034,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get flashcard_loadError =>
+      'Couldn’t open this practice session. Try again.';
+
+  @override
+  String get flashcard_assess => 'Did you remember the meaning?';
+
+  @override
   String get flashcard_title => 'Flashcard';
 
   @override
-  String get flashcard_instruction =>
-      'Read the word below and flip the card to see its meaning:';
+  String get flashcard_instruction => 'Guess the meaning, then flip the card.';
 
   @override
   String flashcard_card_progress(int current, int total) {
@@ -951,35 +1061,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flashcard_tap_to_flip => 'Tap to see meaning';
 
   @override
-  String get flashcard_flip_button => 'Flip Card';
+  String get flashcard_flip_button => 'Flip card';
 
   @override
-  String get flashcard_not_memorized => 'Not memorized';
+  String get flashcard_not_memorized => 'Still learning';
 
   @override
-  String get flashcard_memorized => 'Memorized';
+  String get flashcard_memorized => 'Got it';
 
   @override
-  String get flashcard_complete_title => 'Practice Complete';
+  String get flashcard_complete_title => 'Practice complete';
 
   @override
   String flashcard_complete_cards_value(int count) {
-    return '${count}Card';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get flashcard_complete_memorized_label => 'Memorized';
+  String get flashcard_complete_memorized_label => 'Remembered';
 
   @override
-  String get flashcard_complete_not_memorized_label => 'Not Memorized';
+  String get flashcard_complete_not_memorized_label => 'Still learning';
 
   @override
   String flashcard_complete_active_time_value(int minutes, int seconds) {
-    return '+${minutes}m ${seconds}s';
+    return '$minutes min $seconds sec';
   }
 
   @override
-  String get flashcard_complete_active_time_label => 'Session Active Time';
+  String get flashcard_complete_active_time_label => 'Study time';
 
   @override
   String get flashcard_complete_finish_button => 'Done';
@@ -1160,7 +1276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get multiplayer_room_wifi_note =>
-      'Make sure both devices are connected to the same Wi-Fi network.';
+      'The connection uses an invitation QR for TLS verification. Connect both devices to trusted Wi-Fi.';
 
   @override
   String get multiplayer_join_scan_qr => 'Tap to scan Host QR';
@@ -1288,10 +1404,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ai_mode_choose_subtitle =>
-      'Determine how BASA AI creates vocabulary cards for you. This choice can be changed at any time in Settings.';
+      'You can start studying now. AI is only needed to generate cards. Turn it on later in Settings.';
 
   @override
   String get ai_mode_feature_header => 'Feature';
+
+  @override
+  String get ai_onlineUnavailable => 'Online AI is unavailable in this build.';
+
+  @override
+  String get ai_webUnavailable =>
+      'AI deck generation and local models are not available in this browser. Use the Android app or import an existing deck.';
+
+  @override
+  String get ai_setupRequired =>
+      'Select an AI model in Settings before creating a deck. To use local AI, download the model first.';
+
+  @override
+  String get ai_skip => 'Continue without AI';
 
   @override
   String get ai_mode_online_header => 'Online';
@@ -1330,29 +1460,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_feature_data_training => 'Data used to train AI';
 
   @override
-  String get ai_button_start_download => 'Start Download (2.59GB)';
+  String get ai_button_start_download => 'Download local AI (2.48 GB)';
 
   @override
-  String get ai_button_continue_online => 'continue using online model';
+  String get ai_button_continue_online => 'Use online AI';
 
   @override
-  String get ai_download_progress_title => 'Local AI Download in Progress...';
+  String get ai_download_progress_title => 'Downloading local AI…';
 
   @override
-  String get ai_download_continue_in_background => 'Continue in Background';
+  String get ai_download_continue_in_background => 'Continue while downloading';
 
   @override
   String get ai_download_retry => 'Retry Download';
 
   @override
-  String get ai_download_error_title => 'Download Failed';
+  String get ai_download_error_title => 'Download failed';
 
   @override
-  String get ai_download_complete_title => 'AI Download Successful';
+  String get ai_download_error_hint =>
+      'Check your connection and free space, or continue without AI.';
+
+  @override
+  String get ai_download_complete_title => 'Local AI is ready';
 
   @override
   String get ai_download_complete_subtitle =>
-      'Your profile is ready to use. Let\'s continue your learning journey calmly.';
+      'You can now create cards offline.';
 
   @override
   String get ai_download_complete_button => 'Done';
@@ -1389,7 +1523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_local_model_not_downloaded => 'Not Downloaded';
 
   @override
-  String get settings_download_local_model => 'Download Local Model (2.59GB)';
+  String get settings_download_local_model => 'Download local AI (2.48 GB)';
 
   @override
   String get settings_delete_local_model => 'Delete Local Model';
@@ -1407,7 +1541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_delete_local_model_confirm_desc =>
-      'This will remove the 2.59 GB model file from device storage. You can download it again anytime.';
+      'This removes the 2.48 GB model from your device. You can download it again.';
 
   @override
   String get settings_local_model_downloading =>

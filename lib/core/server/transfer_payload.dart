@@ -42,14 +42,19 @@ class TransferPayload {
 
   /// Deserializes a [TransferPayload] from a JSON map.
   factory TransferPayload.fromJson(Map<String, dynamic> json) {
-    final version = json['version'] as int? ?? 1;
-    final exportedAtStr = json['exportedAt'] as String?;
-    final exportedAt = exportedAtStr != null
-        ? DateTime.tryParse(exportedAtStr) ?? DateTime.now()
-        : DateTime.now();
-    final profile = json['profile'] as Map<String, dynamic>? ?? {};
-    final settings = json['settings'] as Map<String, dynamic>? ?? {};
-    final database = json['database'] as Map<String, dynamic>? ?? {};
+    final version = json['version'];
+    final exportedAt = DateTime.tryParse(json['exportedAt'] as String? ?? '');
+    final profile = json['profile'];
+    final settings = json['settings'];
+    final database = json['database'];
+    if (version is! int ||
+        version != 1 ||
+        exportedAt == null ||
+        profile is! Map<String, dynamic> ||
+        settings is! Map<String, dynamic> ||
+        database is! Map<String, dynamic>) {
+      throw const FormatException('Invalid or unsupported transfer bundle.');
+    }
 
     return TransferPayload(
       version: version,

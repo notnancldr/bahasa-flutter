@@ -80,6 +80,8 @@ class EmbossedButton extends StatelessWidget {
         ),
         child: FilledButton(
           style: ButtonStyle(
+            minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+            visualDensity: VisualDensity.standard,
             elevation: const WidgetStatePropertyAll(0),
             shadowColor: const WidgetStatePropertyAll(Colors.transparent),
             shape: WidgetStatePropertyAll(
@@ -102,8 +104,7 @@ class EmbossedButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: foregroundColor,
                     fontWeight: FontWeight.w700,

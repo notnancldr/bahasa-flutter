@@ -16,6 +16,7 @@ class CircleBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final WidgetVars(:c) = WidgetVars.of(context);
     return IconButton(
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onPressed:
           onPressed ??
           () {
@@ -30,7 +31,7 @@ class CircleBackButton extends StatelessWidget {
         shape: const CircleBorder(),
         padding: const EdgeInsets.all(8),
         minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }

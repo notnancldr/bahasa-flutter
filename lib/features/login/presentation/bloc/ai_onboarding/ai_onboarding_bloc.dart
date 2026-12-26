@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,7 +19,8 @@ class AiOnboardingBloc extends Bloc<AiOnboardingEvent, AiOnboardingState> {
     ModelDownloadService? downloadService,
   }) : _downloadService = downloadService ?? ModelDownloadService(),
        super(const AiModeChoosingState()) {
-    on<ChooseOnlineAiEvent>(_onChooseOnlineAi);
+    on<ChooseOnlineAiEvent>((_, emit) => _finish(AiModelType.online, emit));
+    on<SkipAiEvent>((_, emit) => _finish(AiModelType.disabled, emit));
     on<StartLocalAiDownloadEvent>(_onStartLocalAiDownload);
     on<ModelDownloadProgressUpdatedEvent>(_onProgressUpdated);
     on<ContinueInBackgroundEvent>(_onContinueInBackground);
@@ -27,13 +28,13 @@ class AiOnboardingBloc extends Bloc<AiOnboardingEvent, AiOnboardingState> {
     on<RetryLocalAiDownloadEvent>(_onRetryLocalAiDownload);
   }
 
-  Future<void> _onChooseOnlineAi(
-    ChooseOnlineAiEvent event,
+  Future<void> _finish(
+    AiModelType mode,
     Emitter<AiOnboardingState> emit,
   ) async {
-    await _settingsRepository.setAiModelPreference(AiModelType.online);
+    await _settingsRepository.setAiModelPreference(mode);
     await _settingsRepository.setOnboardingCompleted(true);
-    emit(const AiOnboardingFinishedState(AiModelType.online));
+    emit(AiOnboardingFinishedState(mode));
   }
 
   Future<void> _onStartLocalAiDownload(
@@ -49,7 +50,7 @@ class AiOnboardingBloc extends Bloc<AiOnboardingEvent, AiOnboardingState> {
       add(ModelDownloadProgressUpdatedEvent(progress));
     });
 
-    _downloadService.startDownload(downloadUrl: event.customDownloadUrl);
+    _downloadService.startDownload();
   }
 
   void _onProgressUpdated(

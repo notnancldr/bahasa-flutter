@@ -26,6 +26,15 @@ void main() {
       expect(await dataSource.canGenerateOnlineDeckToday(), isFalse);
     });
 
+    test('removes legacy keys without clearing other settings', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('app_gemini_api_key', 'fixture');
+      await prefs.setBool('app_onboarding_completed', true);
+      final dataSource = SettingsLocalDataSourceImpl(prefs);
+      expect(await dataSource.isOnboardingCompleted(), isTrue);
+      expect(prefs.containsKey('app_gemini_api_key'), isFalse);
+    });
+
     test('saves and retrieves aiModelPreference', () async {
       final prefs = await SharedPreferences.getInstance();
       final dataSource = SettingsLocalDataSourceImpl(prefs);

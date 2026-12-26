@@ -3,46 +3,61 @@
     "appTitle": "BASA",
     "@appTitle": {},
 
-    "welcome_startUsing": "Start Using",
-    "welcome_description": "Choose how you want to start learning today.",
-    "welcome_newProfile_title": "Create New Profile",
-    "welcome_newProfile_description": "Start fresh with a new profile.",
-    "welcome_transfer_title": "Transfer Old Profile",
-    "welcome_transfer_description": "Transfer your profile from your old device.",
+    "welcome_startUsing": "Welcome to Basa",
+    "welcome_description": "Learn new words with flashcards and short quizzes.",
+    "welcome_newProfile_title": "Create a profile",
+    "welcome_newProfile_description": "Choose a name and app language.",
+    "welcome_transfer_title": "Transfer a profile",
+    "welcome_transfer_description": "Bring your data from another device.",
 
-    "welcome_nextButton": "Get Started",
+    "newProfile_title": "New profile",
 
-    "newProfile_title": "Profile Registration",
-
-    "newProfile_step_username_title": "Enter Username",
-    "newProfile_step_username_description": "This name will be used as your learning account's display name on this device",
+    "newProfile_step_username_title": "Choose a username",
+    "newProfile_step_username_description": "This name will appear on your profile.",
     "newProfile_step_username_fieldName": "Username",
-    "newProfile_step_username_fieldPlaceholder": "Enter username...",
-    "newProfile_step_username_fieldHint": "You can use letters, numbers, or periods.",
+    "newProfile_step_username_fieldPlaceholder": "For example, rani.23",
+    "newProfile_step_username_fieldHint": "Use 3–20 characters. Use A–Z, a–z or numbers, with single dots in between.",
 
-    "newProfile_step_language_title": "Choose Main Language",
-    "newProfile_step_language_description": "This language will be used as the main language for navigation and exercise instructions.",
+    "newProfile_step_language_title": "App language",
+    "newProfile_step_language_description": "Choose the language for menus and instructions. You can study other languages.",
     "newProfile_step_language_search": "Search language...",
 
     "newProfile_nextButton": "Continue",
     "newProfile_saveButton": "Save",
 
-    "newProfile_complete_title": "Profile Created Successfully",
-    "newProfile_complete_description": "Your profile is ready to use. Let's continue your learning journey with confidence.",
-
-    "securityFootnote": "Your profile is stored securely on this device without a password",
+    "newProfile_saving": "Saving…",
+    "newProfile_saveError": "Couldn’t save your profile. Try again.",
+    "newProfile_complete_title": "Your profile is ready",
+    "securityFootnote": "Your profile stays on this device.",
 
     "transfer_listening_title": "Waiting for Another Device",
-    "transfer_listening_description": "Open [APP_NAME :v] on another device, then insert the following address to start profile transfer.",
-    "transfer_listening_address": "Device Address",
+    "transfer_listening_description": "Open Share Data in Basa on your old device. Scan this QR code or enter the full address.",
+    "transfer_listening_address": "Address and one-time code",
     "transfer_listening_aboveQr": "or scan this code",
     "transfer_listening_belowQr": "Waiting for data from another device...",
-    "transfer_listening_note": "Make sure both devices connected to the same network.",
+    "transfer_listening_note": "Transfer uses TLS and verifies the certificate in the QR. Use trusted Wi-Fi and keep the invitation private.",
+
+    "transfer_receive_name": "File transfer",
+    "transfer_receive_title": "Receiving file",
+    "transfer_receive_description": "Keep both devices connected while your profile is being transferred.",
+    "transfer_receive_process": "Receiving",
+    "transfer_checkValid_name": "File check",
+    "transfer_checkValid_title": "Validating file",
+    "transfer_checkValid_description": "Please wait while Basa checks the received file.",
+    "transfer_checkValid_process": "Checking",
+    "transfer_checkValid_info_title": "Checking profile data...",
+    "transfer_checkValid_info_description": "Checking your study history, saved vocabulary and profile details.",
+    "transfer_complete_title": "Profile transferred",
+    "transfer_complete_description": "Your profile is ready. You can continue learning on this device.",
+    "transfer_complete_profileInfo_title": "Profile details",
+    "defaultLanguage": "Default language",
+    "joinSince": "Member since",
+    "username": "Username",
 
     "transfer_error_invalid_title": "Invalid Data",
     "transfer_error_invalid_description": "Transfer process was interrupted before all your profile data could be copied to this device.",
-    "transfer_error_cleanup_title": "Failed data has been removed from this device.",
-    "transfer_error_cleanup_description": "Device local storage remains clean and safe.",
+    "transfer_error_cleanup_title": "Check the receiving device",
+    "transfer_error_cleanup_description": "Verify your profile and decks before trying again.",
 
     "process_preparing": "Preparing",
     "process_gettingReady": "Getting things ready",
@@ -132,10 +147,12 @@
     "data_deleteData": "Delete Data",
     "data_deleteData_subtitle": "Delete all history and progress",
 
+    "shareData_invalidAddress": "Enter the full address with the one-time code and certificate pin shown in the receiver QR code.",
+    "shareData_sent": "File sent. Check the data on the receiving device.",
     "shareData_title": "Share Data",
-    "shareData_subtitle": "Enter the IP address from the receiver device to send data.",
-    "shareData_ipLabel": "Receiver IP Address",
-    "shareData_ipPlaceholder": "Enter IP address...",
+    "shareData_subtitle": "Scan the QR or enter the full receiver address. The transfer uses a pinned session certificate. Use trusted Wi-Fi.",
+    "shareData_ipLabel": "Receiver address and code",
+    "shareData_ipPlaceholder": "192.168.1.2:7000#…",
     "shareData_startButton": "Start Transfer",
     "shareData_sending_overline": "DATA & STORAGE",
     "shareData_sending_title": "Sending Data",
@@ -158,10 +175,34 @@
     "deleteData_success_body": "Your account still exists. You can start learning from scratch anytime.",
     "deleteData_success_homeButton": "Back to Home",
 
-    "home_consecutiveDays": "Consecutive Days",
-    "home_emptyDeckTitle": "You don't have any deck yet!",
-    "home_createDeckButton": "Create Deck",
-    "home_rarelyStudied": "Rarely Studied",
+    "tour_replay": "Show tour",
+    "tour_skip": "Skip",
+    "tour_next": "Next",
+    "tour_ok": "OK",
+    "tour_startTitle": "Try five cards",
+    "tour_startHint": "Save your first deck, then tap a card to see its meaning.",
+    "tour_reviewTitle": "Keep learning",
+    "tour_reviewHint": "Open this deck to practice with flashcards or take a quiz.",
+    "tour_deckTitle": "Your collection",
+    "tour_deckHint": "Open Deck to choose a set of cards or add a new one.",
+    "tour_streakTitle": "Track your progress",
+    "tour_streakHint": "Tap the flame to see your history. Use the help icon to replay this tour.",
+    "home_streakDays": "{days, plural, =0{Start learning today} one{1 day in a row} other{{days} days in a row}}",
+    "@home_streakDays": {"placeholders": {"days": {"type": "int"}}},
+    "home_viewHistory": "View study history",
+    "home_starterTitle": "Indonesian greetings",
+    "home_starterHint": "Five cards for everyday conversations. Practice offline anytime.",
+    "home_starterAction": "Save and study",
+    "home_starterSaving": "Saving cards…",
+    "home_starterError": "Couldn’t save the cards. Try again.",
+    "home_addOther": "Add another deck",
+    "home_emptyDeckTitle": "No decks yet",
+    "home_createDeckButton": "Add a deck",
+    "home_neverStudied": "Never studied.",
+    "home_lastStudiedToday": "Last studied today.",
+    "home_lastStudiedYesterday": "Last studied yesterday.",
+    "home_loadError": "Could not load your study progress.",
+    "home_rarelyStudied": "Suggested practice",
     "home_reviewButton": "Review",
     "home_lastStudiedDaysAgo": "Last studied {days} days ago.",
     "@home_lastStudiedDaysAgo": {
@@ -172,7 +213,7 @@
         }
     },
     "home_recentActivityTitle": "Recent Activity",
-    "home_recentActivitySubtitle": "{cards, plural, =1{1 card} other{{cards} cards}} \u2022 {unit, select, hoursAgo{{time} hours ago} yesterday{Yesterday} daysAgo{{time} days ago} other{{time}}}",
+    "home_recentActivitySubtitle": "{cards, plural, =1{1 card} other{{cards} cards}} \u2022 {unit, select, justNow{Just now} minutesAgo{{time, plural, =1{1 minute ago} other{{time} minutes ago}}} hoursAgo{{time, plural, =1{1 hour ago} other{{time} hours ago}}} yesterday{Yesterday} daysAgo{{time} days ago} other{{time}}}",
     "home_cardsCount": "{count} cards",
     "@home_cardsCount": {
         "placeholders": {
@@ -199,13 +240,13 @@
         }
     },
 
-    "deck_method_title": "Add New Deck",
-    "deck_method_subtitle": "Choose how you want to create your deck.",
-    "deck_method_generate_title": "Generate Deck",
-    "deck_method_generate_subtitle": "Create a new deck automatically.",
+    "deck_method_title": "Add a deck",
+    "deck_method_subtitle": "A deck is a set of flashcards.",
+    "deck_method_generate_title": "Create with AI",
+    "deck_method_generate_subtitle": "Choose a language, topic and level.",
     "deck_method_generate_cta": "Start",
-    "deck_method_import_title": "Import Deck",
-    "deck_method_import_subtitle": "Use an existing .euy file.",
+    "deck_method_import_title": "Import a deck",
+    "deck_method_import_subtitle": "Choose an .euy file from this device.",
     "deck_method_import_cta": "Choose File",
 
     "deck_gen_appbar_title": "Generate Deck",
@@ -538,11 +579,13 @@
         }
     },
 
+    "flashcard_loadError": "Couldn’t open this practice session. Try again.",
+    "flashcard_assess": "Did you remember the meaning?",
     "flashcard_title": "Flashcard",
     "@flashcard_title": {
         "description": "Header title for the Flashcard game screen"
     },
-    "flashcard_instruction": "Read the word below and flip the card to see its meaning:",
+    "flashcard_instruction": "Guess the meaning, then flip the card.",
     "@flashcard_instruction": {
         "description": "Instruction text displayed above the flashcard"
     },
@@ -570,23 +613,23 @@
     "@flashcard_tap_to_flip": {
         "description": "Hint text at the bottom of the unflipped flashcard"
     },
-    "flashcard_flip_button": "Flip Card",
+    "flashcard_flip_button": "Flip card",
     "@flashcard_flip_button": {
         "description": "Primary button label to flip the flashcard"
     },
-    "flashcard_not_memorized": "Not memorized",
+    "flashcard_not_memorized": "Still learning",
     "@flashcard_not_memorized": {
         "description": "Self-assessment button label when the user has not memorized the card"
     },
-    "flashcard_memorized": "Memorized",
+    "flashcard_memorized": "Got it",
     "@flashcard_memorized": {
         "description": "Self-assessment button label when the user has memorized the card"
     },
-    "flashcard_complete_title": "Practice Complete",
+    "flashcard_complete_title": "Practice complete",
     "@flashcard_complete_title": {
         "description": "Title shown on the completion summary screen for Flashcard and Quiz games"
     },
-    "flashcard_complete_cards_value": "{count}Card",
+    "flashcard_complete_cards_value": "{count, plural, =1{1 card} other{{count} cards}}",
     "@flashcard_complete_cards_value": {
         "description": "Stat value showing the number of cards memorized or not memorized",
         "placeholders": {
@@ -595,15 +638,15 @@
             }
         }
     },
-    "flashcard_complete_memorized_label": "Memorized",
+    "flashcard_complete_memorized_label": "Remembered",
     "@flashcard_complete_memorized_label": {
         "description": "Stat label for memorized cards count on Flashcard completion screen"
     },
-    "flashcard_complete_not_memorized_label": "Not Memorized",
+    "flashcard_complete_not_memorized_label": "Still learning",
     "@flashcard_complete_not_memorized_label": {
         "description": "Stat label for not memorized cards count on Flashcard completion screen"
     },
-    "flashcard_complete_active_time_value": "+{minutes}m {seconds}s",
+    "flashcard_complete_active_time_value": "{minutes} min {seconds} sec",
     "@flashcard_complete_active_time_value": {
         "description": "Formatted session active time in minutes and seconds",
         "placeholders": {
@@ -615,7 +658,7 @@
             }
         }
     },
-    "flashcard_complete_active_time_label": "Session Active Time",
+    "flashcard_complete_active_time_label": "Study time",
     "@flashcard_complete_active_time_label": {
         "description": "Stat label for session active time on completion screen"
     },
@@ -870,7 +913,7 @@
     "@multiplayer_room_waiting": {
         "description": "Host waiting status under QR code"
     },
-    "multiplayer_room_wifi_note": "Make sure both devices are connected to the same Wi-Fi network.",
+    "multiplayer_room_wifi_note": "The connection uses an invitation QR for TLS verification. Connect both devices to trusted Wi-Fi.",
     "@multiplayer_room_wifi_note": {
         "description": "Advisory text regarding Wi-Fi connection"
     },
@@ -1060,7 +1103,7 @@
     "@ai_mode_choose_title": {
         "description": "Title on the AI selection onboarding page"
     },
-    "ai_mode_choose_subtitle": "Determine how BASA AI creates vocabulary cards for you. This choice can be changed at any time in Settings.",
+    "ai_mode_choose_subtitle": "You can start studying now. AI is only needed to generate cards. Turn it on later in Settings.",
     "@ai_mode_choose_subtitle": {
         "description": "Subtitle describing the AI processing mode selection"
     },
@@ -1068,6 +1111,10 @@
     "@ai_mode_feature_header": {
         "description": "Feature column header in AI mode comparison table"
     },
+    "ai_onlineUnavailable": "Online AI is unavailable in this build.",
+    "ai_webUnavailable": "AI deck generation and local models are not available in this browser. Use the Android app or import an existing deck.",
+    "ai_setupRequired": "Select an AI model in Settings before creating a deck. To use local AI, download the model first.",
+    "ai_skip": "Continue without AI",
     "ai_mode_online_header": "Online",
     "@ai_mode_online_header": {
         "description": "Online column header in AI mode comparison table"
@@ -1112,19 +1159,19 @@
     "@ai_feature_data_training": {
         "description": "Feature comparison row for AI training data usage"
     },
-    "ai_button_start_download": "Start Download (2.59GB)",
+    "ai_button_start_download": "Download local AI (2.48 GB)",
     "@ai_button_start_download": {
         "description": "Primary action button to download local AI model"
     },
-    "ai_button_continue_online": "continue using online model",
+    "ai_button_continue_online": "Use online AI",
     "@ai_button_continue_online": {
         "description": "Secondary link button to proceed with online AI model"
     },
-    "ai_download_progress_title": "Local AI Download in Progress...",
+    "ai_download_progress_title": "Downloading local AI…",
     "@ai_download_progress_title": {
         "description": "Title on the local AI download progress screen"
     },
-    "ai_download_continue_in_background": "Continue in Background",
+    "ai_download_continue_in_background": "Continue while downloading",
     "@ai_download_continue_in_background": {
         "description": "Action button to allow download to proceed in background"
     },
@@ -1132,15 +1179,16 @@
     "@ai_download_retry": {
         "description": "Button to retry downloading the local AI model"
     },
-    "ai_download_error_title": "Download Failed",
+    "ai_download_error_title": "Download failed",
+    "ai_download_error_hint": "Check your connection and free space, or continue without AI.",
     "@ai_download_error_title": {
         "description": "Title when model download encounters an error"
     },
-    "ai_download_complete_title": "AI Download Successful",
+    "ai_download_complete_title": "Local AI is ready",
     "@ai_download_complete_title": {
         "description": "Title on the download completion screen"
     },
-    "ai_download_complete_subtitle": "Your profile is ready to use. Let's continue your learning journey calmly.",
+    "ai_download_complete_subtitle": "You can now create cards offline.",
     "@ai_download_complete_subtitle": {
         "description": "Subtitle on the download completion screen"
     },
@@ -1189,7 +1237,7 @@
     "@settings_local_model_not_downloaded": {
         "description": "Status text when local AI model is not downloaded"
     },
-    "settings_download_local_model": "Download Local Model (2.59GB)",
+    "settings_download_local_model": "Download local AI (2.48 GB)",
     "@settings_download_local_model": {
         "description": "Button to download local model from settings"
     },
@@ -1209,7 +1257,7 @@
     "@settings_delete_local_model_confirm_title": {
         "description": "Title for dialog confirming local model deletion"
     },
-    "settings_delete_local_model_confirm_desc": "This will remove the 2.59 GB model file from device storage. You can download it again anytime.",
+    "settings_delete_local_model_confirm_desc": "This removes the 2.48 GB model from your device. You can download it again.",
     "@settings_delete_local_model_confirm_desc": {
         "description": "Confirmation message before deleting downloaded model"
     },

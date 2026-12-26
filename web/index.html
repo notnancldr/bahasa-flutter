@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -14,22 +14,33 @@
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
   -->
-  <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com">
+  <base href="$FLUTTER_BASE_HREF">
+  <meta name="description" content="Learn languages with Basa flashcards and quizzes.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="bahasa">
+  <meta name="apple-mobile-web-app-title" content="Basa">
+  <meta name="theme-color" content="#F4F4F2">
+  <style>
+    body {
+      background: #F4F4F2 url("icons/Icon-192.png") no-repeat center center fixed;
+      background-size: 96px;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #171F23; }
+    }
+  </style>
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>bahasa</title>
+  <title>Basa</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>

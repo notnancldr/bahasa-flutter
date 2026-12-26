@@ -1,41 +1,47 @@
+import 'package:bahasa/core/server/peer_tls.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:bahasa/core/server/transfer_address.dart';
 
 import '../../domain/entities/multiplayer_game_state.dart';
 import '../../domain/entities/multiplayer_player.dart';
 
 /// Network client connecting guesser devices to the host's [MultiplayerServer].
 class MultiplayerClient {
-  final HttpClient Function()? _clientProvider;
+  String? _token;
+  Uri? _room;
 
   HttpClient? _activeSseClient;
   StreamSubscription<String>? _activeSseSub;
 
-  MultiplayerClient([this._clientProvider]);
+  Future<HttpClientRequest> _request(
+    HttpClient client,
+    Uri base,
+    String method,
+    String path, {
+    bool joining = false,
+  }) async {
+    final token = joining
+        ? base.fragment.split('.').first
+        : (_room == base ? _token : null);
+    if (token == null) throw const HttpException('Join the room first.');
+    final request = await client.openUrl(
+      method,
+      base.removeFragment().replace(path: path),
+    );
+    request.followRedirects = false;
+    request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    return request;
+  }
 
-  HttpClient _createClient() =>
-      _clientProvider != null ? _clientProvider() : HttpClient();
-
-  /// Resolves user input into a validated HTTP [Uri] targeting the host server.
+  /// Resolves user input into a validated HTTPS [Uri] targeting the host server.
   Uri resolveHostUri(String hostInput) {
-    final trimmed = hostInput.trim();
-    if (trimmed.isEmpty) {
-      throw const FormatException('Host address cannot be empty.');
-    }
-
-    final formatted =
-        trimmed.startsWith('http://') || trimmed.startsWith('https://')
-        ? trimmed
-        : 'http://$trimmed';
-
-    final parsed = Uri.tryParse(formatted);
-    if (parsed == null || parsed.host.isEmpty) {
-      throw FormatException('Invalid host address: $hostInput');
-    }
-
-    final port = parsed.hasPort && parsed.port != 0 ? parsed.port : 7001;
-    return Uri(scheme: 'http', host: parsed.host, port: port);
+    final uri = parsePeerAddress(hostInput, defaultPort: 7001);
+    if (uri == null) throw const FormatException('Invalid host address.');
+    return uri;
   }
 
   /// Pings host at [baseUri] with a timeout to verify connectivity.
@@ -43,10 +49,15 @@ class MultiplayerClient {
     Uri baseUri, {
     Duration timeout = const Duration(seconds: 4),
   }) async {
-    final client = _createClient();
+    final client = peerClient(baseUri);
     try {
-      final target = baseUri.replace(path: '/check');
-      final request = await client.getUrl(target).timeout(timeout);
+      final request = await _request(
+        client,
+        baseUri,
+        'GET',
+        '/check',
+        joining: true,
+      ).timeout(timeout);
       final response = await request.close().timeout(timeout);
       return response.statusCode == 200;
     } catch (_) {
@@ -62,10 +73,15 @@ class MultiplayerClient {
     MultiplayerPlayer guesser, {
     Duration timeout = const Duration(seconds: 8),
   }) async {
-    final client = _createClient();
+    final client = peerClient(baseUri);
     try {
-      final target = baseUri.replace(path: '/api/join');
-      final request = await client.postUrl(target).timeout(timeout);
+      final request = await _request(
+        client,
+        baseUri,
+        'POST',
+        '/api/join',
+        joining: true,
+      ).timeout(timeout);
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
 
       final payload = jsonEncode(guesser.toJson());
@@ -75,7 +91,7 @@ class MultiplayerClient {
       final responseBody = await response.transform(utf8.decoder).join();
 
       if (response.statusCode != 200) {
-        throw HttpException('Host rejected join request: $responseBody');
+        throw const HttpException('Host rejected join request.');
       }
 
       final json = jsonDecode(responseBody) as Map<String, dynamic>;
@@ -84,7 +100,16 @@ class MultiplayerClient {
         throw const HttpException('Host profile missing in response.');
       }
 
-      return MultiplayerPlayer.fromJson(hostJson);
+      final host = MultiplayerPlayer.fromJson(hostJson);
+      final token = json['token'];
+      if (!host.isHost ||
+          token is! String ||
+          !RegExp(r'^[A-Za-z0-9]{40}$').hasMatch(token)) {
+        throw const HttpException('Invalid session.');
+      }
+      _room = baseUri;
+      _token = token;
+      return host;
     } finally {
       client.close(force: true);
     }
@@ -96,12 +121,16 @@ class MultiplayerClient {
 
     void startStream() async {
       await disconnectEventStream();
-      final client = _createClient();
+      final client = peerClient(baseUri);
       _activeSseClient = client;
 
       try {
-        final target = baseUri.replace(path: '/api/events');
-        final request = await client.getUrl(target);
+        final request = await _request(
+          client,
+          baseUri,
+          'GET',
+          '/api/events',
+        ).timeout(const Duration(seconds: 8));
         request.headers.set(HttpHeaders.acceptHeader, 'text/event-stream');
         request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
 
@@ -167,10 +196,14 @@ class MultiplayerClient {
     String answer, {
     Duration timeout = const Duration(seconds: 6),
   }) async {
-    final client = _createClient();
+    final client = peerClient(baseUri);
     try {
-      final target = baseUri.replace(path: '/api/answer');
-      final request = await client.postUrl(target).timeout(timeout);
+      final request = await _request(
+        client,
+        baseUri,
+        'POST',
+        '/api/answer',
+      ).timeout(timeout);
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
 
       final payload = jsonEncode({'answer': answer});
@@ -189,17 +222,21 @@ class MultiplayerClient {
 
   /// Notifies host that the guesser is leaving.
   Future<void> leave(Uri baseUri) async {
-    final client = _createClient();
+    final client = peerClient(baseUri);
     try {
-      final target = baseUri.replace(path: '/api/leave');
-      final request = await client
-          .postUrl(target)
-          .timeout(const Duration(seconds: 3));
+      final request = await _request(
+        client,
+        baseUri,
+        'POST',
+        '/api/leave',
+      ).timeout(const Duration(seconds: 8));
       await request.close();
     } catch (_) {
       // Best-effort notification
     } finally {
       client.close(force: true);
+      _room = null;
+      _token = null;
       await disconnectEventStream();
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bahasa/core/localization/locale_cubit.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
@@ -215,15 +216,16 @@ class SettingsView extends StatelessWidget {
               const SizedBox(height: 12),
 
               // Menu: Model AI
-              SettingsMenuTile(
-                icon: Symbols.smart_toy,
-                iconColor: const Color(0xFF264653),
-                iconBackgroundColor: const Color(0xFFE2F3F5),
-                title: l.settings_ai_title,
-                subtitle: l.settings_ai_subtitle,
-                onTap: () => context.push(AppRoutes.settingsAi),
-              ),
-              const SizedBox(height: 12),
+              if (!kIsWeb)
+                SettingsMenuTile(
+                  icon: Symbols.smart_toy,
+                  iconColor: const Color(0xFF264653),
+                  iconBackgroundColor: const Color(0xFFE2F3F5),
+                  title: l.settings_ai_title,
+                  subtitle: l.settings_ai_subtitle,
+                  onTap: () => context.push(AppRoutes.settingsAi),
+                ),
+              if (!kIsWeb) const SizedBox(height: 12),
 
               // Menu: Data & Penyimpanan
               SettingsMenuTile(

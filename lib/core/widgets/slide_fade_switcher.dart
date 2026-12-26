@@ -28,6 +28,7 @@ class SlideFadeSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     final dx = reverse ? -offset : offset;
 
     return AnimatedSwitcher(

@@ -3,41 +3,39 @@
     "appTitle": "BASA",
     "@appTitle": {},
 
-    "welcome_startUsing": "Mulai Gunakan",
-    "welcome_description": "Pilih cara Anda memulai pembelajaran hari ini.",
-    "welcome_newProfile_title": "Buat Profil Baru",
-    "welcome_newProfile_description": "Mulai dari awal dengan profil baru.",
-    "welcome_transfer_title": "Pindahkan Profil Lama",
-    "welcome_transfer_description": "Pindahkan profil dari perangkat lama Anda.",
+    "welcome_startUsing": "Selamat datang di Basa",
+    "welcome_description": "Belajar kosakata lewat kartu dan kuis singkat.",
+    "welcome_newProfile_title": "Buat profil",
+    "welcome_newProfile_description": "Pilih nama dan bahasa aplikasi.",
+    "welcome_transfer_title": "Pindahkan profil",
+    "welcome_transfer_description": "Ambil data dari perangkat lama.",
 
-    "welcome_nextButton": "Mulai Sekarang",
-
-    "newProfile_title": "Registrasi Profil",
+    "newProfile_title": "Profil baru",
     
-    "newProfile_step_username_title": "Masukkan Username",
-    "newProfile_step_username_description": "Nama ini akan digunakan sebagai tampilan akun belajar Anda di perangkat ini",
-    "newProfile_step_username_fieldName": "Username",
-    "newProfile_step_username_fieldPlaceholder": "Masukkan username...",
-    "newProfile_step_username_fieldHint": "Dapat menggunakan huruf, angka, atau tanda titik.",
+    "newProfile_step_username_title": "Pilih nama pengguna",
+    "newProfile_step_username_description": "Nama ini akan terlihat di profilmu.",
+    "newProfile_step_username_fieldName": "Nama pengguna",
+    "newProfile_step_username_fieldPlaceholder": "Misalnya, rani.23",
+    "newProfile_step_username_fieldHint": "3–20 karakter. Gunakan A–Z, a–z atau angka. Pisahkan dengan satu titik jika perlu.",
 
-    "newProfile_step_language_title": "Pilih Bahasa Utama",
-    "newProfile_step_language_description": "Bahasa ini akan digunakan sebagai bahasa utama navigasi dan pengantar latihan.",
+    "newProfile_step_language_title": "Bahasa aplikasi",
+    "newProfile_step_language_description": "Pilih bahasa menu dan petunjuk. Bahasa yang dipelajari bisa berbeda.",
     "newProfile_step_language_search": "Cari bahasa...",
 
     "newProfile_nextButton": "Lanjutkan",
     "newProfile_saveButton": "Simpan",
 
-    "newProfile_complete_title": "Profil Berhasil Dibuat",
-    "newProfile_complete_description": "Profilmu sudah siap digunakan. Mari lanjutkan pengalaman belajarmu dengan tenang.",
-
-    "securityFootnote": "Profil Anda tersimpan aman di perangkat ini tanpa kata sandi",
+    "newProfile_saving": "Menyimpan…",
+    "newProfile_saveError": "Profil belum tersimpan. Coba lagi.",
+    "newProfile_complete_title": "Profilmu sudah siap",
+    "securityFootnote": "Profil disimpan di perangkat ini.",
 
     "transfer_listening_title": "Menunggu Perangkat Lain",
-    "transfer_listening_description": "Buka [NAMA_APLIKASI :v] di perangkat lama, lalu masukkan alamat berikut untuk memulai pemindahan profil.",
-    "transfer_listening_address": "Alamat Perangkat Ini",
+    "transfer_listening_description": "Buka Bagikan Data di Basa pada perangkat lama. Pindai kode QR atau masukkan alamat lengkap.",
+    "transfer_listening_address": "Alamat dan kode sekali pakai",
     "transfer_listening_aboveQr": "atau pindai kode ini",
     "transfer_listening_belowQr": "Menunggu data dari perangkat lain...",
-    "transfer_listening_note": "Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.",
+    "transfer_listening_note": "Transfer memakai TLS dan verifikasi sertifikat pada QR. Gunakan Wi-Fi tepercaya dan rahasiakan kode undangan.",
 
     "transfer_receive_name": "Penerimaan Berkas",
     "transfer_receive_title": "Menerima Berkas",
@@ -53,8 +51,8 @@
 
     "transfer_error_invalid_title": "Data Tidak Valid",
     "transfer_error_invalid_description": "Proses pemindahan terputus sebelum semua data profil Anda selesai disalin ke perangkat ini.",
-    "transfer_error_cleanup_title": "Data yang gagal sudah kami hapus dari perangkat ini.",
-    "transfer_error_cleanup_description": "Penyimpanan lokal perangkat tetap bersih dan aman.",
+    "transfer_error_cleanup_title": "Periksa perangkat penerima",
+    "transfer_error_cleanup_description": "Periksa profil dan deck sebelum mencoba lagi.",
 
     "transfer_complete_title": "Profil Berhasil Dipindahkan",
     "transfer_complete_description": "Profilmu sudah siap digunakan. Mari lanjutkan perjalanan belajarmu dengan tenang.",
@@ -177,10 +175,12 @@
     "data_deleteData": "Hapus Data",
     "data_deleteData_subtitle": "Hapus seluruh riwayat dan progres",
 
+    "shareData_invalidAddress": "Masukkan alamat lengkap, kode satu kali, dan pin sertifikat pada QR penerima.",
+    "shareData_sent": "Berkas terkirim. Periksa data di perangkat penerima.",
     "shareData_title": "Bagikan Data",
-    "shareData_subtitle": "Masukkan IP dari perangkat penerima untuk mengirim data.",
-    "shareData_ipLabel": "Alamat IP Penerima",
-    "shareData_ipPlaceholder": "Masukkan alamat IP...",
+    "shareData_subtitle": "Pindai QR atau masukkan alamat lengkap penerima. Transfer terenkripsi dengan sertifikat sesi. Gunakan Wi-Fi tepercaya.",
+    "shareData_ipLabel": "Alamat dan kode penerima",
+    "shareData_ipPlaceholder": "192.168.1.2:7000#…",
     "shareData_startButton": "Mulai Transfer",
     "shareData_sending_overline": "DATA & PENYIMPANAN",
     "shareData_sending_title": "Sedang Mengirim Data",
@@ -203,10 +203,34 @@
     "deleteData_success_body": "Akunmu tetap ada. Kamu bisa mulai belajar dari awal kapan pun.",
     "deleteData_success_homeButton": "Kembali ke Beranda",
 
-    "home_consecutiveDays": "Hari Beruntun",
+    "tour_replay": "Lihat panduan",
+    "tour_skip": "Lewati",
+    "tour_next": "Lanjut",
+    "tour_ok": "OK",
+    "tour_startTitle": "Coba lima kartu",
+    "tour_startHint": "Simpan deck pertama, lalu ketuk kartu untuk melihat artinya.",
+    "tour_reviewTitle": "Lanjut belajar",
+    "tour_reviewHint": "Buka deck ini untuk berlatih dengan kartu atau kuis.",
+    "tour_deckTitle": "Koleksi kartu",
+    "tour_deckHint": "Buka Deck untuk memilih kumpulan kartu atau menambah yang baru.",
+    "tour_streakTitle": "Pantau progres",
+    "tour_streakHint": "Ketuk ikon api untuk melihat riwayat. Ulangi panduan lewat ikon bantuan.",
+    "home_streakDays": "{days, plural, =0{Mulai belajar hari ini} other{{days} hari berturut-turut}}",
+    "@home_streakDays": {"placeholders": {"days": {"type": "int"}}},
+    "home_viewHistory": "Lihat riwayat belajar",
+    "home_starterTitle": "Sapaan bahasa Inggris",
+    "home_starterHint": "Lima kartu untuk percakapan sehari-hari. Bisa dipelajari tanpa internet.",
+    "home_starterAction": "Simpan dan belajar",
+    "home_starterSaving": "Menyimpan kartu…",
+    "home_starterError": "Kartu belum tersimpan. Coba lagi.",
+    "home_addOther": "Tambah deck lain",
     "home_emptyDeckTitle": "Kamu belum punya deck!",
-    "home_createDeckButton": "Buat Deck",
-    "home_rarelyStudied": "Jarang Dipelajari",
+    "home_createDeckButton": "Tambah deck",
+    "home_neverStudied": "Belum pernah dipelajari.",
+    "home_lastStudiedToday": "Terakhir dipelajari hari ini.",
+    "home_lastStudiedYesterday": "Terakhir dipelajari kemarin.",
+    "home_loadError": "Progres belajar belum bisa dimuat.",
+    "home_rarelyStudied": "Saran belajar",
     "home_reviewButton": "Ulas",
     "home_lastStudiedDaysAgo": "Terakhir dipelajari {days} hari lalu.",
     "@home_lastStudiedDaysAgo": {
@@ -217,7 +241,7 @@
         }
     },
     "home_recentActivityTitle": "Aktivitas Terakhir",
-    "home_recentActivitySubtitle": "{cards, plural, other{{cards} kartu}} \u2022 {unit, select, hoursAgo{{time} jam lalu} yesterday{Kemarin} daysAgo{{time} hari lalu} other{{time}}}",
+    "home_recentActivitySubtitle": "{cards, plural, other{{cards} kartu}} \u2022 {unit, select, justNow{Baru saja} minutesAgo{{time} menit lalu} hoursAgo{{time} jam lalu} yesterday{Kemarin} daysAgo{{time} hari lalu} other{{time}}}",
     "@home_recentActivitySubtitle": {
         "description": "Subtitle for recent activity item showing card count and time description",
         "placeholders": {
@@ -258,13 +282,13 @@
         }
     },
 
-    "deck_method_title": "Tambah Deck Baru",
-    "deck_method_subtitle": "Pilih cara kamu ingin membuat deck.",
-    "deck_method_generate_title": "Generate Deck",
-    "deck_method_generate_subtitle": "Buat deck baru secara otomatis.",
+    "deck_method_title": "Tambah deck",
+    "deck_method_subtitle": "Satu deck berisi kumpulan kartu belajar.",
+    "deck_method_generate_title": "Buat dengan AI",
+    "deck_method_generate_subtitle": "Pilih bahasa, topik, dan tingkat kesulitan.",
     "deck_method_generate_cta": "Mulai",
-    "deck_method_import_title": "Impor Deck",
-    "deck_method_import_subtitle": "Gunakan berkas .euy yang sudah ada.",
+    "deck_method_import_title": "Impor deck",
+    "deck_method_import_subtitle": "Pilih berkas .euy dari perangkat ini.",
     "deck_method_import_cta": "Pilih Berkas",
 
     "deck_gen_appbar_title": "Generate Deck",
@@ -597,11 +621,13 @@
         }
     },
 
+    "flashcard_loadError": "Latihan belum bisa dibuka. Coba lagi.",
+    "flashcard_assess": "Apakah kamu ingat artinya?",
     "flashcard_title": "Flashcard",
     "@flashcard_title": {
         "description": "Header title for the Flashcard game screen"
     },
-    "flashcard_instruction": "Perhatikan kata berikut lalu balik kartu untuk melihat arti:",
+    "flashcard_instruction": "Tebak artinya, lalu balik kartu.",
     "@flashcard_instruction": {
         "description": "Instruction text displayed above the flashcard"
     },
@@ -629,7 +655,7 @@
     "@flashcard_tap_to_flip": {
         "description": "Hint text at the bottom of the unflipped flashcard"
     },
-    "flashcard_flip_button": "Balik Kartu",
+    "flashcard_flip_button": "Balik kartu",
     "@flashcard_flip_button": {
         "description": "Primary button label to flip the flashcard"
     },
@@ -641,11 +667,11 @@
     "@flashcard_memorized": {
         "description": "Self-assessment button label when the user has memorized the card"
     },
-    "flashcard_complete_title": "Latihan Selesai",
+    "flashcard_complete_title": "Latihan selesai",
     "@flashcard_complete_title": {
         "description": "Title shown on the completion summary screen for Flashcard and Quiz games"
     },
-    "flashcard_complete_cards_value": "{count}Card",
+    "flashcard_complete_cards_value": "{count} kartu",
     "@flashcard_complete_cards_value": {
         "description": "Stat value showing the number of cards memorized or not memorized",
         "placeholders": {
@@ -654,15 +680,15 @@
             }
         }
     },
-    "flashcard_complete_memorized_label": "Sudah Hafal",
+    "flashcard_complete_memorized_label": "Sudah hafal",
     "@flashcard_complete_memorized_label": {
         "description": "Stat label for memorized cards count on Flashcard completion screen"
     },
-    "flashcard_complete_not_memorized_label": "Belum Hafal",
+    "flashcard_complete_not_memorized_label": "Belum hafal",
     "@flashcard_complete_not_memorized_label": {
         "description": "Stat label for not memorized cards count on Flashcard completion screen"
     },
-    "flashcard_complete_active_time_value": "+{minutes}m {seconds}d",
+    "flashcard_complete_active_time_value": "{minutes} mnt {seconds} dtk",
     "@flashcard_complete_active_time_value": {
         "description": "Formatted session active time in minutes and seconds",
         "placeholders": {
@@ -674,7 +700,7 @@
             }
         }
     },
-    "flashcard_complete_active_time_label": "Waktu Aktif Sesi",
+    "flashcard_complete_active_time_label": "Waktu belajar",
     "@flashcard_complete_active_time_label": {
         "description": "Stat label for session active time on completion screen"
     },
@@ -929,7 +955,7 @@
     "@multiplayer_room_waiting": {
         "description": "Host waiting status under QR code"
     },
-    "multiplayer_room_wifi_note": "Pastikan kedua perangkat terhubung ke jaringan Wi-Fi yang sama.",
+    "multiplayer_room_wifi_note": "Koneksi terenkripsi dengan QR undangan. Sambungkan kedua perangkat ke Wi-Fi tepercaya.",
     "@multiplayer_room_wifi_note": {
         "description": "Advisory text regarding Wi-Fi connection"
     },
@@ -1119,7 +1145,7 @@
     "@ai_mode_choose_title": {
         "description": "Title on the AI selection onboarding page"
     },
-    "ai_mode_choose_subtitle": "Tentukan bagaimana AI BASA membuat kartu kosakata untuk Anda. Pilihan ini dapat diubah kapan saja di Pengaturan.",
+    "ai_mode_choose_subtitle": "Kamu bisa langsung belajar. AI hanya diperlukan untuk membuat kartu otomatis dan bisa diaktifkan nanti di Pengaturan.",
     "@ai_mode_choose_subtitle": {
         "description": "Subtitle describing the AI processing mode selection"
     },
@@ -1127,11 +1153,15 @@
     "@ai_mode_feature_header": {
         "description": "Feature column header in AI mode comparison table"
     },
+    "ai_onlineUnavailable": "AI online tidak tersedia pada versi ini.",
+    "ai_webUnavailable": "Pembuatan deck AI dan model lokal tidak tersedia di browser ini. Gunakan aplikasi Android atau impor deck yang sudah ada.",
+    "ai_setupRequired": "Pilih model AI di Pengaturan sebelum membuat deck. Untuk AI lokal, unduh modelnya terlebih dahulu.",
+    "ai_skip": "Lanjut tanpa AI",
     "ai_mode_online_header": "Online",
     "@ai_mode_online_header": {
         "description": "Online column header in AI mode comparison table"
     },
-    "ai_mode_local_header": "Local",
+    "ai_mode_local_header": "Lokal",
     "@ai_mode_local_header": {
         "description": "Local column header in AI mode comparison table"
     },
@@ -1171,35 +1201,36 @@
     "@ai_feature_data_training": {
         "description": "Feature comparison row for AI training data usage"
     },
-    "ai_button_start_download": "Mulai Download (2.59GB)",
+    "ai_button_start_download": "Unduh AI lokal (2,48 GB)",
     "@ai_button_start_download": {
         "description": "Primary action button to download local AI model"
     },
-    "ai_button_continue_online": "lanjut menggunakan model online",
+    "ai_button_continue_online": "Gunakan AI online",
     "@ai_button_continue_online": {
         "description": "Secondary link button to proceed with online AI model"
     },
-    "ai_download_progress_title": "Download AI local Berlangsung...",
+    "ai_download_progress_title": "Mengunduh AI lokal…",
     "@ai_download_progress_title": {
         "description": "Title on the local AI download progress screen"
     },
-    "ai_download_continue_in_background": "Lanjutkan di Latar Belakang",
+    "ai_download_continue_in_background": "Lanjut sambil mengunduh",
     "@ai_download_continue_in_background": {
         "description": "Action button to allow download to proceed in background"
     },
-    "ai_download_retry": "Coba Unduh Lagi",
+    "ai_download_retry": "Coba unduh lagi",
     "@ai_download_retry": {
         "description": "Button to retry downloading the local AI model"
     },
-    "ai_download_error_title": "Download Gagal",
+    "ai_download_error_title": "Unduhan gagal",
+    "ai_download_error_hint": "Periksa koneksi dan ruang penyimpanan, atau lanjut tanpa AI.",
     "@ai_download_error_title": {
         "description": "Title when model download encounters an error"
     },
-    "ai_download_complete_title": "Download AI Berhasil",
+    "ai_download_complete_title": "AI lokal siap digunakan",
     "@ai_download_complete_title": {
         "description": "Title on the download completion screen"
     },
-    "ai_download_complete_subtitle": "Profilmu sudah siap digunakan. Mari lanjutkan perjalanan belajarmu dengan tenang.",
+    "ai_download_complete_subtitle": "Sekarang kamu bisa membuat kartu tanpa internet.",
     "@ai_download_complete_subtitle": {
         "description": "Subtitle on the download completion screen"
     },
@@ -1248,7 +1279,7 @@
     "@settings_local_model_not_downloaded": {
         "description": "Status text when local AI model is not downloaded"
     },
-    "settings_download_local_model": "Unduh Model Lokal (2.59GB)",
+    "settings_download_local_model": "Unduh AI lokal (2,48 GB)",
     "@settings_download_local_model": {
         "description": "Button to download local model from settings"
     },
@@ -1268,7 +1299,7 @@
     "@settings_delete_local_model_confirm_title": {
         "description": "Title for dialog confirming local model deletion"
     },
-    "settings_delete_local_model_confirm_desc": "Tindakan ini akan menghapus file model 2.59 GB dari penyimpanan perangkat. Anda dapat mengunduhnya kembali kapan saja.",
+    "settings_delete_local_model_confirm_desc": "Model 2,48 GB akan dihapus dari perangkat ini. Kamu bisa mengunduhnya lagi.",
     "@settings_delete_local_model_confirm_desc": {
         "description": "Confirmation message before deleting downloaded model"
     },

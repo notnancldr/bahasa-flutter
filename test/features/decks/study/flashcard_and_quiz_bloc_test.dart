@@ -1,3 +1,4 @@
+import 'package:bahasa/core/theme/app_theme.dart';
 import 'package:bahasa/features/decks/deck_details/domain/entities/deck_card_item.dart';
 import 'package:bahasa/features/decks/study/domain/entities/study_session_result.dart';
 import 'package:bahasa/features/decks/study/domain/repositories/study_session_repository.dart';
@@ -8,6 +9,10 @@ import 'package:bahasa/features/decks/study/presentation/bloc/flashcard_state.da
 import 'package:bahasa/features/decks/study/presentation/bloc/quiz_bloc.dart';
 import 'package:bahasa/features/decks/study/presentation/bloc/quiz_event.dart';
 import 'package:bahasa/features/decks/study/presentation/bloc/quiz_state.dart';
+import 'package:bahasa/features/decks/study/presentation/pages/flashcard_page.dart';
+import 'package:bahasa/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeStudySessionRepository implements StudySessionRepository {
@@ -93,6 +98,53 @@ class _FakeStudySessionRepository implements StudySessionRepository {
 }
 
 void main() {
+  testWidgets('Small phones show the answer, both actions and final results', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 550);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.runAsync(
+      () => (FontLoader(
+        'NunitoSans',
+      )..addFont(rootBundle.load('fonts/NunitoSans-Regular.ttf'))).load(),
+    );
+    final repo = _FakeStudySessionRepository();
+    final bloc = FlashcardBloc(
+      startSessionUseCase: StartStudySessionUseCase(repo),
+      recordAnswerUseCase: RecordStudyAnswerUseCase(repo),
+      completeSessionUseCase: CompleteStudySessionUseCase(repo),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: FlashcardPage(deckId: 'demo', bloc: bloc),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final (index, card) in repo.cards.indexed) {
+      await tester.tap(find.text('Balik kartu'));
+      await tester.pumpAndSettle();
+      final answer = tester.getRect(find.text(card.defaultLanguage));
+      expect(answer.top, greaterThan(0));
+      for (final label in ['Sudah hafal', 'Belum hafal']) {
+        final button = tester.getRect(find.widgetWithText(FilledButton, label));
+        expect(answer.bottom, lessThan(button.top));
+        expect(button.bottom, lessThanOrEqualTo(550));
+      }
+      await tester.tap(find.text(index == 1 ? 'Belum hafal' : 'Sudah hafal'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('2 kartu'), findsOneWidget);
+    expect(find.text('1 kartu'), findsOneWidget);
+    expect(find.text('Selesai').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   group('FlashcardBloc', () {
     test('flips card, records answers, and completes session', () async {
       final repo = _FakeStudySessionRepository();

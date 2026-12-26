@@ -1,17 +1,14 @@
 import 'dart:io';
 
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
 import 'package:bahasa/features/home/domain/entities/home_activity.dart';
-import 'package:bahasa/features/home/presentation/bloc/home_dashboard_state.dart';
-import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:bahasa/features/home/domain/entities/home_dashboard.dart';
 
 /// Data source responsible for querying SQLite databases to construct the Home dashboard.
 abstract class HomeLocalDataSource {
-  /// Queries database records to construct [HomeDashboardState].
-  Future<HomeDashboardState> getDashboardData();
+  /// Queries database records to construct [HomeDashboard].
+  Future<HomeDashboard> getDashboardData();
 }
 
 class HomeLocalDataSourceImpl implements HomeLocalDataSource {
@@ -27,7 +24,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
        _deckDbLoader = deckDbLoader ?? const DeckDbLoader();
 
   @override
-  Future<HomeDashboardState> getDashboardData() async {
+  Future<HomeDashboard> getDashboardData() async {
     final mainDb = await _mainDbLoader.openDatabase(
       overrideDirectory: _overrideStorageDirectory,
     );
@@ -41,7 +38,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       ''');
 
       if (deckRows.isEmpty) {
-        return const HomeDashboardState(
+        return const HomeDashboard(
           streakCount: 0,
           hasDecks: false,
           recommendation: null,
@@ -66,7 +63,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
         deckRows.take(5).toList(),
       );
 
-      return HomeDashboardState(
+      return HomeDashboard(
         streakCount: streakCount,
         hasDecks: true,
         recommendation: recommendation,
@@ -153,27 +150,14 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
     final target = sorted.first;
     final lastStudied = target['lastStudiedAt'] as int?;
 
-    final String subtitle;
-    if (lastStudied == null) {
-      subtitle = 'Belum pernah dipelajari.';
-    } else {
-      final daysAgo = DateTime.now()
-          .difference(DateTime.fromMillisecondsSinceEpoch(lastStudied))
-          .inDays;
-      if (daysAgo == 0) {
-        subtitle = 'Terakhir dipelajari hari ini.';
-      } else if (daysAgo == 1) {
-        subtitle = 'Terakhir dipelajari kemarin.';
-      } else {
-        subtitle = 'Terakhir dipelajari $daysAgo hari lalu.';
-      }
-    }
-
     return ReviewRecommendationItem(
       id: target['id'] as String,
-      tag: 'Jarang Dipelajari',
       title: target['name'] as String,
-      subtitle: subtitle,
+      daysSinceStudy: lastStudied == null
+          ? null
+          : DateTime.now()
+                .difference(DateTime.fromMillisecondsSinceEpoch(lastStudied))
+                .inDays,
     );
   }
 
@@ -183,22 +167,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
     final now = DateTime.now();
     final items = <RecentActivityItem>[];
 
-    final colors = [
-      AppColors.primaryDark,
-      const Color(0xFF9B82C4),
-      const Color(0xFFE59866),
-      AppColors.secondary,
-    ];
-
-    final icons = [
-      Symbols.style,
-      Symbols.translate,
-      Symbols.format_quote,
-      Symbols.auto_stories,
-    ];
-
-    for (var i = 0; i < decks.length; i++) {
-      final deck = decks[i];
+    for (final deck in decks) {
       final deckId = deck['id'] as String;
       final deckName = deck['name'] as String;
       final timestamp =
@@ -233,8 +202,14 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       final int timeValue;
       final String timeUnit;
 
-      if (diff.inHours < 24) {
-        timeValue = diff.inHours.clamp(1, 23);
+      if (diff.inMinutes < 1) {
+        timeValue = 0;
+        timeUnit = 'justNow';
+      } else if (diff.inHours < 1) {
+        timeValue = diff.inMinutes;
+        timeUnit = 'minutesAgo';
+      } else if (diff.inHours < 24) {
+        timeValue = diff.inHours;
         timeUnit = 'hoursAgo';
       } else if (diff.inDays == 1) {
         timeValue = 0;
@@ -251,8 +226,6 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
           cardsCount: cardCount,
           timeValue: timeValue,
           timeUnit: timeUnit,
-          icon: icons[i % icons.length],
-          color: colors[i % colors.length],
         ),
       );
     }

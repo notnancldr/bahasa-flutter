@@ -62,11 +62,7 @@ class QuizContextGuessView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    size: 20,
-                    color: c.primary,
-                  ),
+                  Icon(Icons.format_quote_rounded, size: 20, color: c.primary),
                   const SizedBox(width: 6),
                   Text(
                     'Konteks & Penggunaan',

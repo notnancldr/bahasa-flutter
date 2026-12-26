@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:bahasa/features/decks/generate_deck/data/repositories/generate_deck_repository_impl.dart';
 import 'package:bahasa/features/decks/generate_deck/domain/entities/deck_generation_request.dart';
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
-import 'package:bahasa/features/login/domain/services/model_download_service.dart';
+import 'package:bahasa/features/login/data/services/model_download_service.dart';
 import 'package:bahasa/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:bahasa/features/settings/domain/entities/notification_settings.dart';
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
@@ -34,12 +34,6 @@ class _FakeSettingsRepository implements SettingsRepository {
   Future<void> resetOnlineDeckGeneration() async {
     recordedOnline = false;
   }
-
-  @override
-  Future<String?> getGeminiApiKey() async => null;
-
-  @override
-  Future<void> setGeminiApiKey(String apiKey) async {}
 
   @override
   Future<bool> isOnboardingCompleted() async => true;
@@ -87,6 +81,30 @@ void main() {
         await tempDir.delete(recursive: true);
       }
     });
+
+    test(
+      'skipped AI cannot create a deck or consume an online request',
+      () async {
+        settingsRepo.aiModelPreference = AiModelType.disabled;
+        final repo = GenerateDeckRepositoryImpl(
+          settingsRepository: settingsRepo,
+          downloadService: downloadService,
+          overrideStorageDirectory: tempDir,
+        );
+        final result = await repo.generateDeck(
+          const DeckGenerationRequest(
+            name: 'Travel',
+            language: 'en',
+            difficulty: 'beginner',
+            description: '',
+          ),
+        );
+        expect(result.isSuccess, isFalse);
+        expect(result.errorMessage, contains('Select an AI model'));
+        expect(settingsRepo.recordedOnline, isFalse);
+        expect(await tempDir.list().isEmpty, isTrue);
+      },
+    );
 
     test('blocks online generation when daily limit is reached', () async {
       settingsRepo.canGenerateToday = false;

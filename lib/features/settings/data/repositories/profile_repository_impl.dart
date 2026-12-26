@@ -13,8 +13,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   ProfileRepositoryImpl({
     ProfileLocalDataSource? profileDataSource,
     DataStorageLocalDataSource? dataStorageDataSource,
-  }) : _profileDataSource =
-           profileDataSource ?? ProfileLocalDataSourceImpl(),
+  }) : _profileDataSource = profileDataSource ?? ProfileLocalDataSourceImpl(),
        _dataStorageDataSource =
            dataStorageDataSource ?? DataStorageLocalDataSourceImpl();
 
@@ -67,9 +66,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<void> deleteProfileAndData() async {
-    // ACC-06: Delete profile and entire application data
+    await _dataStorageDataSource.deleteAppData();
     await _profileDataSource.clearProfile();
-    await _dataStorageDataSource.deleteAllApplicationData();
     await SettingsDependencies.settingsDataSource.saveOnboardingCompleted(
       false,
     );

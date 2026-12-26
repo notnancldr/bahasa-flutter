@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bahasa/core/router/page_transitions.dart';
 import 'package:bahasa/core/widgets/main_scaffold.dart';
 import 'package:bahasa/features/decks/deck_history/presentation/pages/deck_history_page.dart';
@@ -57,15 +58,29 @@ class AppRouter {
 
   late final GoRouter router = GoRouter(
     initialLocation: AppRoutes.home,
-    debugLogDiagnostics: true,
     observers: [routeObserver],
     redirect: (context, state) async {
       final hasProfile = await _profileRepository.hasProfile();
       final isOnboarded = await _settingsRepository.isOnboardingCompleted();
-      final isLoggedIn = hasProfile && isOnboarded;
+      final isLoggedIn = hasProfile && (kIsWeb || isOnboarded);
 
       final location = state.matchedLocation;
+      if (kIsWeb &&
+          (location == AppRoutes.loginTransfer ||
+              location == AppRoutes.loginAiDownload ||
+              location == AppRoutes.settingsDataTransfer ||
+              location.startsWith(AppRoutes.multiplayer))) {
+        return isLoggedIn ? AppRoutes.home : AppRoutes.login;
+      }
       final isLoginRoute = location.startsWith('/login');
+
+      if (hasProfile &&
+          !isOnboarded &&
+          !kIsWeb &&
+          location != AppRoutes.loginAiSelection &&
+          location != AppRoutes.loginAiDownload) {
+        return AppRoutes.loginAiSelection;
+      }
 
       if (!isLoggedIn && !isLoginRoute) {
         return AppRoutes.login;
@@ -220,7 +235,7 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(
-            preload: true,
+            preload: !kIsWeb,
             routes: [
               GoRoute(
                 path: AppRoutes.multiplayer,

@@ -91,13 +91,10 @@ class StepProgressHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                CircleBackButton(onPressed: onBack),
-                const SizedBox(width: 8),
-                Text(title, style: t.labelMedium),
-              ],
-            ),
+            CircleBackButton(onPressed: onBack),
+            const SizedBox(width: 8),
+            Expanded(child: Text(title, style: t.labelLarge)),
+            const SizedBox(width: 8),
             trailing ??
                 Container(
                   padding: const EdgeInsets.symmetric(

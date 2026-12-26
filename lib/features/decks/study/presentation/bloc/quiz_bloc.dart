@@ -377,10 +377,8 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     }
 
     candidatePool.shuffle(_random);
-    final options = <String>[
-      targetCard.translation,
-      ...candidatePool.take(3),
-    ]..shuffle(_random);
+    final options = <String>[targetCard.translation, ...candidatePool.take(3)]
+      ..shuffle(_random);
 
     return options;
   }

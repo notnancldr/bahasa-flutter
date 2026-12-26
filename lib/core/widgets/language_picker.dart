@@ -66,6 +66,10 @@ class _LanguagePickerState extends State<LanguagePicker> {
 
         return CustomOption(
           selected: isSelected,
+          selectedColor: c.primaryContainer,
+          trailing: isSelected
+              ? Icon(Icons.check_rounded, color: c.onPrimaryContainer)
+              : null,
           onTap: () => widget.onLanguageSelected(lang.code),
           leading: Container(
             decoration: BoxDecoration(
@@ -100,25 +104,27 @@ class _LanguagePickerState extends State<LanguagePicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          controller: _searchController,
-          onChanged: (value) => setState(() => _query = value),
-          decoration: InputDecoration(
-            hintText: widget.searchHint ?? l.newProfile_step_language_search,
-            prefixIcon: const Icon(Symbols.search, size: 18),
-            filled: true,
-            fillColor: c.surfaceContainerHighest,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 0,
-              horizontal: 8,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(28),
-              borderSide: BorderSide.none,
+        if (widget.options.length > 2) ...[
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: widget.searchHint ?? l.newProfile_step_language_search,
+              prefixIcon: const Icon(Symbols.search, size: 18),
+              filled: true,
+              fillColor: c.surfaceContainerHighest,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 0,
+                horizontal: 8,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
         if (widget.shrinkWrap) listView else Expanded(child: listView),
       ],
     );

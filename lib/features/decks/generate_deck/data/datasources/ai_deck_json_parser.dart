@@ -32,35 +32,24 @@ class AiDeckJsonParser {
       cleaned = cleaned.substring(startIdx);
     }
 
-    // 1. Try direct standard JSON decode
+    final decoded = _decodeObject(cleaned) ?? _tryRepairTruncatedJson(cleaned);
+    if (decoded != null) return decoded;
+
+    final end = cleaned.lastIndexOf('}');
+    if (end > 0) {
+      final clipped = _decodeObject(cleaned.substring(0, end + 1));
+      if (clipped != null) return clipped;
+    }
+    throw const FormatException('Failed to parse AI JSON response.');
+  }
+
+  static Map<String, dynamic>? _decodeObject(String text) {
     try {
-      final decoded = jsonDecode(cleaned);
-      if (decoded is Map<String, dynamic>) {
-        return decoded;
-      }
-    } catch (_) {}
-
-    // 2. Attempt automatic truncated JSON repair
-    final repaired = _tryRepairTruncatedJson(cleaned);
-    if (repaired != null) {
-      return repaired;
+      final decoded = jsonDecode(text);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
     }
-
-    // 3. Fallback bound clipping
-    final endIdx = cleaned.lastIndexOf('}');
-    if (endIdx != -1 && endIdx > 0) {
-      final clipped = cleaned.substring(0, endIdx + 1);
-      try {
-        final decoded = jsonDecode(clipped);
-        if (decoded is Map<String, dynamic>) {
-          return decoded;
-        }
-      } catch (_) {}
-    }
-
-    throw FormatException(
-      'Failed to parse AI JSON response: $rawText',
-    );
   }
 
   static Map<String, dynamic>? _tryRepairTruncatedJson(String text) {
@@ -79,14 +68,7 @@ class AiDeckJsonParser {
       candidate = '$candidate]}';
     }
 
-    try {
-      final decoded = jsonDecode(candidate);
-      if (decoded is Map<String, dynamic>) {
-        return decoded;
-      }
-    } catch (_) {}
-
-    return null;
+    return _decodeObject(candidate);
   }
 
   /// Extracts card items from a cards JSON array.

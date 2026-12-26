@@ -83,10 +83,7 @@ class GenerateDeckInProgressState extends GenerateDeckState {
     this.isLocalAi = false,
   });
 
-  GenerateDeckInProgressState copyWith({
-    int? collectedCards,
-    int? totalCards,
-  }) {
+  GenerateDeckInProgressState copyWith({int? collectedCards, int? totalCards}) {
     return GenerateDeckInProgressState(
       deckName: deckName,
       language: language,

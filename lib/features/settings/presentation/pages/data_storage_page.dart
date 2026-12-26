@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:ui';
 
 import 'package:bahasa/core/router/app_routes.dart';
@@ -165,35 +167,36 @@ class _DataStorageViewState extends State<DataStorageView> {
 
                   const SizedBox(height: 24),
 
-                  // Section 2: Privasi & Personalisasi
-                  _SectionLabel(
-                    title: l.data_sectionDataTransfer,
-                    color: const Color(0xFF9AA3A7),
-                  ),
-                  const SizedBox(height: 8),
-
-                  Card.outlined(
-                    color: isDark ? const Color(0xFF1E2630) : Colors.white,
-                    child: Column(
-                      children: [
-                        SettingsMenuTile(
-                          border: false,
-                          background: false,
-                          icon: Symbols.share,
-                          iconColor: const Color(0xFFB5703E),
-                          iconBackgroundColor: const Color(0xFFFFE3D0),
-                          title: l.data_dataTransfer,
-                          subtitle: l.data_dataTransfer_subtitle,
-                          onTap: () {
-                            context.push(AppRoutes.settingsDataTransfer);
-                          },
-                        ),
-                      ],
+                  if (!kIsWeb) ...[
+                    // Section 2: Privasi & Personalisasi
+                    _SectionLabel(
+                      title: l.data_sectionDataTransfer,
+                      color: const Color(0xFF9AA3A7),
                     ),
-                  ),
+                    const SizedBox(height: 8),
 
-                  const SizedBox(height: 24),
+                    Card.outlined(
+                      color: isDark ? const Color(0xFF1E2630) : Colors.white,
+                      child: Column(
+                        children: [
+                          SettingsMenuTile(
+                            border: false,
+                            background: false,
+                            icon: Symbols.share,
+                            iconColor: const Color(0xFFB5703E),
+                            iconBackgroundColor: const Color(0xFFFFE3D0),
+                            title: l.data_dataTransfer,
+                            subtitle: l.data_dataTransfer_subtitle,
+                            onTap: () {
+                              context.push(AppRoutes.settingsDataTransfer);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
 
+                    const SizedBox(height: 24),
+                  ],
                   // Section 3: Tindakan Lanjutan
                   _SectionLabel(
                     title: l.data_sectionDanger,

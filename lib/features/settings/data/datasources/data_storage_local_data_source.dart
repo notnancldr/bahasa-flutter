@@ -1,3 +1,6 @@
+import 'package:bahasa/core/storage/sqlite_platform.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:bahasa/core/errors/settings_error.dart';
@@ -10,18 +13,16 @@ import 'package:bahasa/features/settings/data/datasources/settings_local_data_so
 import 'package:bahasa/features/settings/data/models/app_theme_mode_model.dart';
 import 'package:bahasa/features/settings/domain/entities/data_transfer_result.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3/common.dart';
 
 /// Local data source interface for data storage, transfers, and data wiping.
 abstract class DataStorageLocalDataSource {
-  /// Initiates atomic data transfer using receiver code.
+  /// Exports the profile and databases to a paired receiver.
   Future<DataTransferResult> transferData({required String receiverCode});
 
   /// Deletes application database files (`basa.sqlite` and `deck_<uuid>.sqlite`).
   /// Leaves shared preferences untouched.
   Future<void> deleteAppData();
-
-  /// Deletes all files in the application document directory.
-  Future<void> deleteAllApplicationData();
 }
 
 /// Implementation of [DataStorageLocalDataSource] managing local file persistence.
@@ -66,217 +67,116 @@ class DataStorageLocalDataSourceImpl implements DataStorageLocalDataSource {
   Future<DataTransferResult> transferData({
     required String receiverCode,
   }) async {
-    final tempBase = await _getTempDir();
-    final tempTransferDir = Directory(
-      '${tempBase.path}/transfer_temp_${DateTime.now().microsecondsSinceEpoch}',
-    );
+    final target = _dataTransferClient.resolveReceiverUri(receiverCode);
+    if (!await _dataTransferClient.checkReceiver(target)) {
+      throw const DataTransferFailure('Could not connect to the receiver.');
+    }
 
+    final temp = await (await _getTempDir()).createTemp('basa_transfer_');
     try {
-      // 1. Resolve receiver URI and verify connectivity
-      final targetUri = _dataTransferClient.resolveReceiverUri(receiverCode);
-      final isReceiverOnline = await _dataTransferClient.checkReceiver(
-        targetUri,
-      );
-      if (!isReceiverOnline) {
-        throw DataTransferFailure(
-          'Could not reach receiver at $receiverCode. Please ensure both devices are connected to the same Wi-Fi.',
-        );
+      final profile = await _profileDataSource?.getProfile();
+      if (profile == null) {
+        throw const DataTransferFailure('Profile unavailable.');
       }
-
-      // 2. Create temporary directory (Requirement DAT-01, DAT-02)
-      await tempTransferDir.create(recursive: true);
-
-      // 3. Export profile data
-      Map<String, dynamic> profileJson = {};
-      try {
-        final profile = await _profileDataSource?.getProfile();
-        if (profile != null) {
-          profileJson = profile.toJson();
-        }
-      } catch (_) {}
-
-      // 4. Export settings data
-      Map<String, dynamic> settingsJson = {};
-      try {
-        final theme = await _settingsDataSource?.getThemeMode();
-        final notif = await _settingsDataSource?.getNotificationSettings();
-        settingsJson = {
-          if (theme != null) 'themeMode': AppThemeModeModel.toStorage(theme),
-          if (notif != null) 'notificationsEnabled': notif.isEnabled,
-        };
-      } catch (_) {}
-
-      // 5. Export SQLite databases (basa.sqlite & decks/*.sqlite)
-      final appDocsDir = await _getAppDocsDir();
-      final List<Map<String, dynamic>> decks = [];
-      final List<Map<String, dynamic>> activities = [];
-
-      try {
-        final mainDb = await _mainDbLoader.openDatabase(
-          overrideDirectory: appDocsDir,
-        );
-        try {
-          final deckRows = mainDb.select('SELECT * FROM decks;');
-          for (final row in deckRows) {
-            decks.add(Map<String, dynamic>.from(row));
-          }
-
-          final activityRows = mainDb.select(
-            'SELECT * FROM global_daily_activity;',
-          );
-          for (final row in activityRows) {
-            activities.add(Map<String, dynamic>.from(row));
-          }
-        } finally {
-          mainDb.close();
-        }
-      } catch (_) {}
-
-      final Map<String, dynamic> deckDatabases = {};
-      try {
-        final decksDir = await _deckDbLoader.getDecksDirectory(
-          overrideDirectory: appDocsDir,
-        );
-        if (await decksDir.exists()) {
-          final files = await decksDir.list().toList();
-          for (final file in files) {
-            if (file is File && file.path.endsWith('.sqlite')) {
-              final fileName = file.uri.pathSegments.last;
-              final match = RegExp(r'^deck_(.+)\.sqlite$').firstMatch(fileName);
-              if (match != null) {
-                final deckId = match.group(1)!;
-                final deckDb = await _deckDbLoader.openDeckDatabase(
-                  deckId,
-                  overrideDirectory: appDocsDir,
-                );
-                try {
-                  final cards = deckDb
-                      .select('SELECT * FROM cards;')
-                      .map((r) => Map<String, dynamic>.from(r))
-                      .toList();
-                  final sessions = deckDb
-                      .select('SELECT * FROM sessions;')
-                      .map((r) => Map<String, dynamic>.from(r))
-                      .toList();
-                  final logs = deckDb
-                      .select('SELECT * FROM logs;')
-                      .map((r) => Map<String, dynamic>.from(r))
-                      .toList();
-                  final stats = deckDb
-                      .select('SELECT * FROM daily_deck_stats;')
-                      .map((r) => Map<String, dynamic>.from(r))
-                      .toList();
-
-                  deckDatabases[deckId] = {
-                    'cards': cards,
-                    'sessions': sessions,
-                    'logs': logs,
-                    'dailyDeckStats': stats,
-                  };
-                } finally {
-                  deckDb.close();
-                }
-              }
-            }
-          }
-        }
-      } catch (_) {}
-
-      // 6. Assemble payload and write to temporary file
+      final theme = await _settingsDataSource?.getThemeMode();
+      final notifications = await _settingsDataSource
+          ?.getNotificationSettings();
       final payload = TransferPayload(
         exportedAt: DateTime.now(),
-        profile: profileJson,
-        settings: settingsJson,
-        database: {
-          'decks': decks,
-          'globalDailyActivity': activities,
-          'deckDatabases': deckDatabases,
+        profile: profile.toJson()..remove('photo_path'),
+        settings: {
+          if (theme != null) 'themeMode': AppThemeModeModel.toStorage(theme),
+          if (notifications != null)
+            'notificationsEnabled': notifications.isEnabled,
         },
+        database: await _exportDatabase(),
       );
-
-      final payloadFile = File(
-        '${tempTransferDir.path}/bahasa_transfer_bundle.json',
-      );
-      await payloadFile.writeAsString(payload.toJsonString());
-
-      // 7. Send payload file to receiver device
-      final bytesTransferred = await _dataTransferClient.sendTransferFile(
-        targetUri,
-        payloadFile,
-      );
-
+      final file = File('${temp.path}/bahasa_transfer_bundle.json');
+      await file.writeAsString(payload.toJsonString());
+      final bytes = await _dataTransferClient.sendTransferFile(target, file);
       return DataTransferResult(
         isSuccess: true,
         message: 'Data transfer completed successfully.',
-        bytesTransferred: bytesTransferred,
+        bytesTransferred: bytes,
       );
-    } catch (e) {
-      if (e is SettingsFailure) rethrow;
-      throw DataTransferFailure(e.toString());
+    } on SettingsFailure {
+      rethrow;
+    } catch (_) {
+      throw const DataTransferFailure('Could not export data.');
     } finally {
-      // 8. Temporary directory is ALWAYS cleaned up on success or failure (DAT-02)
-      if (await tempTransferDir.exists()) {
-        await tempTransferDir.delete(recursive: true);
-      }
+      await temp.delete(recursive: true);
     }
   }
+
+  Future<Map<String, dynamic>> _exportDatabase() async {
+    final docs = await _getAppDocsDir();
+    final main = await _mainDbLoader.openDatabase(overrideDirectory: docs);
+    final List<Map<String, dynamic>> decks;
+    final List<Map<String, dynamic>> activities;
+    try {
+      decks = _rows(main, 'SELECT * FROM decks');
+      activities = _rows(main, 'SELECT * FROM global_daily_activity');
+    } finally {
+      main.close();
+    }
+
+    final databases = <String, dynamic>{};
+    for (final deck in decks) {
+      final id = deck['id'] as String;
+      final db = await _deckDbLoader.openDeckDatabase(
+        id,
+        overrideDirectory: docs,
+      );
+      try {
+        databases[id] = {
+          'cards': _rows(db, 'SELECT * FROM cards')
+            ..forEach((row) => row.remove('audioPath')),
+          'sessions': _rows(db, 'SELECT * FROM sessions'),
+          'logs': _rows(db, 'SELECT * FROM logs'),
+          'dailyDeckStats': _rows(db, 'SELECT * FROM daily_deck_stats'),
+        };
+      } finally {
+        db.close();
+      }
+    }
+    return {
+      'decks': decks,
+      'globalDailyActivity': activities,
+      'deckDatabases': databases,
+    };
+  }
+
+  List<Map<String, dynamic>> _rows(CommonDatabase db, String sql) =>
+      db.select(sql).map((row) => Map<String, dynamic>.from(row)).toList();
 
   @override
   Future<void> deleteAppData() async {
     try {
-      final storageDir = await _mainDbLoader.getStorageDirectory();
+      if (kIsWeb) {
+        await clearBrowserStore();
+        return;
+      }
+      // On desktop the documents directory can also contain unrelated user files.
+      final root = await _mainDbLoader.getStorageDirectory();
+      for (final suffix in const ['', '-wal', '-shm', '-journal']) {
+        final file = File(
+          '${root.path}/${MainDbLoader.databaseFileName}$suffix',
+        );
+        if (await file.exists()) await file.delete();
+      }
 
-      // 1. Delete main database (basa.sqlite) and its SQLite journal/wal files if any
-      final mainDbFile = File(
-        '${storageDir.path}/${MainDbLoader.databaseFileName}',
+      final decks = await _deckDbLoader.getDecksDirectory();
+      final owned = RegExp(
+        r'^deck_[A-Za-z0-9_-]{1,128}\.sqlite(?:-wal|-shm|-journal)?$',
       );
-      if (await mainDbFile.exists()) {
-        await mainDbFile.delete();
-      }
-
-      final walFile = File('${mainDbFile.path}-wal');
-      if (await walFile.exists()) {
-        await walFile.delete();
-      }
-
-      final shmFile = File('${mainDbFile.path}-shm');
-      if (await shmFile.exists()) {
-        await shmFile.delete();
-      }
-
-      final journalFile = File('${mainDbFile.path}-journal');
-      if (await journalFile.exists()) {
-        await journalFile.delete();
-      }
-
-      // 2. Delete deck databases directory ('decks') and its contents
-      final decksDir = await _deckDbLoader.getDecksDirectory();
-      if (await decksDir.exists()) {
-        await decksDir.delete(recursive: true);
-      }
-
-      // 3. Clean up legacy data directory if present
-      final dataDir = Directory('${storageDir.path}/data');
-      if (await dataDir.exists()) {
-        await dataDir.delete(recursive: true);
-      }
-    } catch (e) {
-      throw StorageOperationFailure('Failed to delete app data: $e');
-    }
-  }
-
-  @override
-  Future<void> deleteAllApplicationData() async {
-    try {
-      final appDocsDir = await _getAppDocsDir();
-      if (await appDocsDir.exists()) {
-        final entries = await appDocsDir.list().toList();
-        for (final entry in entries) {
-          await entry.delete(recursive: true);
+      await for (final entry in decks.list(followLinks: false)) {
+        if (entry is File && owned.hasMatch(entry.uri.pathSegments.last)) {
+          await entry.delete();
         }
       }
-    } catch (e) {
-      throw StorageOperationFailure('Failed to clear application data: $e');
+      if (await decks.list().isEmpty) await decks.delete();
+    } on FileSystemException {
+      throw const StorageOperationFailure('Could not delete application data.');
     }
   }
 }

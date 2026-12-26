@@ -8,16 +8,13 @@ import 'package:bahasa/features/login/presentation/bloc/login/login_bloc.dart';
 import 'package:bahasa/features/login/presentation/bloc/login/login_event.dart';
 import 'package:bahasa/features/login/presentation/bloc/login/login_state.dart';
 import 'package:bahasa/features/login/presentation/widgets/login/input_username_step.dart';
-import 'package:bahasa/features/login/presentation/widgets/login/login_complete.dart';
 import 'package:bahasa/features/login/presentation/widgets/login/login_header.dart';
 import 'package:bahasa/features/login/presentation/widgets/login/select_language_step.dart';
-import 'package:bahasa/features/login/presentation/widgets/security_footnote.dart';
 import 'package:bahasa/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -36,78 +33,96 @@ class LoginPage extends StatelessWidget {
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
-  static int _stepFor(LoginState state) {
-    return switch (state) {
-      InputState(step: LoginStep.username) => 0,
-      InputState(step: LoginStep.language) => 1,
-      ProfileSavedState() => 2,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-
-    return BlocBuilder<LoginBloc, LoginState>(
+    return BlocConsumer<LoginBloc, LoginState>(
+      listener: (context, state) {
+        if (state is ProfileSavedState) {
+          context.go(kIsWeb ? AppRoutes.home : AppRoutes.loginAiSelection);
+        }
+      },
       builder: (context, state) {
-        final currentStep = _stepFor(state);
+        if (state is! InputState) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final first = state.step == LoginStep.username;
+        final bloc = context.read<LoginBloc>();
+        final valid = first ? state.isUsernameValid : state.isLanguageValid;
+        void advance() {
+          FocusScope.of(context).unfocus();
+          bloc.add(
+            first
+                ? SelectDefaultLanguage(language: state.language)
+                : SaveProfile(),
+          );
+        }
 
         return PopScope(
-          canPop: state is! InputState || state.step == LoginStep.username,
+          canPop: first,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) context.read<LoginBloc>().add(PreviousStep());
+            if (!didPop) bloc.add(PreviousStep());
           },
           child: Scaffold(
             body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // --- Top section: header + step content, takes remaining space ---
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LoginHeader(
-                                state: state,
-                                current: currentStep,
-                                total: 2,
-                              )
-                              .animate(
-                                // Prevent initial animation
-                                value: 1,
-                                target: (state is ProfileSavedState) ? 0 : 1,
-                              )
-                              .fade()
-                              .slideY(),
-                          const SizedBox(height: 8),
-                          Expanded(
-                            child: StepPageSwitcher(
-                              currentStep: currentStep,
-                              child: _buildStep(state),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                LoginHeader(
+                                  state: state,
+                                  current: first ? 0 : 1,
+                                  total: 2,
+                                ),
+                                const SizedBox(height: 20),
+                                StepPageSwitcher(
+                                  currentStep: first ? 0 : 1,
+                                  child: first
+                                      ? InputUsernameStep(
+                                          key: const ValueKey('username-step'),
+                                          state: state,
+                                          onNext: valid ? advance : null,
+                                        )
+                                      : SelectLanguageStep(
+                                          key: const ValueKey('language-step'),
+                                          state: state,
+                                        ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-
-                    // --- Bottom section: pinned button + footnote ---
-                    const SizedBox(height: 16),
-
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        EmbossedButton(
-                          _labelFor(state, l),
-                          onPressed: _onPressedFor(context, state),
-                          trailingIcon: _iconFor(state),
                         ),
+                        if (state.saveFailed)
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(l.newProfile_saveError),
+                          ),
                         const SizedBox(height: 16),
-                        const SecurityFootnote(),
+                        EmbossedButton(
+                          state.saving
+                              ? l.newProfile_saving
+                              : first
+                              ? l.newProfile_nextButton
+                              : l.newProfile_saveButton,
+                          onPressed: valid && !state.saving ? advance : null,
+                          trailingIcon: first
+                              ? Icons.arrow_forward_rounded
+                              : null,
+                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -115,54 +130,5 @@ class LoginView extends StatelessWidget {
         );
       },
     );
-  }
-
-  Widget _buildStep(LoginState state) {
-    return switch (state) {
-      InputState(step: LoginStep.username) => InputUsernameStep(
-        key: const ValueKey('username-step'),
-        state: state,
-      ),
-      InputState(step: LoginStep.language) => SelectLanguageStep(
-        key: const ValueKey('language-step'),
-        state: state,
-      ),
-      ProfileSavedState() => const LoginComplete(
-        key: ValueKey('login-complete'),
-      ),
-    };
-  }
-
-  String _labelFor(LoginState state, AppLocalizations l) {
-    return switch (state) {
-      InputState(step: LoginStep.language) => l.newProfile_saveButton,
-      ProfileSavedState() => l.done,
-      _ => l.newProfile_nextButton,
-    };
-  }
-
-  IconData? _iconFor(LoginState state) {
-    return switch (state) {
-      ProfileSavedState() => null,
-      _ => Symbols.arrow_forward,
-    };
-  }
-
-  void Function()? _onPressedFor(BuildContext context, LoginState state) {
-    return switch (state) {
-      InputState(step: LoginStep.username, isUsernameValid: true) => () {
-        context.read<LoginBloc>().add(
-          SelectDefaultLanguage(language: state.language),
-        );
-      },
-      InputState(step: LoginStep.username, isUsernameValid: false) => null,
-      InputState(step: LoginStep.language, isLanguageValid: true) => () {
-        context.read<LoginBloc>().add(SaveProfile());
-      },
-      ProfileSavedState() => () {
-        context.go(AppRoutes.loginAiSelection);
-      },
-      _ => null,
-    };
   }
 }

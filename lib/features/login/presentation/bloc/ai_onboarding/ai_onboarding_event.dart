@@ -4,6 +4,10 @@ abstract class AiOnboardingEvent {
   const AiOnboardingEvent();
 }
 
+class SkipAiEvent extends AiOnboardingEvent {
+  const SkipAiEvent();
+}
+
 /// User selected online AI model.
 class ChooseOnlineAiEvent extends AiOnboardingEvent {
   const ChooseOnlineAiEvent();
@@ -11,8 +15,7 @@ class ChooseOnlineAiEvent extends AiOnboardingEvent {
 
 /// User triggered local AI download.
 class StartLocalAiDownloadEvent extends AiOnboardingEvent {
-  final String? customDownloadUrl;
-  const StartLocalAiDownloadEvent({this.customDownloadUrl});
+  const StartLocalAiDownloadEvent();
 }
 
 /// Download progress tick received from ModelDownloadService.
