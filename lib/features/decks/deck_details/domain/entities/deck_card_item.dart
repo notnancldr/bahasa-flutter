@@ -1,3 +1,20 @@
+/// Learning stage persisted with each card in its deck database.
+enum CardStudyStatus {
+  newCard('new'),
+  learning('learning'),
+  mastered('mastered');
+
+  const CardStudyStatus(this.storageValue);
+
+  final String storageValue;
+
+  static CardStudyStatus fromStorage(String? value) =>
+      CardStudyStatus.values.firstWhere(
+        (status) => status.storageValue == value,
+        orElse: () => CardStudyStatus.newCard,
+      );
+}
+
 /// Domain entity representing a single flashcard stored in a per-deck SQLite database.
 class DeckCardItem {
   /// Unique identifier of the card (`idCard`).
@@ -24,6 +41,9 @@ class DeckCardItem {
   /// Mastery score percentage (0 to 100).
   final int finalScore;
 
+  /// Progress stage within this deck.
+  final CardStudyStatus studyStatus;
+
   /// Creates a [DeckCardItem].
   const DeckCardItem({
     required this.idCard,
@@ -34,6 +54,7 @@ class DeckCardItem {
     required this.reps,
     required this.correctAnswer,
     required this.finalScore,
+    this.studyStatus = CardStudyStatus.newCard,
   });
 
   /// Number of incorrect answers recorded for this card.

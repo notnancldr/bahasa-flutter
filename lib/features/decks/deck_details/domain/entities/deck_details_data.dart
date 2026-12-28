@@ -24,4 +24,17 @@ class DeckDetailsData {
     required this.streakCount,
     required this.accuracyPercent,
   });
+
+  int get newCount =>
+      cards.where((card) => card.studyStatus == CardStudyStatus.newCard).length;
+
+  int get learningCount => cards
+      .where((card) => card.studyStatus == CardStudyStatus.learning)
+      .length;
+
+  int get masteredCount => cards
+      .where((card) => card.studyStatus == CardStudyStatus.mastered)
+      .length;
+
+  int get learnedCount => learningCount + masteredCount;
 }

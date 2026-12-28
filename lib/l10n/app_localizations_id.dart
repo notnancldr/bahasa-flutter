@@ -737,14 +737,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get deck_gen_create_button => 'Buat Deck';
 
   @override
-  String deck_gen_limit_reached_title(String time) {
-    return 'Batas harian AI Online tercapai (1 deck/hari). Reset dalam $time.';
-  }
+  String get deck_gen_card_count => 'Jumlah kartu';
 
   @override
-  String deck_gen_limit_countdown_button(String time) {
-    return 'Buat Deck (Reset dalam $time)';
-  }
+  String get deck_gen_card_count_error =>
+      'Masukkan bilangan bulat mulai dari 1.';
+
+  @override
+  String get deck_gen_incomplete =>
+      'Kartu unik yang valid belum cukup. Deck tidak disimpan. Coba kurangi jumlah kartu atau perluas topik.';
 
   @override
   String get deck_gen_cancel_button => 'Batal';
@@ -754,10 +755,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deck_gen_progress_title => 'Sedang menyiapkan deck-mu...';
-
-  @override
-  String get deck_gen_progress_subtitle =>
-      'Kamu akan diberi tahu begitu selesai.';
 
   @override
   String deck_gen_cards_collected_progress(int count, int total) {
@@ -776,6 +773,40 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get deck_gen_error_subtitle =>
       'Terjadi kendala saat menyiapkan deck-mu. Tidak ada data yang tersimpan sebagian.';
+
+  @override
+  String get deck_gen_error_try_model => 'Coba model lain di API key ini';
+
+  @override
+  String get deck_gen_error_choose_key => 'Pilih API key lain';
+
+  @override
+  String get deck_gen_error_add_key => 'Tambah API key baru';
+
+  @override
+  String deck_gen_error_save_partial(int count) {
+    return 'Simpan $count kartu yang sudah jadi';
+  }
+
+  @override
+  String get deck_gen_draft_title => 'Draf deck tersimpan';
+
+  @override
+  String get deck_gen_draft_help =>
+      'Kartu yang sudah jadi aman di perangkat. Pilih koneksi untuk melanjutkan kartu yang kurang.';
+
+  @override
+  String get deck_gen_draft_resume => 'Lanjutkan pembuatan';
+
+  @override
+  String get deck_gen_draft_later => 'Lanjutkan nanti';
+
+  @override
+  String get deck_gen_draft_discard => 'Buang draf';
+
+  @override
+  String get deck_gen_draft_pending =>
+      'Permintaan terakhir terputus sebelum hasilnya diketahui. Melanjutkan dapat mengirim permintaan berbayar baru.';
 
   @override
   String get deck_back_to_home => 'Kembali Ke Halaman Utama';
@@ -913,10 +944,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get deck_details_history_tooltip => 'Riwayat';
 
   @override
+  String get deck_progress_no_practice => 'Belum ada latihan di bulan ini';
+
+  @override
+  String get deck_progress_empty_day => 'Tidak ada latihan pada tanggal ini.';
+
+  @override
+  String get deck_progress_empty_month => 'Tidak ada latihan pada bulan ini.';
+
+  @override
+  String get deck_progress_previous_year => 'Tahun sebelumnya';
+
+  @override
+  String get deck_progress_next_year => 'Tahun berikutnya';
+
+  @override
+  String get deck_progress_open_calendar => 'Lihat kalender';
+
+  @override
+  String get deck_progress_correct => 'Benar';
+
+  @override
+  String get deck_progress_incorrect => 'Salah';
+
+  @override
+  String get deck_progress_load_error => 'Statistik belum bisa dimuat.';
+
+  @override
+  String get deck_progress_cards_error => 'Daftar kartu belum bisa dimuat.';
+
+  @override
   String get deck_progress_streak_title => 'Waktu Aktif';
 
   @override
-  String get deck_progress_accuracy_title => 'Accuracy';
+  String get deck_progress_accuracy_title => 'Akurasi';
 
   @override
   String get deck_progress_streaks_label => 'Streaks';
@@ -926,7 +987,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deck_progress_comparison_vs_last_month(String diff, int lastMonth) {
-    return '$diff% dibanding bulan lalu ($lastMonth%)';
+    return '$diff poin dari bulan lalu ($lastMonth%)';
   }
 
   @override
@@ -938,11 +999,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get deck_progress_weekly_streaks_title => 'Weekly Streaks';
+  String get deck_progress_weekly_streaks_title => 'Streak Mingguan';
 
   @override
-  String get deck_progress_weekly_restarts_note =>
-      '*This will be restarted every week';
+  String get deck_progress_weekly_hint =>
+      'Ketuk hari untuk melihat detail latihan.';
 
   @override
   String get deck_progress_day_mon_short => 'Sen';
@@ -981,7 +1042,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get deck_progress_day_thu => 'Kamis';
 
   @override
-  String get deck_progress_day_fri => 'Jum\'at';
+  String get deck_progress_day_fri => 'Jumat';
 
   @override
   String get deck_progress_day_sat => 'Sabtu';
@@ -993,16 +1054,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get deck_progress_tab_year => 'Tahun';
 
   @override
-  String get deck_progress_metric_card => 'Card';
+  String get deck_progress_metric_card => 'Kartu';
 
   @override
-  String get deck_progress_metric_accurate => 'Akurat';
+  String get deck_progress_metric_accurate => 'Akurasi';
 
   @override
-  String get deck_progress_metric_active => 'Aktif';
+  String get deck_progress_metric_active => 'Waktu aktif';
 
   @override
-  String get deck_progress_weakest_cards_title => '3 Kartu Paling Lemah';
+  String get deck_progress_weakest_cards_title => 'Kartu yang perlu diulang';
 
   @override
   String get deck_progress_weakest_empty =>
@@ -1010,12 +1071,57 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deck_progress_wrong_count(int count) {
-    return '${count}x Salah';
+    return '$count× salah';
   }
 
   @override
   String deck_progress_accurate_percent(int percent) {
-    return '$percent% Akurat';
+    return 'Akurasi $percent%';
+  }
+
+  @override
+  String get deck_learning_new => 'Baru';
+
+  @override
+  String get deck_learning_learning => 'Dipelajari';
+
+  @override
+  String get deck_learning_mastered => 'Dikuasai';
+
+  @override
+  String deck_learning_progress(int learned, int total) {
+    return '$learned/$total dipelajari';
+  }
+
+  @override
+  String get deck_details_quiz_locked_hint =>
+      'Pelajari minimal 1 batch kartu dulu';
+
+  @override
+  String get deck_details_quiz_bypass => 'Saya sudah paham beberapa kartu';
+
+  @override
+  String get deck_details_bypass_title => 'Pilih kartu yang sudah Anda pahami';
+
+  @override
+  String get deck_details_bypass_body =>
+      'Pilih hingga 10 kartu. Kartu ini akan langsung masuk ke Quiz tanpa sesi Flashcard.';
+
+  @override
+  String get deck_details_bypass_confirm => 'Lanjut Quiz';
+
+  @override
+  String get quiz_no_eligible_cards =>
+      'Pelajari atau tandai beberapa kartu dulu sebelum memulai Quiz.';
+
+  @override
+  String flashcard_continue_quiz(int count) {
+    return 'Lanjut Quiz ($count kartu ini)';
+  }
+
+  @override
+  String flashcard_next_batch(int count) {
+    return 'Lanjut $count kartu berikutnya';
   }
 
   @override
@@ -1034,6 +1140,12 @@ class AppLocalizationsId extends AppLocalizations {
   String flashcard_card_progress(int current, int total) {
     return 'Kartu $current dari $total';
   }
+
+  @override
+  String get flashcard_audio_unavailable => 'Audio belum tersedia di kartu ini';
+
+  @override
+  String get flashcard_bookmark_label => 'Penanda kartu';
 
   @override
   String get flashcard_question_label => 'Pertanyaan';
@@ -1404,7 +1516,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get ai_mode_local_header => 'Lokal';
 
   @override
-  String get ai_feature_unlimited_generation => 'Generate deck tanpa batasan';
+  String get ai_feature_unlimited_generation => 'Tanpa batas harian dari Basa';
 
   @override
   String get ai_feature_offline_use =>
@@ -1412,9 +1524,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ai_feature_private_storage => 'Isi permintaan tetap di perangkat';
-
-  @override
-  String get ai_feature_daily_limit => 'Batas 1 deck per hari';
 
   @override
   String get ai_feature_requires_internet => 'Memerlukan koneksi internet';
@@ -1453,6 +1562,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ai_manage => 'Kelola koneksi';
+
+  @override
+  String get ai_addConnection => 'Tambah koneksi';
+
+  @override
+  String get ai_connectionLabel => 'Nama koneksi';
+
+  @override
+  String get ai_primary => 'Utama';
+
+  @override
+  String get ai_setPrimary => 'Jadikan koneksi utama';
+
+  @override
+  String get ai_makePrimary => 'Jadikan utama setelah disimpan';
+
+  @override
+  String get ai_moveUp => 'Naikkan urutan cadangan';
+
+  @override
+  String get ai_moveDown => 'Turunkan urutan cadangan';
+
+  @override
+  String get ai_renameConnection => 'Ubah nama koneksi';
+
+  @override
+  String get ai_autoFallback => 'Auto-Fallback model';
+
+  @override
+  String get ai_autoFallbackHint =>
+      'Mati secara default. Jika aktif, model lain pada key ini dapat mengirim permintaan berbayar.';
 
   @override
   String get ai_key => 'Kunci API';
@@ -1528,17 +1668,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String ai_disclosure(int count) {
-    return 'Topik, bahasa, tingkat, deskripsi, dan kosakata yang dihasilkan dalam sesi ini akan dikirim ke penyedia. Hingga $count permintaan dapat dikenai biaya.';
+    return 'Topik, bahasa, tingkat, deskripsi, dan kosakata sesi ini dikirim ke penyedia. Hingga $count permintaan dapat dikenai biaya, termasuk untuk melengkapi kartu.';
   }
 
   @override
   String get ai_forwarded =>
       'OpenRouter dapat meneruskan data ini ke penyedia model.';
-
-  @override
-  String ai_partial(int count) {
-    return 'Deck tersimpan sebagian. $count dari 100 kartu berhasil dibuat.';
-  }
 
   @override
   String get ai_invalidKey =>
@@ -1558,6 +1693,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ai_quota =>
       'Batas penyedia tercapai. Periksa kuota atau coba lagi nanti.';
+
+  @override
+  String get ai_rateLimited =>
+      'Model sedang membatasi permintaan. Tunggu sebelum mencoba lagi.';
 
   @override
   String get ai_offline => 'Tidak dapat terhubung. Periksa koneksi internet.';
@@ -1610,10 +1749,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settings_delete_local_model => 'Hapus Model Lokal';
-
-  @override
-  String get deck_gen_online_daily_limit_reached =>
-      'Batas pembuatan deck online tercapai (maksimum 1 deck per hari). Silakan gunakan AI Lokal atau coba lagi besok.';
 
   @override
   String get settings_cancel_download => 'Batal';

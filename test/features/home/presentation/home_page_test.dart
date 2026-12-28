@@ -43,5 +43,51 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('Home stays readable on a compact screen in $language', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          theme: language == 'en' ? AppTheme.light : AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HomePage(
+            state: HomeDashboard(
+              streakCount: 12,
+              hasDecks: true,
+              recommendation: ReviewRecommendationItem(
+                id: 'sample',
+                title: 'Japanese Cyber Security Vocabulary - Intermediate',
+                daysSinceStudy: 2,
+              ),
+              recentActivities: [
+                RecentActivityItem(
+                  id: 'sample',
+                  title: 'Japanese Cyber Security Vocabulary - Intermediate',
+                  cardsCount: 25,
+                  timeValue: 2,
+                  timeUnit: 'hoursAgo',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.textContaining('12'), findsWidgets);
+      expect(
+        find.text('Japanese Cyber Security Vocabulary - Intermediate'),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+    });
   }
 }

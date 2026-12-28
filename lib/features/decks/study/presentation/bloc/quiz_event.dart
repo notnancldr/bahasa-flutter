@@ -10,7 +10,9 @@ final class StartQuizSessionEvent extends QuizEvent {
   final String deckId;
 
   /// Creates a [StartQuizSessionEvent].
-  const StartQuizSessionEvent(this.deckId);
+  final List<String>? cardIds;
+
+  const StartQuizSessionEvent(this.deckId, {this.cardIds});
 }
 
 /// Selects a multiple-choice [option] for the current question.

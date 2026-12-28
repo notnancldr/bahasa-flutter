@@ -82,7 +82,7 @@ void main() {
         );
         await tester.tap(find.text('start'));
         await tester.pumpAndSettle();
-        final input = find.byType(TextField);
+        final input = find.byKey(const ValueKey('api-key'));
         expect(tester.widget<TextField>(input).obscureText, isTrue);
         await tester.enterText(input, 'sk-ambiguous');
         await tester.pump();
@@ -93,15 +93,34 @@ void main() {
         await tester.enterText(input, 'gsk_fixture');
         await tester.pumpAndSettle();
         expect(calls, isEmpty);
-        final connect = find.textContaining('api.groq.com');
-        await tester.ensureVisible(connect);
+        final connect = find.byKey(const ValueKey('connect-provider'));
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        for (var scroll = 0; scroll < 5; scroll++) {
+          final rect = tester.getRect(connect);
+          if (rect.top >= 0 && rect.bottom <= tester.view.physicalSize.height) {
+            break;
+          }
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, -280),
+          );
+          await tester.pumpAndSettle();
+        }
         await tester.tap(connect);
         await tester.pumpAndSettle();
         expect(calls.single.url.host, 'api.groq.com');
         expect(calls.single.method, 'GET');
         expect(repository.active, isNull);
         expect(
-          tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          tester
+              .widget<SwitchListTile>(
+                find.widgetWithText(
+                  SwitchListTile,
+                  lang == 'id' ? 'Auto-Fallback model' : 'Model Auto-Fallback',
+                ),
+              )
+              .value,
           isFalse,
         );
         await tester.ensureVisible(find.byType(TextField));
@@ -141,6 +160,8 @@ void main() {
   testWidgets(
     'review discloses forwarding, model and chargeable request count',
     (tester) async {
+      final count = TextEditingController(text: '100');
+      addTearDown(count.dispose);
       await tester.pumpWidget(
         app(
           'en',
@@ -157,14 +178,21 @@ void main() {
                 false,
               ),
               onEditStep: (_) {},
-              onCreateDeck: () {},
+              onCreateDeck: (_) {},
+              countController: count,
               onCancel: () {},
             ),
           ),
         ),
       );
       expect(find.textContaining('OpenRouter · lab/text'), findsOneWidget);
-      expect(find.textContaining('10 requests'), findsOneWidget);
+      expect(find.textContaining('12 requests'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '11');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('4 requests'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '1');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('One request'), findsOneWidget);
       expect(find.textContaining('may forward'), findsOneWidget);
     },
   );

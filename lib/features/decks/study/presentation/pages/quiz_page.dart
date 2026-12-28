@@ -26,25 +26,32 @@ class QuizPage extends StatelessWidget {
 
   /// Optional [QuizBloc] override for testing.
   final QuizBloc? bloc;
+  final List<String>? initialCardIds;
 
   /// Creates a [QuizPage].
-  const QuizPage({super.key, required this.deckId, this.bloc});
+  const QuizPage({
+    super.key,
+    required this.deckId,
+    this.bloc,
+    this.initialCardIds,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<QuizBloc>(
       create: (_) =>
           (bloc ?? DecksDependencies.createQuizBloc())
-            ..add(StartQuizSessionEvent(deckId)),
-      child: _QuizSessionView(deckId: deckId),
+            ..add(StartQuizSessionEvent(deckId, cardIds: initialCardIds)),
+      child: _QuizSessionView(deckId: deckId, initialCardIds: initialCardIds),
     );
   }
 }
 
 class _QuizSessionView extends StatelessWidget {
   final String deckId;
+  final List<String>? initialCardIds;
 
-  const _QuizSessionView({required this.deckId});
+  const _QuizSessionView({required this.deckId, required this.initialCardIds});
 
   @override
   Widget build(BuildContext context) {
@@ -62,11 +69,19 @@ class _QuizSessionView extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(message, textAlign: TextAlign.center),
+                      Text(
+                        message == 'no_eligible_cards'
+                            ? l.quiz_no_eligible_cards
+                            : message,
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: () => context.read<QuizBloc>().add(
-                          StartQuizSessionEvent(deckId),
+                          StartQuizSessionEvent(
+                            deckId,
+                            cardIds: initialCardIds,
+                          ),
                         ),
                         child: Text(l.tryAgain),
                       ),

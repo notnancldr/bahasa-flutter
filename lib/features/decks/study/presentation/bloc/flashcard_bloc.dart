@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bahasa/features/decks/deck_details/domain/entities/deck_card_item.dart';
 
 import '../../domain/usecases/study_session_usecases.dart';
 import 'flashcard_event.dart';
@@ -121,7 +122,18 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           startedAtMs: current.sessionStartedAtMs,
           outcomes: updatedOutcomes,
         );
-        emit(FlashcardCompleted(result));
+        final remaining = await startSessionUseCase.getAllDeckCards(
+          current.deckId,
+        );
+        emit(
+          FlashcardCompleted(
+            result,
+            cardIds: current.cards.map((card) => card.idCard).toList(),
+            hasMoreCards: remaining.any(
+              (card) => card.studyStatus == CardStudyStatus.newCard,
+            ),
+          ),
+        );
       }
     } catch (e) {
       emit(FlashcardError(e.toString()));

@@ -18,22 +18,11 @@ import '../widgets/progress_monthly_bar_chart.dart';
 import '../widgets/progress_period_toggle.dart';
 import '../widgets/weekly_streaks_card.dart';
 
-/// Page displaying per-deck progress for either Active Time (Streak) or Accuracy.
-///
-/// Features a hero metric header, Weekly Streaks card, `Bulan`/`Tahun` view toggle,
-/// monthly bar chart, calendar heatmap, and tappable Period Detail bottom sheet
-/// with the Top 3 Weakest Cards.
 class DeckProgressPage extends StatelessWidget {
-  /// Target deck identifier.
   final String deckId;
-
-  /// Metric type (`streak` for Active Time page, `accuracy` for Accuracy page).
   final DeckProgressMetricType metricType;
-
-  /// Optional [DeckProgressCubit] override for testing.
   final DeckProgressCubit? cubit;
 
-  /// Creates a [DeckProgressPage].
   const DeckProgressPage({
     super.key,
     required this.deckId,
@@ -41,155 +30,183 @@ class DeckProgressPage extends StatelessWidget {
     this.cubit,
   });
 
+  DeckProgressPeriodTab get _initialTab =>
+      metricType == DeckProgressMetricType.accuracy
+      ? DeckProgressPeriodTab.month
+      : DeckProgressPeriodTab.year;
+
   @override
   Widget build(BuildContext context) {
+    final WidgetVars(:isDark, :l) = WidgetVars.of(context);
     return BlocProvider<DeckProgressCubit>(
       create: (_) =>
           (cubit ?? DecksDependencies.createDeckProgressCubit(deckId))
-            ..loadProgress(),
-      child: _DeckProgressView(deckId: deckId, metricType: metricType),
-    );
-  }
-}
-
-class _DeckProgressView extends StatelessWidget {
-  final String deckId;
-  final DeckProgressMetricType metricType;
-
-  const _DeckProgressView({required this.deckId, required this.metricType});
-
-  Future<void> _openDaySheet(BuildContext context, DateTime day) async {
-    final detail = await context.read<DeckProgressCubit>().selectDay(day);
-    if (detail != null && context.mounted) {
-      await PeriodDetailBottomSheet.show(context, detail);
-    }
-  }
-
-  Future<void> _openMonthSheet(BuildContext context, int month) async {
-    final detail = await context.read<DeckProgressCubit>().selectMonth(month);
-    if (detail != null && context.mounted) {
-      await PeriodDetailBottomSheet.show(context, detail);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
-    final pageTitle = metricType == DeckProgressMetricType.streak
-        ? l.deck_progress_streak_title
-        : l.deck_progress_accuracy_title;
-
-    return Scaffold(
-      body: SafeArea(
-        child: BlocBuilder<DeckProgressCubit, DeckProgressState>(
-          builder: (context, state) {
-            return switch (state) {
-              DeckProgressLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              DeckProgressError(:final message) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(message, textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: () =>
-                            context.read<DeckProgressCubit>().loadProgress(),
-                        child: Text(l.tryAgain),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              DeckProgressLoaded(:final progress, :final activeTab) =>
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Top Bar
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const CircleBackButton(),
-                          Text(
-                            pageTitle,
-                            style: t.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 20,
-                              color: c.onSurface,
-                            ),
+            ..loadProgress(initialTab: _initialTab),
+      child: Scaffold(
+        backgroundColor: isDark
+            ? Color.alphaBlend(
+                AppColors.accuracyIndigo.withValues(alpha: .055),
+                AppColors.darkBackground,
+              )
+            : AppColors.lightBackground,
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: BlocBuilder<DeckProgressCubit, DeckProgressState>(
+                builder: (context, state) {
+                  final controller = context.read<DeckProgressCubit>();
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _topBar(context),
+                        const SizedBox(height: 12),
+                        switch (state) {
+                          DeckProgressLoading() => const Center(
+                            child: CircularProgressIndicator(),
                           ),
-                          IconButton(
-                            onPressed: () {
-                              context.push(AppRoutes.deckHistoryPath(deckId));
-                            },
-                            tooltip: l.deck_details_history_tooltip,
-                            style: IconButton.styleFrom(
-                              minimumSize: const Size(42, 42),
-                              side: const BorderSide(
-                                color: AppColors.primary,
-                                width: 1.4,
+                          DeckProgressError() => Column(
+                            children: [
+                              Text(l.deck_progress_load_error),
+                              OutlinedButton(
+                                onPressed: () => controller.loadProgress(
+                                  initialTab: _initialTab,
+                                ),
+                                child: Text(l.tryAgain),
                               ),
-                              shape: const CircleBorder(),
-                            ),
-                            icon: const Icon(
-                              Symbols.history,
-                              size: 20,
-                              color: AppColors.primaryDark,
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Hero Metric Header
-                      Center(
-                        child: ProgressHeroHeader(
-                          metricType: metricType,
-                          progress: progress,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-
-                      // Weekly Streaks Card
-                      WeeklyStreaksCard(
-                        weeklyActiveDays: progress.weeklyActiveDays,
-                      ),
-                      const SizedBox(height: 18),
-
-                      // Bulan / Tahun Segmented Toggle
-                      ProgressPeriodToggle(
-                        activeTab: activeTab,
-                        onTabSelected: (tab) =>
-                            context.read<DeckProgressCubit>().selectTab(tab),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Active Period Chart / Calendar View
-                      if (activeTab == DeckProgressPeriodTab.month)
-                        ProgressCalendarHeatmap(
-                          referenceDate: progress.referenceDate,
-                          dailyStatsByDateKey: progress.dailyStatsByDateKey,
-                          metricType: metricType,
-                          onDayTap: (d) => _openDaySheet(context, d),
-                        )
-                      else
-                        ProgressMonthlyBarChart(
-                          monthlyStats: progress.monthlyStats,
-                          metricType: metricType,
-                          onMonthTap: (m) => _openMonthSheet(context, m),
-                        ),
-                    ],
-                  ),
-                ),
-            };
-          },
+                          DeckProgressLoaded() => _content(context, state),
+                        },
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _topBar(BuildContext context) {
+    final WidgetVars(:t, :c, :l, :isDark) = WidgetVars.of(context);
+    final accent = isDark ? c.primary : AppColors.accuracyTeal;
+    return Row(
+      children: [
+        const CircleBackButton(),
+        Expanded(
+          child: Text(
+            metricType == DeckProgressMetricType.streak
+                ? l.deck_progress_streak_title
+                : l.deck_progress_accuracy_title,
+            textAlign: TextAlign.center,
+            style: t.titleMedium,
+          ),
+        ),
+        IconButton(
+          onPressed: () => context.push(AppRoutes.deckHistoryPath(deckId)),
+          tooltip: l.deck_details_history_tooltip,
+          style: IconButton.styleFrom(
+            foregroundColor: accent,
+            backgroundColor: accent.withValues(alpha: .12),
+            minimumSize: Size.zero,
+            padding: const EdgeInsets.all(7),
+            side: BorderSide(color: accent.withValues(alpha: .3)),
+          ),
+          icon: const Icon(Symbols.history, size: 19),
+        ),
+      ],
+    );
+  }
+
+  Widget _content(BuildContext context, DeckProgressLoaded state) {
+    final controller = context.read<DeckProgressCubit>();
+    final progress = state.progress;
+    void openDetail(DeckPeriodStats detail) {
+      PeriodDetailBottomSheet.show(
+        context,
+        detail,
+        loadCards: detail.wrong > 0
+            ? () => controller.weakestCards(detail)
+            : null,
+        onOpenCalendar:
+            detail.isMonth && !detail.date.isAfter(progress.referenceDate)
+            ? () => controller.showPeriod(
+                DeckProgressPeriodTab.month,
+                month: detail.date,
+              )
+            : null,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProgressHeroHeader(metricType: metricType, progress: progress),
+        const SizedBox(height: 18),
+        WeeklyStreaksCard(progress: progress, onDayTap: openDetail),
+        const SizedBox(height: 16),
+        ProgressPeriodToggle(
+          activeTab: state.activeTab,
+          onTabSelected: controller.showPeriod,
+        ),
+        _periodNavigation(context, state),
+        if (state.isMonth)
+          ProgressCalendarHeatmap(
+            month: state.focusedMonth,
+            progress: progress,
+            metricType: metricType,
+            onDayTap: openDetail,
+          )
+        else
+          ProgressMonthlyBarChart(
+            year: state.focusedMonth.year,
+            progress: progress,
+            metricType: metricType,
+            onMonthTap: openDetail,
+          ),
+      ],
+    );
+  }
+
+  Widget _periodNavigation(BuildContext context, DeckProgressLoaded state) {
+    final WidgetVars(:l, :t) = WidgetVars.of(context);
+    final dates = MaterialLocalizations.of(context);
+    final controller = context.read<DeckProgressCubit>();
+    return Row(
+      children: [
+        IconButton(
+          onPressed: () => controller.movePeriod(-1),
+          tooltip: state.isMonth
+              ? dates.previousMonthTooltip
+              : l.deck_progress_previous_year,
+          icon: const Icon(Icons.chevron_left_rounded),
+        ),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              state.isMonth
+                  ? dates.formatMonthYear(state.focusedMonth)
+                  : dates.formatYear(state.focusedMonth),
+              textAlign: TextAlign.center,
+              style: t.titleSmall,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: state.canAdvance ? () => controller.movePeriod(1) : null,
+          tooltip: state.isMonth
+              ? dates.nextMonthTooltip
+              : l.deck_progress_next_year,
+          icon: const Icon(Icons.chevron_right_rounded),
+        ),
+      ],
     );
   }
 }

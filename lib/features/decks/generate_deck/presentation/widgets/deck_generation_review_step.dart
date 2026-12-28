@@ -11,9 +11,9 @@ import '../bloc/generate_deck_state.dart';
 class DeckGenerationReviewStep extends StatelessWidget {
   final GenerateDeckWizardState state;
   final ValueChanged<int> onEditStep;
-  final VoidCallback onCreateDeck;
+  final ValueChanged<int> onCreateDeck;
   final VoidCallback onCancel;
-  final String? countdown;
+  final TextEditingController countController;
   final AiConnection? connection;
 
   const DeckGenerationReviewStep({
@@ -22,7 +22,7 @@ class DeckGenerationReviewStep extends StatelessWidget {
     required this.onEditStep,
     required this.onCreateDeck,
     required this.onCancel,
-    this.countdown,
+    required this.countController,
     this.connection,
   });
 
@@ -36,14 +36,20 @@ class DeckGenerationReviewStep extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: countController,
+    builder: (context, _) => _buildReview(context),
+  );
+
+  Widget _buildReview(BuildContext context) {
     final v = WidgetVars.of(context);
     final WidgetVars(:c, :t, :l) = v;
 
     final langName = l.languageName(state.language);
     final diffLabel = _formatDifficulty(state.difficulty, v);
     final descText = state.description.isEmpty ? '-' : state.description;
-    final time = countdown;
+    final target = int.tryParse(countController.text.trim(), radix: 10);
+    final valid = target != null && target > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,13 +72,45 @@ class DeckGenerationReviewStep extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
+              TextField(
+                controller: countController,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                selectAllOnFocus: true,
+                decoration: InputDecoration(
+                  labelText: l.deck_gen_card_count,
+                  prefixIcon: const Icon(Symbols.style),
+                  errorText: valid ? null : l.deck_gen_card_count_error,
+                  errorMaxLines: 2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final count in [10, 25, 50, 100])
+                    ChoiceChip(
+                      label: Text('$count'),
+                      selected: target == count,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        countController.text = '$count';
+                        FocusScope.of(context).unfocus();
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
               if (connection case final ai?) ...[
                 Text(
                   '${ai.provider.label} · ${ai.model.id}',
                   style: t.titleSmall,
                 ),
                 const SizedBox(height: 6),
-                Text(l.ai_disclosure(100 ~/ ai.model.cardsPerChunk)),
+                if (valid)
+                  Text(
+                    l.ai_disclosure(state.toRequest(target, ai).maxRequests),
+                  ),
                 if (ai.provider == AiProvider.openRouter) Text(l.ai_forwarded),
                 const SizedBox(height: 16),
               ],
@@ -151,10 +189,8 @@ class DeckGenerationReviewStep extends StatelessWidget {
           ),
         ),
         EmbossedButton(
-          time != null
-              ? l.deck_gen_limit_countdown_button(time)
-              : l.deck_gen_create_button,
-          onPressed: time == null ? onCreateDeck : null,
+          l.deck_gen_create_button,
+          onPressed: valid ? () => onCreateDeck(target) : null,
         ),
         const SizedBox(height: 12),
 

@@ -1,110 +1,77 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/datasources/deck_details_local_data_source.dart';
+import '../../domain/entities/deck_progress_data.dart';
 import '../../domain/usecases/get_deck_progress_usecase.dart';
 import 'deck_progress_state.dart';
 
-/// Cubit managing the Deck Progress pages (Active Time / Streak and Accuracy).
 class DeckProgressCubit extends Cubit<DeckProgressState> {
-  /// Use case for computing Deck Progress data and weakest cards.
   final GetDeckProgressUseCase getDeckProgressUseCase;
   final String _deckId;
 
-  /// Creates a [DeckProgressCubit] for [_deckId].
   DeckProgressCubit(this._deckId, {required this.getDeckProgressUseCase})
     : super(const DeckProgressLoading());
 
-  /// Loads progress metrics from SQLite.
-  Future<void> loadProgress({DateTime? referenceDate}) async {
+  Future<void> loadProgress({
+    DateTime? referenceDate,
+    DeckProgressPeriodTab initialTab = DeckProgressPeriodTab.month,
+  }) async {
     emit(const DeckProgressLoading());
     try {
       final data = await getDeckProgressUseCase(
         _deckId,
         referenceDate: referenceDate,
       );
-      emit(DeckProgressLoaded(progress: data));
-    } catch (e) {
-      emit(DeckProgressError(e.toString()));
+      if (isClosed) return;
+      final today = data.referenceDate;
+      emit(
+        DeckProgressLoaded(
+          progress: data,
+          activeTab: initialTab,
+          focusedMonth: DateTime(today.year, today.month),
+        ),
+      );
+    } catch (_) {
+      if (!isClosed) emit(const DeckProgressError());
     }
   }
 
-  /// Switches between the `Bulan` (month bar chart) and `Tahun` (calendar heatmap) tabs.
-  void selectTab(DeckProgressPeriodTab tab) {
+  void showPeriod(DeckProgressPeriodTab tab, {DateTime? month}) {
     final current = state;
     if (current is! DeckProgressLoaded) return;
-    emit(current.copyWith(activeTab: tab, clearSelectedPeriod: true));
+    final date = month ?? current.focusedMonth;
+    final today = current.progress.referenceDate;
+    final limit = DateTime(today.year, today.month);
+    final focus = DateTime(date.year, date.month);
+    emit(
+      DeckProgressLoaded(
+        progress: current.progress,
+        activeTab: tab,
+        focusedMonth: focus.isAfter(limit) ? limit : focus,
+      ),
+    );
   }
 
-  /// Selects a calendar day cell and resolves its stats + Top 3 Weakest Cards.
-  Future<SelectedPeriodDetail?> selectDay(DateTime day) async {
+  void movePeriod(int direction) {
     final current = state;
-    if (current is! DeckProgressLoaded) return null;
-
-    final normalized = DateTime(day.year, day.month, day.day);
-    final key = DeckDetailsLocalDataSourceImpl.formatDateKey(normalized);
-    final stat = current.progress.dailyStatsByDateKey[key];
-
-    final startMs = normalized.millisecondsSinceEpoch;
-    final endMs = normalized
-        .add(const Duration(days: 1))
-        .subtract(const Duration(milliseconds: 1))
-        .millisecondsSinceEpoch;
-
-    final weakest = await getDeckProgressUseCase.getWeakestCardsForRange(
-      _deckId,
-      startEpochMs: startMs,
-      endEpochMs: endMs,
+    if (current is! DeckProgressLoaded) return;
+    final date = current.focusedMonth;
+    final months = current.isMonth ? direction : direction * 12;
+    showPeriod(
+      current.activeTab,
+      month: DateTime(date.year, date.month + months),
     );
-
-    final detail = SelectedPeriodDetail(
-      badgeNumber: normalized.day,
-      date: normalized,
-      isMonth: false,
-      cardsPracticed: stat?.cardsPracticed ?? 0,
-      accuracyPercent: stat?.accuracyRate.round().clamp(0, 100) ?? 0,
-      activeMinutes: stat?.activeMinutes ?? 0,
-      weakestCards: weakest,
-    );
-
-    if (!isClosed && state is DeckProgressLoaded) {
-      emit((state as DeckProgressLoaded).copyWith(selectedPeriod: detail));
-    }
-    return detail;
   }
 
-  /// Selects a month bar (`1..12`) and resolves its stats + Top 3 Weakest Cards.
-  Future<SelectedPeriodDetail?> selectMonth(int month) async {
-    final current = state;
-    if (current is! DeckProgressLoaded) return null;
-
-    final year = current.progress.referenceDate.year;
-    final monthStart = DateTime(year, month, 1);
-    final monthEnd = DateTime(
-      year,
-      month + 1,
-      1,
-    ).subtract(const Duration(milliseconds: 1));
-
-    final point = current.progress.monthlyStats[month - 1];
-    final weakest = await getDeckProgressUseCase.getWeakestCardsForRange(
+  /// Load only the optional card list after showing the cached totals.
+  Future<List<WeakCardSummary>> weakestCards(DeckPeriodStats period) {
+    final date = period.date;
+    final next = period.isMonth
+        ? DateTime(date.year, date.month + 1)
+        : DateTime(date.year, date.month, date.day + 1);
+    return getDeckProgressUseCase.getWeakestCardsForRange(
       _deckId,
-      startEpochMs: monthStart.millisecondsSinceEpoch,
-      endEpochMs: monthEnd.millisecondsSinceEpoch,
+      startEpochMs: date.millisecondsSinceEpoch,
+      endEpochMs: next.millisecondsSinceEpoch - 1,
     );
-
-    final detail = SelectedPeriodDetail(
-      badgeNumber: month,
-      date: monthStart,
-      isMonth: true,
-      cardsPracticed: point.cardsPracticed,
-      accuracyPercent: point.accuracyPercent,
-      activeMinutes: point.activeMinutes,
-      weakestCards: weakest,
-    );
-
-    if (!isClosed && state is DeckProgressLoaded) {
-      emit((state as DeckProgressLoaded).copyWith(selectedPeriod: detail));
-    }
-    return detail;
   }
 }

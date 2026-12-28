@@ -105,7 +105,7 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
                     title: l.ai_mode_online_header,
                     description: _online.active == null
                         ? l.ai_button_continue_online
-                        : '${_online.active!.provider.label} · ${_online.active!.model.id}\n${l.ai_feature_daily_limit}',
+                        : '${_online.active!.provider.label} · ${_online.active!.model.id}',
                     mode: AiModelType.online,
                     icon: Symbols.cloud,
                   ),

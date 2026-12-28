@@ -269,28 +269,12 @@
     "deck_gen_review_desc": "Make sure the details below are correct.",
     "deck_gen_review_change": "Change",
     "deck_gen_create_button": "Create Deck",
-    "deck_gen_limit_reached_title": "Online AI daily limit reached (1 deck/day). Reset in {time}.",
-    "@deck_gen_limit_reached_title": {
-        "description": "Banner notification when daily online deck creation limit is reached",
-        "placeholders": {
-            "time": {
-                "type": "String"
-            }
-        }
-    },
-    "deck_gen_limit_countdown_button": "Create Deck (Reset in {time})",
-    "@deck_gen_limit_countdown_button": {
-        "description": "Disabled button label showing remaining countdown time until daily reset",
-        "placeholders": {
-            "time": {
-                "type": "String"
-            }
-        }
-    },
+    "deck_gen_card_count": "Number of cards",
+    "deck_gen_card_count_error": "Enter a whole number of at least 1.",
+    "deck_gen_incomplete": "There weren’t enough valid, unique cards. The deck wasn’t saved. Try fewer cards or a broader topic.",
     "deck_gen_cancel_button": "Cancel",
     "deck_gen_progress_header": "Creating Deck",
     "deck_gen_progress_title": "Preparing your deck...",
-    "deck_gen_progress_subtitle": "You will be notified once it is ready.",
     "deck_gen_cards_collected_progress": "Collected {count} / {total} cards",
     "@deck_gen_cards_collected_progress": {
         "description": "Progress subtitle showing collected cards during offline AI deck generation",
@@ -306,6 +290,17 @@
     "deck_run_in_background": "Run in Background",
     "deck_gen_error_title": "Deck creation failed",
     "deck_gen_error_subtitle": "Something went wrong while preparing your deck. No partial data was saved.",
+    "deck_gen_error_try_model": "Try another model on this API key",
+    "deck_gen_error_choose_key": "Choose another API key",
+    "deck_gen_error_add_key": "Add a new API key",
+    "deck_gen_error_save_partial": "Save the {count} completed cards",
+    "@deck_gen_error_save_partial": {"placeholders": {"count": {"type": "int"}}},
+    "deck_gen_draft_title": "Deck draft saved",
+    "deck_gen_draft_help": "Completed cards are safe on this device. Choose a connection to continue the remaining cards.",
+    "deck_gen_draft_resume": "Resume generation",
+    "deck_gen_draft_later": "Continue later",
+    "deck_gen_draft_discard": "Discard draft",
+    "deck_gen_draft_pending": "The last request stopped before its result was known. Continuing may send another paid request.",
     "deck_back_to_home": "Back to Home Page",
 
     "deck_import_appbar_title": "Import Deck",
@@ -428,6 +423,16 @@
         "description": "Tooltip for the top-right history icon button"
     },
 
+    "deck_progress_no_practice": "No practice this month",
+    "deck_progress_empty_day": "No practice on this date.",
+    "deck_progress_empty_month": "No practice in this month.",
+    "deck_progress_previous_year": "Previous year",
+    "deck_progress_next_year": "Next year",
+    "deck_progress_open_calendar": "View calendar",
+    "deck_progress_correct": "Correct",
+    "deck_progress_incorrect": "Incorrect",
+    "deck_progress_load_error": "Could not load statistics.",
+    "deck_progress_cards_error": "Could not load cards.",
     "deck_progress_streak_title": "Active Time",
     "@deck_progress_streak_title": {
         "description": "AppBar title for the Active Time / Streak progress page"
@@ -444,7 +449,7 @@
     "@deck_progress_accuracy_subtitle": {
         "description": "Hero subtitle label under the accuracy percentage on the Accuracy progress page"
     },
-    "deck_progress_comparison_vs_last_month": "{diff}% vs last month ({lastMonth}%)",
+    "deck_progress_comparison_vs_last_month": "{diff} pts vs last month ({lastMonth}%)",
     "@deck_progress_comparison_vs_last_month": {
         "description": "Comparison text between this month and last month accuracy",
         "placeholders": {
@@ -472,8 +477,8 @@
     "@deck_progress_weekly_streaks_title": {
         "description": "Card title for the Weekly Streaks box"
     },
-    "deck_progress_weekly_restarts_note": "*This will be restarted every week",
-    "@deck_progress_weekly_restarts_note": {
+    "deck_progress_weekly_hint": "Tap a day to see your practice details.",
+    "@deck_progress_weekly_hint": {
         "description": "Footnote inside the Weekly Streaks card"
     },
     "deck_progress_day_mon_short": "Mon",
@@ -540,19 +545,19 @@
     "@deck_progress_tab_year": {
         "description": "Segmented toggle tab label for Yearly/Calendar heatmap view"
     },
-    "deck_progress_metric_card": "Card",
+    "deck_progress_metric_card": "Cards",
     "@deck_progress_metric_card": {
         "description": "Metric box label for practiced card count in Period Detail bottom sheet"
     },
-    "deck_progress_metric_accurate": "Accurate",
+    "deck_progress_metric_accurate": "Accuracy",
     "@deck_progress_metric_accurate": {
         "description": "Metric box label for accuracy rate in Period Detail bottom sheet"
     },
-    "deck_progress_metric_active": "Active",
+    "deck_progress_metric_active": "Active time",
     "@deck_progress_metric_active": {
         "description": "Metric box label for active duration in Period Detail bottom sheet"
     },
-    "deck_progress_weakest_cards_title": "Top 3 Weakest Cards",
+    "deck_progress_weakest_cards_title": "Cards to review",
     "@deck_progress_weakest_cards_title": {
         "description": "Section header for Top 3 Weakest Cards in Period Detail bottom sheet"
     },
@@ -560,7 +565,7 @@
     "@deck_progress_weakest_empty": {
         "description": "Empty state text when no weakest cards exist for the selected period"
     },
-    "deck_progress_wrong_count": "{count}x Wrong",
+    "deck_progress_wrong_count": "{count} wrong",
     "@deck_progress_wrong_count": {
         "description": "Label showing how many times a card was answered incorrectly",
         "placeholders": {
@@ -569,7 +574,7 @@
             }
         }
     },
-    "deck_progress_accurate_percent": "{percent}% Accurate",
+    "deck_progress_accurate_percent": "{percent}% accuracy",
     "@deck_progress_accurate_percent": {
         "description": "Label showing the accuracy percentage of a card",
         "placeholders": {
@@ -579,6 +584,21 @@
         }
     },
 
+    "deck_learning_new": "New",
+    "deck_learning_learning": "Learning",
+    "deck_learning_mastered": "Mastered",
+    "deck_learning_progress": "{learned}/{total} learned",
+    "@deck_learning_progress": {"placeholders": {"learned": {"type": "int"}, "total": {"type": "int"}}},
+    "deck_details_quiz_locked_hint": "Study at least one card batch first",
+    "deck_details_quiz_bypass": "I already know some cards",
+    "deck_details_bypass_title": "Choose cards you already know",
+    "deck_details_bypass_body": "Choose up to 10 cards. They will enter Quiz without a Flashcard session.",
+    "deck_details_bypass_confirm": "Continue to Quiz",
+    "quiz_no_eligible_cards": "Study or mark some cards before starting Quiz.",
+    "flashcard_continue_quiz": "Continue to Quiz ({count} cards)",
+    "@flashcard_continue_quiz": {"placeholders": {"count": {"type": "int"}}},
+    "flashcard_next_batch": "Continue with the next {count} cards",
+    "@flashcard_next_batch": {"placeholders": {"count": {"type": "int"}}},
     "flashcard_loadError": "Couldn’t open this practice session. Try again.",
     "flashcard_assess": "Did you remember the meaning?",
     "flashcard_title": "Flashcard",
@@ -601,6 +621,8 @@
             }
         }
     },
+    "flashcard_audio_unavailable": "Audio is not available for this card",
+    "flashcard_bookmark_label": "Card marker",
     "flashcard_question_label": "Question",
     "@flashcard_question_label": {
         "description": "Label at the top of the unflipped flashcard"
@@ -1122,7 +1144,7 @@
     "@ai_mode_local_header": {
         "description": "Local column header in AI mode comparison table"
     },
-    "ai_feature_unlimited_generation": "Generate deck without limitations",
+    "ai_feature_unlimited_generation": "No daily limit from Basa",
     "@ai_feature_unlimited_generation": {
         "description": "Feature comparison row for unlimited generation"
     },
@@ -1133,10 +1155,6 @@
     "ai_feature_private_storage": "Deck inputs stay on this device",
     "@ai_feature_private_storage": {
         "description": "Feature comparison row for private on-device data"
-    },
-    "ai_feature_daily_limit": "1 deck per day limit",
-    "@ai_feature_daily_limit": {
-        "description": "Feature comparison row for daily deck limits"
     },
     "ai_feature_requires_internet": "Requires internet connection",
     "@ai_feature_requires_internet": {
@@ -1180,6 +1198,16 @@
         "description": "Button to complete onboarding after local AI model download"
     },
     "ai_manage": "Manage connections",
+    "ai_addConnection": "Add connection",
+    "ai_connectionLabel": "Connection name",
+    "ai_primary": "Primary",
+    "ai_setPrimary": "Make primary connection",
+    "ai_makePrimary": "Make primary after saving",
+    "ai_moveUp": "Move up in fallback order",
+    "ai_moveDown": "Move down in fallback order",
+    "ai_renameConnection": "Rename connection",
+    "ai_autoFallback": "Model Auto-Fallback",
+    "ai_autoFallbackHint": "Off by default. When enabled, another model on this key may send paid requests.",
     "ai_key": "API key",
     "ai_provider": "Provider",
     "ai_connect": "Connect to {provider}",
@@ -1202,14 +1230,14 @@
     "ai_incomplete": "Only some models were loaded.",
     "ai_noMatch": "No matching models.",
     "ai_conflict": "Check the key format and selected provider.",
-    "ai_disclosure": "Your topic, language, level, description and words generated in this session will be sent to the provider. Up to {count} requests may incur charges.",
+    "ai_disclosure": "Your topic, language, level, description and generated words go to the provider. {count, plural, =1{One request may incur charges.} other{Up to {count} requests may incur charges, including requests for missing cards.}}",
     "ai_forwarded": "OpenRouter may forward this data to the model provider.",
-    "ai_partial": "Partial deck saved. {count} of 100 cards were created.",
     "ai_invalidKey": "Key rejected. Check the API key and provider.",
     "ai_permission": "This key lacks permission for this request.",
     "ai_catalogDenied": "This key lacks permission to list models.",
     "ai_model": "Model unavailable. Choose another model in Settings.",
     "ai_quota": "Provider limit reached. Check your quota or try again later.",
+    "ai_rateLimited": "The model is rate limited. Wait before trying again.",
     "ai_offline": "Could not connect. Check your internet connection.",
     "ai_timeout": "The request timed out.",
     "ai_service": "The provider could not process this request.",
@@ -1251,10 +1279,6 @@
     "settings_delete_local_model": "Delete Local Model",
     "@settings_delete_local_model": {
         "description": "Button to delete local model file from device storage"
-    },
-    "deck_gen_online_daily_limit_reached": "Online generation limit reached (maximum 1 deck per day). Please use Local AI or try again tomorrow.",
-    "@deck_gen_online_daily_limit_reached": {
-        "description": "Error message when the daily 1 deck limit for online generation has been reached"
     },
     "settings_cancel_download": "Cancel",
     "@settings_cancel_download": {

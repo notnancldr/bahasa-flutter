@@ -1,7 +1,9 @@
 import 'package:bahasa/features/decks/generate_deck/domain/entities/deck_generation_request.dart';
+import 'package:bahasa/features/decks/generate_deck/domain/entities/deck_generation_draft.dart';
 import 'package:bahasa/features/decks/generate_deck/domain/entities/generated_deck_result.dart';
 import 'package:bahasa/features/decks/generate_deck/domain/repositories/generate_deck_repository.dart';
 import 'package:bahasa/features/decks/generate_deck/domain/usecases/generate_deck_usecase.dart';
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_bloc.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_event.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_state.dart';
@@ -23,10 +25,27 @@ class _FakeGenerateDeckRepository implements GenerateDeckRepository {
     return GeneratedDeckResult(
       deckId: 'test-gen-id',
       name: request.name,
-      cardCount: 5,
+      cardCount: request.targetCards,
       isSuccess: true,
     );
   }
+
+  @override
+  Future<DeckGenerationDraft?> getDraft() async => null;
+
+  @override
+  Future<GeneratedDeckResult> resumeDraft(
+    String draftId,
+    AiConnection reviewed, {
+    void Function(int collected, int total)? onProgress,
+  }) async => GeneratedDeckResult.failure('No draft.');
+
+  @override
+  Future<GeneratedDeckResult> savePartial(String draftId) async =>
+      GeneratedDeckResult.failure('No draft.');
+
+  @override
+  Future<void> discardDraft(String draftId) async {}
 }
 
 void main() {
@@ -77,13 +96,18 @@ void main() {
       bloc.add(const DeckNameChanged('Spanish 101'));
       await Future<void>.delayed(Duration.zero);
 
-      bloc.add(const SubmitGenerationRequested());
+      final progress = bloc.stream.firstWhere(
+        (state) => state is GenerateDeckInProgressState,
+      );
+      bloc.add(const DeckCountryChanged('es'));
+      bloc.add(const SubmitGenerationRequested(targetCards: 17));
       await Future<void>.delayed(Duration.zero);
 
+      expect((await progress as GenerateDeckInProgressState).totalCards, 17);
       expect(bloc.state, isA<GenerateDeckSuccessState>());
       final success = bloc.state as GenerateDeckSuccessState;
       expect(success.result.name, equals('Spanish 101'));
-      expect(success.result.cardCount, equals(5));
+      expect(success.result.cardCount, equals(17));
     });
 
     test('submit generation emits error state when repository fails', () async {
@@ -96,7 +120,8 @@ void main() {
       bloc.add(const DeckNameChanged('Spanish 101'));
       await Future<void>.delayed(Duration.zero);
 
-      bloc.add(const SubmitGenerationRequested());
+      bloc.add(const DeckCountryChanged('es'));
+      bloc.add(const SubmitGenerationRequested(targetCards: 17));
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state, isA<GenerateDeckErrorState>());

@@ -31,15 +31,6 @@ class _FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<bool> canGenerateOnlineDeckToday() async => true;
-
-  @override
-  Future<void> recordOnlineDeckGeneration() async {}
-
-  @override
-  Future<void> resetOnlineDeckGeneration() async {}
-
-  @override
   Future<AppThemeMode> getThemeMode() async => AppThemeMode.system;
 
   @override

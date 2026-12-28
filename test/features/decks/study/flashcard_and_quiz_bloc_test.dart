@@ -26,6 +26,7 @@ class _FakeStudySessionRepository implements StudySessionRepository {
       reps: 0,
       correctAnswer: 0,
       finalScore: 0,
+      studyStatus: CardStudyStatus.learning,
     ),
     DeckCardItem(
       idCard: 'c2',
@@ -36,6 +37,7 @@ class _FakeStudySessionRepository implements StudySessionRepository {
       reps: 0,
       correctAnswer: 0,
       finalScore: 0,
+      studyStatus: CardStudyStatus.learning,
     ),
     DeckCardItem(
       idCard: 'c3',
@@ -46,6 +48,7 @@ class _FakeStudySessionRepository implements StudySessionRepository {
       reps: 0,
       correctAnswer: 0,
       finalScore: 0,
+      studyStatus: CardStudyStatus.learning,
     ),
   ];
 
@@ -55,8 +58,16 @@ class _FakeStudySessionRepository implements StudySessionRepository {
   @override
   Future<List<DeckCardItem>> getSessionCards(
     String deckId, {
+    required String gameType,
     int limit = 10,
-  }) async => cards.take(limit).toList();
+    List<String>? cardIds,
+  }) async => cards
+      .where((card) => cardIds == null || cardIds.contains(card.idCard))
+      .take(limit)
+      .toList();
+
+  @override
+  Future<void> markCardsLearning(String deckId, List<String> cardIds) async {}
 
   @override
   Future<String> startSession({

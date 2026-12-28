@@ -15,7 +15,15 @@ abstract class StudyLocalDataSource {
   Future<List<DeckCardItem>> getAllDeckCards(String deckId);
 
   /// Returns up to [limit] shuffled cards from [deckId].
-  Future<List<DeckCardItem>> getSessionCards(String deckId, {int limit = 10});
+  Future<List<DeckCardItem>> getSessionCards(
+    String deckId, {
+    required String gameType,
+    int limit = 10,
+    List<String>? cardIds,
+  });
+
+  /// Marks cards the user already knows as eligible for Quiz.
+  Future<void> markCardsLearning(String deckId, List<String> cardIds);
 
   /// Creates a new row in `sessions` and returns its `idSession`.
   Future<String> startSession({
@@ -68,7 +76,7 @@ class StudyLocalDataSourceImpl implements StudyLocalDataSource {
     try {
       final rows = deckDb.select('''
         SELECT idCard, defaultLanguage, translation, phoneticLang, additionalContext,
-               reps, correctAnswer, finalScore
+               reps, correctAnswer, finalScore, studyStatus
         FROM cards
         ORDER BY createdAt ASC, idCard ASC;
       ''');
@@ -83,6 +91,9 @@ class StudyLocalDataSourceImpl implements StudyLocalDataSource {
           reps: row['reps'] as int? ?? 0,
           correctAnswer: row['correctAnswer'] as int? ?? 0,
           finalScore: row['finalScore'] as int? ?? 0,
+          studyStatus: CardStudyStatus.fromStorage(
+            row['studyStatus'] as String?,
+          ),
         );
       }).toList();
     } finally {
@@ -93,13 +104,79 @@ class StudyLocalDataSourceImpl implements StudyLocalDataSource {
   @override
   Future<List<DeckCardItem>> getSessionCards(
     String deckId, {
+    required String gameType,
     int limit = 10,
+    List<String>? cardIds,
   }) async {
     final allCards = await getAllDeckCards(deckId);
-    if (allCards.isEmpty) return const [];
+    final allowedIds = cardIds?.toSet();
+    final eligible = allCards.where((card) {
+      if (allowedIds != null && !allowedIds.contains(card.idCard)) return false;
+      if (gameType == 'flashcard') {
+        return card.studyStatus == CardStudyStatus.newCard;
+      }
+      return card.studyStatus != CardStudyStatus.newCard;
+    }).toList();
+    if (eligible.isEmpty) return const [];
 
-    final shuffled = List<DeckCardItem>.from(allCards)..shuffle(Random());
-    return shuffled.take(limit).toList();
+    final random = Random();
+    if (gameType == 'flashcard' || eligible.length <= limit) {
+      eligible.shuffle(random);
+      return eligible.take(limit).toList();
+    }
+
+    final learning =
+        eligible
+            .where((card) => card.studyStatus == CardStudyStatus.learning)
+            .toList()
+          ..sort((a, b) => b.wrongCount.compareTo(a.wrongCount));
+    final mastered =
+        eligible
+            .where((card) => card.studyStatus == CardStudyStatus.mastered)
+            .toList()
+          ..shuffle(random);
+
+    final selected = <DeckCardItem>[];
+    selected.addAll(learning.take((limit * .7).round()));
+    selected.addAll(mastered.take((limit * .3).round()));
+    final selectedIds = selected.map((card) => card.idCard).toSet();
+    final fill =
+        eligible.where((card) => !selectedIds.contains(card.idCard)).toList()
+          ..shuffle(random);
+    selected.addAll(fill.take(limit - selected.length));
+    selected.shuffle(random);
+    return selected;
+  }
+
+  @override
+  Future<void> markCardsLearning(String deckId, List<String> cardIds) async {
+    if (cardIds.isEmpty) return;
+    final deckDb = await _deckDbLoader.openDeckDatabase(
+      deckId,
+      overrideDirectory: _overrideStorageDirectory,
+    );
+    try {
+      deckDb.execute('BEGIN TRANSACTION;');
+      try {
+        final stmt = deckDb.prepare("""
+          UPDATE cards SET studyStatus = 'learning'
+          WHERE idCard = ? AND studyStatus = 'new';
+        """);
+        try {
+          for (final id in cardIds.toSet()) {
+            stmt.execute([id]);
+          }
+        } finally {
+          stmt.close();
+        }
+        deckDb.execute('COMMIT;');
+      } catch (_) {
+        deckDb.execute('ROLLBACK;');
+        rethrow;
+      }
+    } finally {
+      deckDb.close();
+    }
   }
 
   @override
@@ -265,6 +342,36 @@ class StudyLocalDataSourceImpl implements StudyLocalDataSource {
           ]);
         } finally {
           updateSessionStmt.close();
+        }
+
+        if (gameType == 'flashcard') {
+          deckDb.execute(
+            """
+            UPDATE cards
+            SET studyStatus = 'learning'
+            WHERE studyStatus = 'new'
+              AND idCard IN (
+                SELECT idCard FROM logs
+                WHERE idSession = ? AND questionType = 'flashcard'
+              );
+          """,
+            [sessionId],
+          );
+        } else if (gameType == 'quiz') {
+          deckDb.execute("""
+            UPDATE cards
+            SET studyStatus = 'mastered'
+            WHERE studyStatus != 'mastered'
+              AND (
+                SELECT COUNT(DISTINCT l.idSession)
+                FROM logs l
+                JOIN sessions s ON s.idSession = l.idSession
+                WHERE l.idCard = cards.idCard
+                        AND s.gameType = 'quiz'
+                  AND s.completedAt IS NOT NULL
+                  AND l.isCorrect >= 0.5
+              ) >= 2;
+          """);
         }
 
         final existingStatRows = deckDb.select(

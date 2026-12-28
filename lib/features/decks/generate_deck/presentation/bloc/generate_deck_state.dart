@@ -2,6 +2,7 @@ import 'package:bahasa/features/settings/domain/repositories/online_ai_repositor
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/deck_generation_request.dart';
+import '../../domain/entities/deck_generation_draft.dart';
 import '../../domain/entities/generated_deck_result.dart';
 
 @immutable
@@ -42,9 +43,10 @@ class GenerateDeckWizardState extends GenerateDeckState {
     };
   }
 
-  DeckGenerationRequest toRequest([AiConnection? reviewed]) {
+  DeckGenerationRequest toRequest(int targetCards, [AiConnection? reviewed]) {
     return DeckGenerationRequest(
       reviewed: reviewed,
+      targetCards: targetCards,
       name: name,
       language: language,
       difficulty: difficulty,
@@ -81,7 +83,7 @@ class GenerateDeckInProgressState extends GenerateDeckState {
     required this.deckName,
     required this.language,
     this.collectedCards = 0,
-    this.totalCards = 20,
+    required this.totalCards,
     this.isLocalAi = false,
   });
 
@@ -101,7 +103,29 @@ class GenerateDeckErrorState extends GenerateDeckState {
   final String errorMessage;
 
   final AiFailure? issue;
-  const GenerateDeckErrorState(this.errorMessage, [this.issue]);
+  final String? draftId;
+  final String? failedConnectionId;
+  final int readyCardCount;
+  final int targetCards;
+  final bool requestPending;
+  final bool requestUncertain;
+
+  const GenerateDeckErrorState(
+    this.errorMessage, {
+    this.issue,
+    this.draftId,
+    this.failedConnectionId,
+    this.readyCardCount = 0,
+    this.targetCards = 0,
+    this.requestPending = false,
+    this.requestUncertain = false,
+  });
+}
+
+/// Restored local progress. Showing this state never starts a network request.
+class GenerateDeckDraftAvailableState extends GenerateDeckState {
+  const GenerateDeckDraftAvailableState(this.draft);
+  final DeckGenerationDraft draft;
 }
 
 /// Success state after generation finishes.

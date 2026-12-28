@@ -282,7 +282,7 @@ void main() {
   for (final (status, failure) in [
     (401, AiFailure.invalidKey),
     (403, AiFailure.permission),
-    (429, AiFailure.quota),
+    (429, AiFailure.rateLimited),
     (500, AiFailure.service),
     (302, AiFailure.service),
     (200, AiFailure.empty),
@@ -309,7 +309,7 @@ void main() {
       if (status == 429) {
         await expectLater(
           client.catalog(groq, example, Object()),
-          throwsA(AiFailure.quota),
+          throwsA(AiFailure.rateLimited),
         );
       }
       expect(calls, 1);
@@ -378,7 +378,7 @@ void main() {
     await restored.initialize();
     expect(restored.active!.model.id, 'new-chat');
     expect(restored.connections.single.remember, isTrue);
-    await restored.disconnect(groq);
+    await restored.disconnect(restored.active!.id);
     expect(restored.active, isNull);
     expect(await AiKeyStore().read(), isNull);
     final catalog = await restored.inspect(groq, key: example);
@@ -404,6 +404,132 @@ void main() {
     await repo.save(catalog.models.single, remember: false);
     expect(repo.active!.remember, isFalse);
   });
+
+  test(
+    'keeps several same-provider keys with stable primary and backup order',
+    () async {
+      final repo = OnlineAiRepositoryImpl(
+        client: OnlineAiClient(
+          createClient: () => MockClient(
+            (_) async => ok({
+              'data': [
+                {'id': 'alpha', 'max_completion_tokens': 8192},
+                {'id': 'beta', 'max_completion_tokens': 8192},
+                {'id': 'gamma', 'max_completion_tokens': 8192},
+              ],
+            }),
+          ),
+        ),
+      );
+
+      Future<AiModel> addConnection(
+        String key,
+        String modelId,
+        String label, {
+        required bool makePrimary,
+      }) async {
+        final catalog = await repo.inspect(groq, key: key);
+        final model = catalog.find(modelId)!;
+        await repo.save(
+          model,
+          remember: true,
+          label: label,
+          makePrimary: makePrimary,
+        );
+        return model;
+      }
+
+      await addConnection('gsk_one', 'alpha', 'Main', makePrimary: true);
+      final primaryId = repo.active!.id;
+      await addConnection('gsk_two', 'beta', 'Backup two', makePrimary: false);
+      final secondId = repo.active!.id;
+      await addConnection(
+        'gsk_three',
+        'gamma',
+        'Backup three',
+        makePrimary: false,
+      );
+      final thirdId = repo.active!.id;
+
+      await repo.reorder([primaryId, thirdId, secondId]);
+      expect(repo.connections.map((c) => c.label), [
+        'Main',
+        'Backup three',
+        'Backup two',
+      ]);
+      expect(repo.primary!.id, primaryId);
+      expect(repo.connections.map((c) => c.provider).toSet(), {groq});
+      expect(repo.connections.map((c) => c.id).toSet().length, 3);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys().map(prefs.get).join(), isNot(contains('gsk_')));
+      final restored = OnlineAiRepositoryImpl(
+        client: OnlineAiClient(
+          createClient: () => MockClient((_) async => ok(rows)),
+        ),
+      );
+      await restored.initialize();
+      expect(restored.connections.map((c) => c.label), [
+        'Main',
+        'Backup three',
+        'Backup two',
+      ]);
+      expect(restored.primary!.id, primaryId);
+      await restored.setPrimary(secondId);
+      expect(restored.primary!.id, secondId);
+      await restored.disconnect(thirdId);
+      expect(restored.connections, hasLength(2));
+    },
+  );
+
+  test(
+    'auto fallback tries a different model on the same connection',
+    () async {
+      final requestedModels = <String>[];
+      final repo = OnlineAiRepositoryImpl(
+        client: OnlineAiClient(
+          createClient: () => MockClient((req) async {
+            if (req.method == 'GET') {
+              return ok({
+                'data': [
+                  {'id': 'alpha', 'max_completion_tokens': 8192},
+                  {'id': 'beta', 'max_completion_tokens': 8192},
+                ],
+              });
+            }
+            final body = jsonDecode(req.body) as Map<String, dynamic>;
+            final model = body['model'] as String;
+            requestedModels.add(model);
+            if (model == 'alpha') return http.Response('temporary', 500);
+            return ok({
+              'choices': [
+                {
+                  'message': {'content': '{"ok":true}'},
+                },
+              ],
+            });
+          }),
+        ),
+      );
+      final catalog = await repo.inspect(groq, key: example);
+      await repo.save(catalog.find('alpha')!, remember: false);
+      await repo.setAutoFallbackEnabled(true);
+      final attempted = <String>[];
+      final value = await repo.run(repo.active!, (executeChunk, _) async {
+        return executeChunk<Map<String, dynamic>>(
+          'fixture prompt',
+          (text) => jsonDecode(text) as Map<String, dynamic>,
+          autoFallback: repo.autoFallbackEnabled,
+          onAttempt: (modelId) async => attempted.add(modelId),
+        );
+      });
+
+      expect(value, {'ok': true});
+      expect(requestedModels, ['alpha', 'beta']);
+      expect(attempted, ['alpha', 'beta']);
+      expect(repo.active!.model.id, 'alpha');
+    },
+  );
 
   test('stale catalog cannot overwrite new key or save its model', () async {
     final started = Completer<void>();

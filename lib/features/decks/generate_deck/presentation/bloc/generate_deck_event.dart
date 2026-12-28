@@ -41,9 +41,34 @@ class JumpToStepRequested extends GenerateDeckEvent {
 
 class SubmitGenerationRequested extends GenerateDeckEvent {
   final AiConnection? reviewed;
-  const SubmitGenerationRequested([this.reviewed]);
+  final int targetCards;
+  const SubmitGenerationRequested({required this.targetCards, this.reviewed});
 }
 
 class ConfirmGenerationCompleted extends GenerateDeckEvent {
   const ConfirmGenerationCompleted();
+}
+
+class RestoreGenerationDraftRequested extends GenerateDeckEvent {
+  const RestoreGenerationDraftRequested();
+}
+
+class ResumeGenerationRequested extends GenerateDeckEvent {
+  const ResumeGenerationRequested({
+    required this.draftId,
+    required this.reviewed,
+  });
+
+  final String draftId;
+  final AiConnection reviewed;
+}
+
+class SavePartialGenerationRequested extends GenerateDeckEvent {
+  const SavePartialGenerationRequested(this.draftId);
+  final String draftId;
+}
+
+class DiscardGenerationDraftRequested extends GenerateDeckEvent {
+  const DiscardGenerationDraftRequested(this.draftId);
+  final String draftId;
 }

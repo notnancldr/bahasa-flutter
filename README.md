@@ -29,7 +29,7 @@
 
 [Agent quick start](agent.md) · [Architecture](docs/ARSITEKTUR.md) · [Phase 1](docs/FASE-1.md) · [Security](docs/KEAMANAN.md) · [Audit results](docs/AUDIT.md)
 
-**Android updates.** Basa v2.1.0 uses the same signing key as v1.1.0. Android can install it over v1.1.0. The earlier v0.1.0 used a different key and cannot be updated in place. Keep that installation if you need its local study data. Uninstalling it can erase that data. Profile transfer and multiplayer require compatible protocols on both devices.
+**Android updates.** Basa v3.1.0 is signed with the same key as v2.1.0 and v1.1.0, so it can update those installations. The earlier v0.1.0 used a different key and cannot be updated in place. Keep that installation if you need its local study data. Uninstalling it can erase that data. Profile transfer and multiplayer require compatible protocols on both devices.
 
 To sign a release, configure the ignored `android/key.properties` locally with `storeFile` (absolute path), `storePassword`, `keyAlias` and `keyPassword`. Keep the keystore and passwords out of Git. Without these settings, Gradle leaves release builds unsigned. The ARM64 release command is `flutter build apk --release --target-platform android-arm64 --split-per-abi`.
 
@@ -50,7 +50,8 @@ The linked website is maintained separately. This repository contains the native
 - **Smart Recommendations:** Context-aware study reminders based on spaced review and recent activity.
 
 ### 🤖 Hybrid AI Deck Generation
-- **Online AI with your own key** supports Groq, Gemini, Claude and OpenRouter on Android and iOS. Model lists come from each provider. One online deck per day is shared across providers.
+- **Online AI with your own key** supports Groq, Gemini, Claude and OpenRouter on Android and iOS. Model lists come from each provider. Provider quotas and charges still apply.
+- **Custom deck size** lets you choose a preset or enter a positive whole number on the review screen. Basa has no daily limit or cooldown for either AI mode. It saves a deck only when it has exactly the requested number of valid, unique cards.
 - **Local On-Device AI (Gemma via LiteRT-LM):** After downloading the model, generate decks on compatible devices using `flutter_litert_lm`.
 - **Integrated Model Downloader:** Streamed background downloading and lifecycle management for local AI models directly in Settings.
 

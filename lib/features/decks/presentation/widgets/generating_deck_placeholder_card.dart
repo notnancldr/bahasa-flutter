@@ -17,12 +17,10 @@ class GeneratingDeckPlaceholderCard extends StatelessWidget {
     final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final subtitleText = progressState.collectedCards > 0
-        ? l.deck_gen_cards_collected_progress(
-            progressState.collectedCards,
-            progressState.totalCards,
-          )
-        : l.deck_gen_progress_title;
+    final subtitleText = l.deck_gen_cards_collected_progress(
+      progressState.collectedCards,
+      progressState.totalCards,
+    );
 
     return Container(
           decoration: BoxDecoration(

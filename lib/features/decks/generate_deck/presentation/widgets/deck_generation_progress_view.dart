@@ -13,17 +13,16 @@ class DeckGenerationProgressView extends StatelessWidget {
     super.key,
     required this.onRunInBackground,
     this.collectedCards = 0,
-    this.totalCards = 20,
+    required this.totalCards,
   });
 
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:c, :t, :s, :l) = WidgetVars.of(context);
 
-    return Column(
+    final progress = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Spacer(),
-
         // Progress ring with center book icon
         SizedBox(
           width: 140,
@@ -35,6 +34,9 @@ class DeckGenerationProgressView extends StatelessWidget {
                 width: 140,
                 height: 140,
                 child: CircularProgressIndicator(
+                  value: collectedCards == 0
+                      ? null
+                      : collectedCards / totalCards,
                   strokeWidth: 8,
                   backgroundColor: c.outlineVariant,
                   valueColor: AlwaysStoppedAnimation<Color>(s.primaryDark),
@@ -69,23 +71,23 @@ class DeckGenerationProgressView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
-            collectedCards > 0
-                ? l.deck_gen_cards_collected_progress(
-                    collectedCards,
-                    totalCards,
-                  )
-                : l.deck_gen_progress_subtitle,
+            l.deck_gen_cards_collected_progress(collectedCards, totalCards),
             style: t.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: c.primary,
+              color: c.onSurface,
             ),
             textAlign: TextAlign.center,
           ),
         ),
+      ],
+    );
 
-        const Spacer(),
-
-        // Secondary outline button
+    return Column(
+      children: [
+        Expanded(
+          child: Center(child: SingleChildScrollView(child: progress)),
+        ),
+        const SizedBox(height: 12),
         EmbossedButton(
           l.deck_run_in_background,
           onPressed: onRunInBackground,

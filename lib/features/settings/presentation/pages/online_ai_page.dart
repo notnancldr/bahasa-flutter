@@ -8,17 +8,22 @@ import '../bloc/online_ai_cubit.dart';
 
 /// Shared by onboarding and settings. Only a successful save returns true.
 class OnlineAiPage extends StatefulWidget {
-  const OnlineAiPage({super.key, required this.repository});
+  const OnlineAiPage({super.key, required this.repository, this.connectionId});
   final OnlineAiRepository repository;
+  final String? connectionId;
 
   static Future<bool> open(
     BuildContext context,
-    OnlineAiRepository repository,
-  ) async {
+    OnlineAiRepository repository, {
+    String? connectionId,
+  }) async {
     if (!SettingsDependencies.supportsOnlineAi) return false;
     return await Navigator.of(context).push<bool>(
           MaterialPageRoute(
-            builder: (_) => OnlineAiPage(repository: repository),
+            builder: (_) => OnlineAiPage(
+              repository: repository,
+              connectionId: connectionId,
+            ),
           ),
         ) ??
         false;
@@ -31,25 +36,45 @@ class OnlineAiPage extends StatefulWidget {
 class _OnlineAiPageState extends State<OnlineAiPage> {
   late final _cubit = OnlineAiCubit(widget.repository)..initialize();
   final _key = TextEditingController();
+  final _label = TextEditingController();
   AiProvider? _provider, _manual;
   AiModel? _selected, _suggestion;
   String? _previous;
   String _query = '';
   bool _remember = false;
+  bool _makePrimary = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final connectionId = widget.connectionId;
+    if (connectionId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final connection = widget.repository.connections
+            .where((item) => item.id == connectionId)
+            .firstOrNull;
+        if (connection != null) _openSaved(connection);
+      });
+    }
+  }
 
   @override
   void dispose() {
     _key.clear();
     _key.dispose();
+    _label.dispose();
     _cubit.close();
     super.dispose();
   }
 
   void _reset() {
     _key.clear();
+    _label.clear();
     _provider = _manual = null;
     _previous = null;
     _remember = false;
+    _makePrimary = true;
     _selected = _suggestion = null;
     _query = '';
     _cubit.discard();
@@ -59,8 +84,10 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
     _reset();
     _provider = connection.provider;
     _previous = connection.model.id;
+    _label.text = connection.label;
     _remember = connection.remember;
-    _cubit.load(connection.provider);
+    _makePrimary = connection.isPrimary;
+    _cubit.load(connection.provider, connectionId: connection.id);
   }
 
   void _onChange(BuildContext context, OnlineAiState state) {
@@ -82,6 +109,7 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
     final existing = widget.repository.inspectedConnection;
     if (_key.text.isNotEmpty) {
       _previous = existing?.model.id;
+      if (existing != null) _label.text = existing.label;
       _remember = existing?.remember ?? false;
     }
     _key.clear();
@@ -118,6 +146,15 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (state.busy) const LinearProgressIndicator(),
+                    SwitchListTile.adaptive(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      title: Text(l.ai_autoFallback),
+                      subtitle: Text(l.ai_autoFallbackHint),
+                      value: state.autoFallback,
+                      onChanged: state.busy ? null : _cubit.setAutoFallback,
+                    ),
                     Expanded(
                       child: CustomScrollView(
                         key: ValueKey(catalog),
@@ -186,7 +223,12 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
                               child: FilledButton(
                                 onPressed: state.busy || _selected == null
                                     ? null
-                                    : () => _cubit.save(_selected!, _remember),
+                                    : () => _cubit.save(
+                                        _selected!,
+                                        _remember,
+                                        label: _label.text,
+                                        makePrimary: _makePrimary,
+                                      ),
                                 child: Text(l.ai_save),
                               ),
                             ),
@@ -206,43 +248,40 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
   List<Widget> _connectionForm(OnlineAiState state) {
     final WidgetVars(:l, :t, :c) = WidgetVars.of(context);
     final provider = _provider;
+    final connections = widget.repository.connections.toList();
     final conflict =
         provider != null &&
         _key.text.trim().isNotEmpty &&
         !provider.accepts(_key.text.trim());
     return [
-      for (final entry in widget.repository.connections)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          onTap: state.busy ? null : () => _openSaved(entry),
-          leading: Icon(
-            entry == widget.repository.active
-                ? Icons.check_circle
-                : Icons.cloud_outlined,
-          ),
-          title: Text(entry.provider.label),
-          subtitle: Text(
-            [
-              entry.model.id,
-              if (entry == widget.repository.active) l.ai_active,
-              if (!entry.remember) l.ai_session,
-            ].join(' · '),
-          ),
-          trailing: IconButton(
-            tooltip: l.ai_disconnect,
-            icon: const Icon(Icons.link_off),
-            onPressed: state.busy
-                ? null
-                : () {
-                    _reset();
-                    _cubit.disconnect(entry.provider);
-                  },
-          ),
+      for (var index = 0; index < connections.length; index++)
+        _connectionTile(connections[index], index, connections, state),
+      if (connections.isNotEmpty) const Divider(height: 32),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: state.busy ? null : _reset,
+          icon: const Icon(Icons.add),
+          label: Text(l.ai_addConnection),
         ),
-      if (widget.repository.connections.isNotEmpty) const Divider(height: 32),
+      ),
       Text(l.ai_catalogNotice, style: t.bodyMedium),
-      const SizedBox(height: 20),
+      const SizedBox(height: 16),
       TextField(
+        key: const ValueKey('connection-label'),
+        controller: _label,
+        enabled: !state.busy,
+        maxLength: 80,
+        decoration: InputDecoration(
+          labelText: l.ai_connectionLabel,
+          prefixIcon: const Icon(Icons.label_outline),
+          border: const OutlineInputBorder(),
+          counterText: '',
+        ),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        key: const ValueKey('api-key'),
         controller: _key,
         enabled: !state.busy,
         obscureText: true,
@@ -282,13 +321,19 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
             ? null
             : (value) {
                 _cubit.discard();
-                setState(() => _provider = _manual = value);
+                setState(() {
+                  _provider = _manual = value;
+                  if (_label.text.trim().isEmpty && value != null) {
+                    _label.text = value.label;
+                  }
+                });
               },
       ),
       if (conflict)
         Text(l.ai_conflict, style: t.bodySmall?.copyWith(color: c.error)),
       const SizedBox(height: 20),
       FilledButton(
+        key: const ValueKey('connect-provider'),
         onPressed:
             state.busy ||
                 provider == null ||
@@ -310,6 +355,98 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
         ),
       ),
     ];
+  }
+
+  Widget _connectionTile(
+    AiConnection entry,
+    int index,
+    List<AiConnection> connections,
+    OnlineAiState state,
+  ) {
+    final WidgetVars(:l) = WidgetVars.of(context);
+    final active = entry.id == widget.repository.active?.id;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: state.busy ? null : () => _openSaved(entry),
+      leading: Icon(active ? Icons.check_circle : Icons.cloud_outlined),
+      title: Text(entry.label.isEmpty ? entry.provider.label : entry.label),
+      subtitle: Text(
+        [
+          entry.provider.label,
+          entry.model.id,
+          if (!entry.isAvailable) l.ai_missing,
+          if (entry.isPrimary) l.ai_primary,
+          if (active) l.ai_active,
+          if (!entry.remember) l.ai_session,
+        ].join(' · '),
+      ),
+      trailing: PopupMenuButton<String>(
+        enabled: !state.busy,
+        onSelected: (action) async {
+          switch (action) {
+            case 'primary':
+              await _cubit.setPrimary(entry.id);
+            case 'up':
+              if (index > 0) await _moveConnection(connections, index, -1);
+            case 'down':
+              if (index < connections.length - 1) {
+                await _moveConnection(connections, index, 1);
+              }
+            case 'rename':
+              await _renameConnection(entry);
+            case 'disconnect':
+              _reset();
+              await _cubit.disconnect(entry.id);
+          }
+        },
+        itemBuilder: (context) => [
+          if (!entry.isPrimary)
+            PopupMenuItem(value: 'primary', child: Text(l.ai_setPrimary)),
+          if (index > 0) PopupMenuItem(value: 'up', child: Text(l.ai_moveUp)),
+          if (index < connections.length - 1)
+            PopupMenuItem(value: 'down', child: Text(l.ai_moveDown)),
+          PopupMenuItem(value: 'rename', child: Text(l.ai_renameConnection)),
+          PopupMenuItem(value: 'disconnect', child: Text(l.ai_disconnect)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _moveConnection(
+    List<AiConnection> connections,
+    int index,
+    int offset,
+  ) async {
+    final ids = connections.map((item) => item.id).toList();
+    final target = index + offset;
+    final held = ids[index];
+    ids[index] = ids[target];
+    ids[target] = held;
+    await _cubit.reorder(ids);
+  }
+
+  Future<void> _renameConnection(AiConnection entry) async {
+    final WidgetVars(:l) = WidgetVars.of(context);
+    final controller = TextEditingController(text: entry.label);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.ai_renameConnection),
+        content: TextField(controller: controller, maxLength: 80),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(l.ai_save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result != null && mounted) await _cubit.rename(entry.id, result);
   }
 
   List<Widget> _catalogHeader(
@@ -346,6 +483,14 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
             ? null
             : (value) => setState(() => _remember = value),
       ),
+      SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.ai_makePrimary),
+        value: _makePrimary,
+        onChanged: state.busy
+            ? null
+            : (value) => setState(() => _makePrimary = value),
+      ),
       const SizedBox(height: 12),
       Text(
         _previous != null && catalog.find(_previous) == null
@@ -356,6 +501,7 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
       if (catalog.incomplete) Text(l.ai_incomplete, style: t.bodySmall),
       const SizedBox(height: 12),
       TextField(
+        key: const ValueKey('model-search'),
         decoration: InputDecoration(
           labelText: l.ai_search,
           prefixIcon: const Icon(Icons.search),

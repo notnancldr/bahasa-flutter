@@ -21,7 +21,7 @@ class OnlineAiClient {
   final DateTime Function() now;
   final Duration catalogTimeout, generationTimeout;
   final _calls = <Object, http.Client>{};
-  final _retryAt = <AiProvider, DateTime>{};
+  final _retryAt = <(AiProvider, String), DateTime>{};
 
   void cancel(Object token) => _calls.remove(token)?.close();
 
@@ -147,7 +147,9 @@ class OnlineAiClient {
     Future<T> Function(http.Client) request,
   ) async {
     if (!p.accepts(key)) throw AiFailure.invalidKey;
-    if (_retryAt[p]?.isAfter(now()) == true) throw AiFailure.quota;
+    if (_retryAt[(p, key)]?.isAfter(now()) == true) {
+      throw AiFailure.rateLimited;
+    }
     final client = _calls[token] = createClient();
     try {
       final value = await request(client).timeout(limit);
@@ -192,7 +194,7 @@ class OnlineAiClient {
     final response = await client.send(request);
     final status = response.statusCode;
     if (status == 429 || status == 503) {
-      _backoff(p, response.headers['retry-after']);
+      _backoff(p, key, response.headers['retry-after']);
     }
     final buffer = BytesBuilder(copy: false);
     final maxBytes = status != 200
@@ -225,28 +227,37 @@ class OnlineAiClient {
       throw switch (status) {
         401 => AiFailure.invalidKey,
         403 => AiFailure.permission,
-        402 || 429 => AiFailure.quota,
+        402 => AiFailure.quota,
+        429 => AiFailure.rateLimited,
         408 || 504 => AiFailure.timeout,
         _ => AiFailure.service,
       };
     }
     // Never expose a provider echo of a credential in a label, cursor or deck.
-    final decoded = jsonDecode(
-      raw,
-      reviver: (_, value) {
-        if (value is String && value.contains(key)) throw AiFailure.service;
-        return value;
-      },
-    );
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(
+        raw,
+        reviver: (_, value) {
+          if (value is String && value.contains(key)) {
+            throw AiFailure.service;
+          }
+          return value;
+        },
+      );
+    } on FormatException {
+      if (body != null) throw AiFailure.invalidOutput;
+      throw AiFailure.service;
+    }
     if (decoded is! _Json) throw AiFailure.service;
     return decoded;
   }
 
-  void _backoff(AiProvider p, String? value) {
+  void _backoff(AiProvider p, String key, String? value) {
     if (value == null) return;
     try {
       final seconds = int.tryParse(value);
-      _retryAt[p] = seconds == null
+      _retryAt[(p, key)] = seconds == null
           ? HttpDate.parse(value)
           : now().add(Duration(seconds: seconds.clamp(0, 86400)));
     } catch (_) {

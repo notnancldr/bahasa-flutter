@@ -145,4 +145,61 @@ void main() {
     );
     expect(progress.overallWeakestCards.first.wrongCount, equals(4));
   });
+
+  test(
+    'period cards follow the completed session and exclude other dates',
+    () async {
+      const deckId = 'local-cards';
+      final db = await deckDbLoader.openDeckDatabase(
+        deckId,
+        overrideDirectory: tempDir,
+      );
+      final start = DateTime(2026, 10, 16).millisecondsSinceEpoch;
+      final next = DateTime(2026, 10, 17).millisecondsSinceEpoch;
+      try {
+        db.execute('''
+        INSERT INTO cards (idCard, defaultLanguage, translation, reps, correctAnswer, createdAt, updatedAt)
+        VALUES ('a', 'Pagi', 'Morning', 5, 3, 1, 1), ('b', 'Malam', 'Night', 6, 1, 1, 1);
+      ''');
+        db.execute(
+          '''
+        INSERT INTO sessions (idSession, gameType, startedAt, completedAt)
+        VALUES ('first', 'quiz', ?, ?), ('second', 'quiz', ?, ?), ('later', 'quiz', ?, ?),
+               ('pending', 'quiz', ?, NULL);
+      ''',
+          [start - 1000, start, start + 1, next - 1, next - 100, next, start],
+        );
+        db.execute(
+          '''
+        INSERT INTO logs (idLog, idSession, idCard, questionType, isCorrect, timeSpent, timestamp)
+        VALUES ('1', 'first', 'a', 'quiz', 0, 10, ?),
+               ('2', 'second', 'a', 'quiz', 1, 10, ?),
+               ('3', 'second', 'b', 'quiz', 1, 10, ?),
+               ('4', 'later', 'b', 'quiz', 0, 10, ?),
+               ('5', 'pending', 'b', 'quiz', 0, 10, ?);
+      ''',
+          [start - 1, start + 1, start + 2, next - 1, start + 3],
+        );
+      } finally {
+        db.close();
+      }
+
+      final cards = await dataSource.getWeakestCardsForRange(
+        deckId,
+        startEpochMs: start,
+        endEpochMs: next - 1,
+      );
+      expect(cards.single.card.idCard, 'a');
+      expect(cards.single.wrongCount, 1);
+      expect(cards.single.accuracyPercent, 50);
+      expect(
+        await dataSource.getWeakestCardsForRange(
+          deckId,
+          startEpochMs: 0,
+          endEpochMs: start - 1,
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

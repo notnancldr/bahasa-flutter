@@ -46,16 +46,16 @@ Alur pengaturan mengikuti **UI → Cubit/use case → repository → klien HTTP 
 | Domain | Tipe Dart kecil untuk penyedia, metadata model dan pilihan aktif. Pisahkan data tampilan dari kredensial. |
 | Data | Ganti `gemini_deck_generator_datasource.dart` yang mengunci `gemini-3.8-flash` dengan sumber data online bersama. Satu tabel konfigurasi penyedia dan tiga fungsi pemetaan permintaan/respons. Gunakan `http` sebagai dependensi langsung dan hapus `google_generative_ai` jika sudah tidak dipakai. |
 | Pengaturan | Gunakan repository dan injeksi dependensi yang ada di `settings_dependencies.dart` dan `decks_dependencies.dart`. Tambahkan satu pembungkus penyimpanan kunci serta satu Cubit kecil untuk koneksi dan katalog. Tidak membuat SDK, BLoC atau berkas adapter terpisah untuk setiap merek. |
-| Pembuatan deck | Pakai ulang `generateDeckChunks`, `AiDeckJsonParser`, progres dan `saveDeck`. Pertahankan target online 4 × 25 kartu. Sesuaikan ukuran bagian jika batas keluaran model diketahui lebih kecil. Kunci pilihan koneksi selama satu proses. |
+| Pembuatan deck | Pakai ulang `generateDeckChunks`, `AiDeckJsonParser`, progres dan `saveDeck`. Gunakan target kartu yang dipilih saat peninjauan. Sesuaikan ukuran bagian jika batas keluaran model diketahui lebih kecil. Kunci pilihan koneksi selama satu proses. |
 
-**Kebijakan yang dipertahankan.** Batas aplikasi saat ini satu deck online per hari untuk seluruh penyedia, tercatat setelah penyimpanan berhasil. Memeriksa kunci atau memuat katalog tidak menghabiskan jatah deck. Batas API dan biaya dari penyedia tetap terpisah. Pilihan `disabled` dan Gemma lokal tetap berjalan tanpa kunci. Kunci debug pengembang tidak pernah menjadi cadangan untuk BYOK.
+Basa mengizinkan pembuatan deck tanpa jeda atau jatah harian untuk BYOK dan AI lokal. Batas API dan biaya dari penyedia tetap berlaku. Pilihan `disabled` dan Gemma lokal tetap berjalan tanpa kunci. Kunci debug pengembang tidak pernah menjadi cadangan untuk BYOK.
 
 ## Perlindungan data dan biaya
 
 - Kunci hanya di memori secara default. Opsi **Ingat di perangkat ini** memakai [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) dengan penyimpanan terlindungi Android dan Keychain iOS. Kecualikan rahasia dari cadangan dan sinkronisasi. Bila penyimpanan gagal, tawarkan mode sesi. Jelaskan risiko perangkat yang telah disusupi. Jangan membundel kunci pengembang di aplikasi.
 - Jangan menaruh kunci di URL, log, exception mentah, state yang dapat dicatat, analitik, `SharedPreferences`, SQLite, ekspor `.euy`, atau transfer profil. Hanya ID penyedia dan model yang boleh disimpan sebagai preferensi biasa. Bersihkan isian dan batalkan permintaan tertunda saat koneksi dihapus. Putuskan koneksi saat menghapus data, menghapus atau mengganti profil. Pertahankan pembersihan kunci Gemini lama.
 - Gunakan HTTPS ke host terdaftar, autentikasi lewat header, tanpa mengikuti redirect. Perlakukan ID model sebagai data, validasi dan enkode sebelum dipakai pada path. Hindari membocorkan isi respons galat. Tidak ada server perantara milik Basa pada rancangan ini.
-- Pisahkan percobaan ulang katalog dari inferensi. Perbaiki perilaku lama yang mencoba ulang semua galat hingga tiga kali. Untuk BYOK hentikan permintaan saat autentikasi, izin, model atau kuota ditolak. Hormati `Retry-After`. Jika status permintaan berbayar tidak jelas, minta konfirmasi sebelum mengulang. Beri tahu jumlah kartu yang berhasil bila hasil sebagian. Jangan ubah perilaku Gemma lokal.
+- Pisahkan percobaan ulang katalog dari inferensi. Perbaiki perilaku lama yang mencoba ulang semua galat hingga tiga kali. Untuk BYOK hentikan permintaan saat autentikasi, izin, model atau kuota ditolak. Hormati `Retry-After`. Jika status permintaan berbayar tidak jelas, minta konfirmasi sebelum mengulang. Simpan deck hanya jika jumlah kartu valid dan unik tepat sesuai target, baik untuk BYOK maupun Gemma lokal.
 
 ## Tahap implementasi
 
@@ -63,7 +63,7 @@ Alur pengaturan mengikuti **UI → Cubit/use case → repository → klien HTTP 
 |---|---|---|
 | 1 | Deteksi, konfigurasi domain dan penyimpanan kunci | [x] Tes dengan kunci contoh membuktikan input ambigu tidak memicu jaringan, data sensitif tidak tercatat, serta simpan, ganti, hapus dan reset berfungsi. |
 | 2 | Koneksi Groq sampai pemilihan model di `ai_settings_page.dart`, setelah 1 | [x] Dengan HTTP tiruan, satu klik hanya menghubungi host yang dipilih. Model baru muncul setelah refresh. Kunci gagal tidak merusak pilihan aktif. |
-| 3 | Integrasi pembuatan deck di repository dan `generate_deck_page.dart`, setelah 2 | [x] Uji dari pilihan model hingga kartu tersimpan, progres, batas harian, pembatalan, hasil sebagian dan kegagalan tanpa pengulangan berbayar otomatis. |
+| 3 | Integrasi pembuatan deck di repository dan `generate_deck_page.dart`, setelah 2 | [x] Uji dari pilihan model hingga kartu tersimpan, progres, pembuatan berturut-turut, pembatalan, penolakan hasil yang tidak lengkap dan kegagalan tanpa pengulangan berbayar otomatis. |
 | 4 | Gemini, Claude dan OpenRouter dalam klien yang sama, setelah 3 | [x] Uji kontrak setiap penyedia memakai data tiruan, termasuk paginasi, ekstraksi teks, keluaran JSON, katalog kosong, model dicabut, timeout, 401/403, 429 dan 5xx. |
 | 5 | Konsistensi onboarding, pengaturan, impor dan terjemahan, setelah 4 | [x] Ganti ketergantungan UI pada `GeminiConfig.debugApiKey`. Pakai ulang layar koneksi dari onboarding. Verifikasi ID/EN, layar kecil, tema gelap, pilihan lewati, web, lokal dan hapus profil. Perbarui dokumentasi arsitektur dan keamanan. |
 
@@ -79,3 +79,174 @@ Alur pengaturan mengikuti **UI → Cubit/use case → repository → klien HTTP 
 - Tes HTTP tiruan mencakup keempat penyedia, autentikasi, paginasi, pemilihan manual dan otomatis, cache, penggantian kunci, kuota, respons terlambat serta penolakan model. Tes deck menulis ke SQLite di direktori sementara. Tes penyimpanan memakai implementasi tiruan plugin untuk simulasi membuka kembali aplikasi.
 - Belum ada permintaan ke API asli, pengujian biaya, pengujian fisik Android Keystore atau Keychain, maupun pengujian model Gemma pada perangkat. Build iOS memerlukan Xcode lengkap. Konfigurasi proyek dan entitlements lulus pemeriksaan sintaks plutil.
 - Target rilis Android ARM64 adalah `BASA.apk` versi `2.1.0+3`. Verifikasi sertifikat terhadap v1.1.0 dan cocokkan SHA-256 dengan aset GitHub setiap kali menerbitkan rilis.
+
+## Rencana: alur Flashcard → Quiz dan status belajar per kartu
+
+### Tujuan
+
+Setiap kartu memiliki status belajar permanen per deck. Flashcard mengambil batch kartu baru berisi maksimal 10 item. Quiz hanya memakai kartu yang sudah masuk tahap belajar dan memberi prioritas pada kartu learning atau yang sering salah.
+
+### Temuan kode saat ini
+
+- Skema per-deck ada di `lib/core/utils/deck_db_loader.dart`. Tabel `cards` belum menyimpan status belajar dan belum memiliki migrasi untuk kolom baru.
+- `StudyLocalDataSourceImpl.getSessionCards` membaca semua kartu lalu mengacaknya. `StartStudySessionUseCase` membaca semua kartu sekali lagi untuk pengecoh Quiz.
+- `FlashcardBloc` dan `QuizBloc` memakai use case sesi yang sama. Saat ini Quiz dapat mengambil kartu new dan juga menerima semua kartu sebagai pengecoh.
+- Jawaban dicatat ke `logs` dengan jenis pertanyaan dan ID sesi. Penyelesaian sesi memperbarui log sesi dan statistik harian. Penyelesaian Flashcard menjadi titik aman untuk mengubah status batch secara atomik.
+- Halaman detail deck menampilkan tombol Quiz dan Flashcard melalui `DeckDetailsData` serta `DeckGameButtonsRow`. Data detail belum memiliki hitungan status.
+- Halaman selesai Flashcard saat ini hanya menawarkan tombol selesai. Router Quiz belum menerima daftar ID kartu batch.
+
+### Perubahan yang direncanakan
+
+1. **Skema dan status kartu**
+   - Tambahkan status `new`, `learning`, dan `mastered` pada kartu di SQLite per deck, dengan nilai awal `new`.
+   - Saat database lama dibuka, tambahkan kolom dengan migrasi kompatibel. Jangan reset kartu atau log lama.
+   - Backfill kartu dengan riwayat sesi Flashcard selesai ke `learning`. Tandai `mastered` setelah kartu dijawab benar pada sedikitnya dua sesi Quiz yang selesai. Kartu tanpa riwayat Flashcard tetap `new` kecuali ada keputusan berbeda untuk bypass di bawah.
+   - Baca status menjadi enum domain dan kembalikan hitungan ketiga status bersama data detail deck.
+   - Dalam satu transaksi, penyelesaian Flashcard mengubah hanya kartu yang tercatat pada sesi itu dari `new` ke `learning`. Sesi yang belum selesai tidak mengubah status.
+
+2. **Pemilihan kartu dan Quiz**
+   - Flashcard meminta hingga 10 kartu berstatus `new`. Sesi berikutnya mengambil batch new yang tersisa.
+   - Quiz mengambil hanya kartu `learning` dan `mastered`. Daftar pengecoh juga difilter agar tidak pernah memasukkan kartu `new`.
+   - Bila pool eligible lebih dari 10, pilih 7 kartu dari pool learning atau yang sering salah dan 3 kartu mastered. Isi slot yang kosong dari pool eligible lain, lalu acak urutan.
+   - Bila pool memiliki 10 atau kurang kartu, gunakan semuanya tanpa menambahkan kartu new. Pertahankan fallback pengecoh berbasis teks saat pool belum cukup besar.
+   - Dukung daftar ID opsional pada rute Quiz agar CTA setelah Flashcard dapat menguji batch yang baru selesai. Pembukaan Quiz biasa tetap memakai seleksi berbobot.
+
+3. **Halaman detail deck**
+   - Tambahkan bar progres tiga status dengan hitungan New, Learning, dan Mastered, serta teks lokal seperti “10/50 dipelajari”.
+   - Ketika belum ada kartu eligible, tampilkan Mulai Flashcard sebagai aksi utama dan nonaktifkan Quiz dengan penjelasan singkat.
+   - Setelah tersedia kartu learning atau mastered, aktifkan Quiz normal.
+   - Tambahkan alur konfirmasi kecil untuk bypass. **Spesifikasi bypass perlu keputusan Anda sebelum implementasi.** Status learning didefinisikan sebagai sudah dipelajari lewat Flashcard, sedangkan Quiz dilarang mengambil kartu new. Karena itu Quiz yang langsung berjalan saat pool eligible kosong tidak dapat memenuhi kedua aturan sekaligus.
+
+4. **Transisi setelah batch**
+   - Perluas hasil/status selesai Flashcard agar membawa ID batch dan informasi apakah masih ada kartu new.
+   - Tampilkan dua aksi setelah sesi selesai, “Lanjut Quiz (10 kartu ini)” dan “Lanjut 10 kartu berikutnya”. Sembunyikan atau nonaktifkan aksi batch berikutnya jika tidak ada kartu new tersisa.
+   - CTA Quiz mengirim daftar ID batch melalui router. Pastikan daftar itu diverifikasi kembali terhadap status eligible di data layer.
+
+5. **Terjemahan dan pengujian**
+   - Tambahkan string Indonesia dan Inggris untuk status, hitungan, lock, bypass, keadaan pool kosong, dan aksi transisi melalui kedua ARB lalu generator l10n.
+   - Tes mencakup migrasi dan backfill database lama, pemilihan batch Flashcard dan Quiz, perubahan status setelah sesi selesai, penentuan mastered, tampilan hitungan dan soft lock, callback bypass, serta transisi sesi.
+   - Setelah disetujui, jalankan tes terkait dan analisis Dart. Simpan kode agar bisa diperiksa lewat hot reload. Tidak menjalankan build APK.
+
+### File utama yang akan disentuh
+
+- `lib/core/utils/deck_db_loader.dart`
+- `lib/features/decks/deck_details/domain/entities/deck_card_item.dart`
+- `lib/features/decks/deck_details/domain/entities/deck_details_data.dart`
+- `lib/features/decks/deck_details/data/datasources/deck_details_local_data_source.dart`
+- `lib/features/decks/study/data/datasources/study_local_data_source.dart`
+- `lib/features/decks/study/domain/entities/study_session_result.dart`
+- `lib/features/decks/study/domain/usecases/study_session_usecases.dart`
+- `lib/features/decks/study/presentation/bloc/flashcard_bloc.dart`
+- `lib/features/decks/study/presentation/bloc/quiz_bloc.dart`
+- `lib/features/decks/study/presentation/pages/flashcard_page.dart` dan `quiz_page.dart`
+- `lib/features/decks/study/presentation/widgets/flashcard_complete_view.dart`
+- `lib/features/decks/deck_details/presentation/pages/deck_details_page.dart` dan `deck_game_buttons_row.dart`
+- Kedua ARB serta tes pada `test/features/decks/study/` dan `test/features/decks/deck_details/`
+
+### Keputusan bypass
+
+**Disetujui B.** Pengguna boleh memilih maksimal 10 kartu baru yang sudah dipahami. Pilihan itu ditandai `learning` sebagai pengakuan pengetahuan sebelumnya, lalu dikirim sebagai pool Quiz khusus. Quiz tetap memvalidasi status dan hanya menerima kartu `learning` atau `mastered`.
+
+
+### Hasil eksekusi
+
+- Pilihan bypass B diterapkan: pengguna memilih maksimal 10 kartu baru, mengonfirmasi sudah memahami kartu tersebut, lalu kartu ditandai `learning` sebelum Quiz dibuka.
+- Status kartu, migrasi database lama, filter soal dan pengecoh Quiz, progress tiga status, soft lock, serta CTA setelah batch Flashcard sudah diterapkan.
+- Tes terarah lulus dan `flutter analyze` pada kode deck, study, router, serta migrasi tidak menemukan masalah.
+- Perubahan disimpan untuk dicoba melalui hot reload. APK tidak dibangun.
+
+## Rencana: multi-API key, fallback model, dan chunk yang bisa dilanjutkan
+
+**Status: disetujui dan diimplementasikan.** Perubahan disimpan untuk diperiksa lewat hot reload/restart. APK tidak dibangun.
+
+### Tujuan dan temuan kode saat ini
+
+- Pengguna dapat menyimpan beberapa koneksi, termasuk beberapa key untuk provider yang sama. Tiap koneksi punya label, model pilihan, status primary, dan posisi cadangan.
+- Key tetap berada di `flutter_secure_storage` atau memori sesi. Jangan letakkan key di SharedPreferences, SQLite, log, `.euy`, pesan galat, atau draft.
+- Jika pembuatan gagal, pengguna dapat memilih model lain pada key yang sama, memilih/menambahkan key lain, atau menyimpan kartu yang sudah selesai.
+- Chunk valid disimpan segera sebagai draft lokal. Melanjutkan memakai hanya jumlah kartu yang belum terpenuhi dan mengirim semua kata yang telah dibuat sebagai daftar pengecualian.
+- `OnlineAiRepositoryImpl` memakai map yang dikunci oleh provider, jadi key kedua untuk provider yang sama menimpa koneksi pertama. `AiKeyStore` menyimpan satu snapshot vault secure-storage dengan daftar provider sebagai penanda nonrahasia di SharedPreferences.
+- `generateDeckChunks` mengakumulasi kartu di memori, sementara `GenerateDeckRepositoryImpl` menyimpan deck hanya setelah jumlah target terpenuhi. Saat salah satu request gagal, kartu sesi itu tidak tersedia untuk dilanjutkan.
+- `AiFailure` sudah membedakan key salah, model, kuota, offline, layanan, dan output rusak, tetapi kebijakan error belum membedakan kapan boleh mencoba model lain. Error view sekarang hanya menawarkan kembali ke beranda atau pengaturan.
+
+### Keputusan arsitektur
+
+1. **Identitas koneksi, bukan provider, menjadi kunci akun.** Tambahkan ID acak lokal yang tidak memuat rahasia. Satu profil berisi ID, label, provider, model, dan referensi key di memori. Beberapa profil boleh memakai provider sama.
+2. **Vault berversi tetap menjadi satu nilai secure-storage.** Snapshot terlindungi memuat profil yang diingat, key, label, pilihan model, primary ID, dan urutan cadangan. SharedPreferences hanya menyimpan penanda bahwa vault tersedia dan preferensi `autoFallback`; tidak pernah menyimpan key atau snapshot berisi key. Key yang tidak diingat hanya hidup di memori.
+3. **Migrasikan vault lama tanpa kehilangan koneksi.** Saat snapshot v2 belum ada, baca format v1 dari secure storage, validasi, ubah menjadi satu profil ber-ID, tulis format baru, lalu hapus format lama. Marker SharedPreferences lama dibaca hanya untuk kompatibilitas dan diganti dengan penanda keberadaan vault.
+4. **Primary menentukan koneksi awal.** Daftar cadangan dan urutannya ditampilkan pada pemilih koneksi setelah kegagalan. Key lain tidak dicoba diam-diam. Mengganti koneksi untuk deck yang sedang dibuat menjadi pilihan eksplisit pengguna.
+5. **Auto-Fallback model mati secara default.** Jika dinyalakan, hanya coba model lain yang belum dipakai pada provider dan key yang sama. Kegagalan 401 langsung membuka pilihan/tambah koneksi dan tidak mencoba model lain pada key itu. Offline menghentikan proses dan menyimpan draft untuk dilanjutkan manual. Untuk 429, hormati `Retry-After`; jangan menembus masa tunggu. Batasi percobaan alternatif per chunk dan jangan mengulang model yang sama.
+6. **Fallback mencakup validasi isi chunk.** Operasi per chunk mencakup request, decode JSON, dan validasi kartu. Dengan begitu JSON yang rusak dapat memicu fallback model sesuai toggle. Jangan ulangi keseluruhan deck.
+7. **Draft berisi kartu, bukan kredensial.** Simpan satu draft aktif di folder lokal privat aplikasi sebagai JSON berversi. Tulis atomik lewat berkas sementara lalu rename setelah satu chunk valid. Draft memuat ID stabil, metadata deck/request, target, kartu unik, nama/keterangan yang sudah didapat, serta informasi percobaan model yang aman. Jangan sertakan API key atau isi error mentah.
+8. **Resume memerlukan tindakan pengguna.** Setelah error atau aplikasi dibuka ulang, tampilkan jumlah kartu yang aman dan aksi lanjut, simpan yang sudah jadi, atau buang draft. Jangan mengirim request otomatis saat restore.
+9. **Simpan parsial hanya setelah konfirmasi.** `Simpan kartu yang sudah jadi saja` aktif bila ada setidaknya satu kartu valid. Deck akhir menyimpan jumlah aktual dan memakai ID draft yang stabil, supaya pemulihan setelah proses berhenti tidak membuat deck duplikat. Hapus draft hanya setelah penyimpanan deck berhasil.
+
+### Rencana implementasi berurutan
+
+#### Tahap 1 — Banyak koneksi dengan vault aman
+
+- Ubah tipe koneksi agar memiliki ID dan label yang stabil. Ubah repository dari `Map<AiProvider, _Account>` menjadi kumpulan profil berdasarkan ID. Tambahkan aksi tambah, pilih, rename, atur primary, ubah urutan cadangan, ganti model, dan putuskan satu koneksi.
+- Perbarui `AiKeyStore` untuk snapshot secure-storage v2 dan migrasi satu koneksi per provider dari v1. Simpan hanya marker vault dan toggle boolean biasa di SharedPreferences.
+- Perbarui halaman/kubit Online AI supaya menampilkan daftar beberapa koneksi, badge Primary, label, urutan cadangan, dan form tambah key baru tanpa menghapus koneksi lain. Key tetap tersamarkan dan dikosongkan setelah katalog diperiksa.
+- Buat pemeriksaan `run` dan pembatalan request memakai ID koneksi. Disconnect satu profil tidak boleh membatalkan request profil lain; reset semua koneksi tetap membatalkan request aktif.
+
+**Kriteria selesai tahap 1:** dua key pada provider sama dapat disimpan, dipilih, diurutkan, diputuskan satu per satu, lalu dipulihkan setelah aplikasi dibuka ulang. Migrasi vault lama mempertahankan key/model tanpa membuat duplikat. Pemeriksaan SharedPreferences, SQLite, log, dan ekspor memastikan tidak ada nilai key.
+
+#### Tahap 2 — Klasifikasi error dan pilihan fallback
+
+- Pertahankan status terstruktur tanpa membawa body respons sensitif ke UI. Pastikan 401, 403, 404/model hilang, 429, 5xx, offline, timeout, dan output JSON rusak dapat dibedakan.
+- Tambahkan toggle Auto-Fallback di pengaturan koneksi, default OFF. Model cadangan harus berasal dari katalog koneksi yang sama, kompatibel untuk teks/JSON, belum dicoba pada chunk itu, serta tetap menghormati batas Retry-After.
+- Ganti error view dengan bottom sheet yang memberi pilihan sesuai penyebab: **Coba model lain di API key ini**, **Pilih/tambah API key**, **Lanjutkan nanti**, dan bila tersedia **Simpan kartu yang sudah jadi saja**. Untuk 401 tampilkan langsung pemilih/tambah key tanpa opsi model dari key yang gagal. Untuk offline tampilkan status jeda tanpa mencoba provider lain.
+- Tampilkan model/key yang akan dipakai sebelum request lanjutan. Tunjukkan bahwa fallback dapat mengirim request berbayar baru; jangan mencetak key atau respons mentah.
+
+**Kriteria selesai tahap 2:** auto-fallback tetap nonaktif pada instalasi baru. Saat aktif, error retryable menghindari model yang gagal dan pindah terbatas ke model lain pada provider/key yang sama. 401 langsung meminta key lain, offline tidak melakukan fallback, dan pilihan manual tidak mengubah primary permanen tanpa persetujuan.
+
+#### Tahap 3 — Draft chunk, resume, dan simpan parsial
+
+- Tambahkan penyimpanan draft lokal atomik yang bisa diinjeksi direktori sementara pada tes. Simpan hanya setelah satu chunk berhasil diparse, divalidasi, dan dideduplikasi.
+- Ubah generator chunk menerima kartu awal dari draft, target total, dan callback komit per chunk. Progress naik setelah write draft sukses. Prompt lanjutan meminta tepat sisa jumlah kartu dan menyertakan seluruh kata yang sudah tersimpan sebagai pengecualian.
+- Pertahankan draft dan request di state/repository ketika error. Pilihan model lain atau koneksi lain hanya melanjutkan kekurangan kartu; key yang gagal tidak disimpan ke draft.
+- Tambahkan aksi simpan parsial dan buang draft. Gunakan jalur `saveDeck` yang ada untuk deck lengkap maupun parsial, lalu hapus draft sesudah transaksi sukses. Saat aplikasi dimulai kembali, tawarkan resume atau buang, tanpa request jaringan otomatis.
+- Pastikan pemakaian AI lokal yang berbagi generator tetap berfungsi. Jika draft hanya diaktifkan untuk BYOK, pertahankan kontrak/generator lokal yang ada dan verifikasi tidak berubah.
+
+**Kriteria selesai tahap 3:** jika chunk berikutnya gagal, chunk yang sudah sukses tetap terlihat di draft. Setelah ganti model/key, request hanya menargetkan jumlah yang kurang, prompt mengecualikan semua kata tersimpan, dan tidak ada kartu duplikat pada hasil. Setelah simpan parsial/berhasil, draft dihapus dan restore tidak membuat deck kedua.
+
+#### Tahap 4 — UI, terjemahan, dan verifikasi
+
+- Tambahkan terjemahan ID/EN untuk label koneksi, Primary, urutan cadangan, toggle Auto-Fallback, pilihan error, jeda offline, progress draft, resume, simpan parsial, dan buang draft.
+- Tambahkan tes storage/repository, fallback provider tiruan, penyimpanan draft per chunk, resume dengan model/key berbeda, deduplikasi, simpan parsial, restore setelah restart, dan alur UI layar kecil.
+- Jalankan tes Flutter yang relevan, `flutter analyze`, dan `git diff --check`. Tidak build APK atau platform lain.
+
+### File utama yang kemungkinan disentuh
+
+- `lib/features/settings/domain/repositories/online_ai_repository.dart`
+- `lib/features/settings/data/datasources/ai_key_store.dart`
+- `lib/features/settings/data/datasources/online_ai_client.dart`
+- `lib/features/settings/data/repositories/online_ai_repository_impl.dart`
+- `lib/features/settings/presentation/bloc/online_ai_cubit.dart`
+- `lib/features/settings/presentation/pages/online_ai_page.dart`
+- `lib/features/settings/settings_dependencies.dart`
+- `lib/features/decks/generate_deck/domain/entities/deck_generation_request.dart` dan `generated_deck_result.dart`
+- `lib/features/decks/generate_deck/domain/repositories/generate_deck_repository.dart`
+- `lib/features/decks/generate_deck/data/datasources/generate_deck_chunks.dart`
+- `lib/features/decks/generate_deck/data/repositories/generate_deck_repository_impl.dart`
+- Tambahan satu model dan satu data source/repository draft kecil di `generate_deck/data/`
+- `lib/features/decks/generate_deck/presentation/bloc/generate_deck_bloc.dart`, `generate_deck_state.dart`, `generate_deck_event.dart`
+- `lib/features/decks/generate_deck/presentation/pages/generate_deck_page.dart` dan `widgets/deck_generation_error_view.dart`
+- `lib/l10n/app_id.arb`, `lib/l10n/app_en.arb`, tes pada `test/features/settings/` dan `test/features/decks/generate_deck/`
+
+### Checkpoint dan batas kerja
+
+- Setelah Tahap 1: verifikasi migrasi vault v1, beberapa koneksi provider sama, dan tidak ada key di penyimpanan nonrahasia.
+- Setelah Tahap 2: verifikasi matriks error 401/404/429/5xx/JSON/offline dengan HTTP tiruan dan pastikan jumlah request fallback terbatas.
+- Setelah Tahap 3: verifikasi kegagalan setelah satu chunk, resume, hasil unik tepat target, simpan parsial, dan pemulihan setelah restart.
+- Kode cukup disimpan untuk hot reload/restart; tidak ada build APK.
+
+### Hasil eksekusi
+
+- Vault secure-storage v2 sekarang menyimpan beberapa koneksi ber-ID, termasuk beberapa key pada provider yang sama. Label, model, primary dan urutan cadangan ikut dipulihkan; SharedPreferences hanya menyimpan marker dan toggle Auto-Fallback.
+- Auto-Fallback mati secara default. Kegagalan 401/403, offline, kuota dan timeout tidak mencoba model lain. Error model, JSON rusak, layanan 5xx dan 429 masuk kebijakan fallback yang dibatasi. Jika penyedia memberi Retry-After aktif, request alternatif berhenti sampai pengguna melanjutkan setelah masa tunggu; aplikasi tidak menembus batas itu.
+- Setiap chunk BYOK yang valid tersimpan sebagai draft lokal atomik tanpa API key. Resume menggunakan kartu yang sudah ada sebagai pengecualian, hanya meminta kekurangannya, dan memeriksa ID deck agar pemulihan tidak menggandakan deck yang telah tersimpan. Tersedia lanjut, pilih/tambah koneksi, simpan parsial, dan buang draft.
+- UI koneksi dan error tersedia dalam bahasa Indonesia dan Inggris. Model/koneksi baru dipilih lewat tindakan pengguna; tidak ada key lain yang dicoba diam-diam.
+- Dengan Flutter 3.47.4/Dart 3.13.3, `flutter analyze` lulus tanpa isu dan seluruh 180 tes Flutter lulus. Pemeriksaan `git diff --check` lulus.
+- APK yang disiapkan menggunakan sertifikat yang sama dengan v2.1.0 (SHA-256 sertifikat `8261db45ced42fd1c1b54519b1a745bb44d93859f0ad606f9dbbf98d16a8f057`).

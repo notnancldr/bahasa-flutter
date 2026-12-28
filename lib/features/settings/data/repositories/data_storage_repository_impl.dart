@@ -34,6 +34,5 @@ class DataStorageRepositoryImpl implements DataStorageRepository {
     // DAT-06: Data deleted from application directory
     await SettingsDependencies.onlineAi.reset();
     await _dataStorageDataSource.deleteAppData();
-    await SettingsDependencies.settingsDataSource.resetOnlineDeckGeneration();
   }
 }

@@ -3,23 +3,36 @@ import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// Error view displayed when deck generation fails.
+/// Error view for a failed deck generation and its safe recovery actions.
 class DeckGenerationErrorView extends StatelessWidget {
-  final String errorMessage;
-  final VoidCallback onBackToHome;
-  final VoidCallback? onSettings;
-
   const DeckGenerationErrorView({
     super.key,
     required this.errorMessage,
     required this.onBackToHome,
     this.onSettings,
+    this.onTryAnotherModel,
+    this.onChooseKey,
+    this.onAddKey,
+    this.onSavePartial,
+    this.onDiscardDraft,
+    this.readyCardCount = 0,
+    this.requestUncertain = false,
   });
+
+  final String errorMessage;
+  final VoidCallback onBackToHome;
+  final VoidCallback? onSettings;
+  final VoidCallback? onTryAnotherModel;
+  final VoidCallback? onChooseKey;
+  final VoidCallback? onAddKey;
+  final VoidCallback? onSavePartial;
+  final VoidCallback? onDiscardDraft;
+  final int readyCardCount;
+  final bool requestUncertain;
 
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
-
     return Column(
       children: [
         Expanded(
@@ -27,8 +40,6 @@ class DeckGenerationErrorView extends StatelessWidget {
             child: Column(
               children: [
                 const SizedBox(height: 32),
-
-                // Error circle badge
                 Container(
                   width: 72,
                   height: 72,
@@ -39,8 +50,6 @@ class DeckGenerationErrorView extends StatelessWidget {
                   child: Icon(Symbols.error, size: 36, color: c.error),
                 ),
                 const SizedBox(height: 24),
-
-                // Title
                 Text(
                   l.deck_gen_error_title,
                   style: t.titleMedium?.copyWith(
@@ -51,8 +60,6 @@ class DeckGenerationErrorView extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-
-                // Detailed error message container
                 Container(
                   padding: const EdgeInsets.all(16),
                   margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -72,12 +79,66 @@ class DeckGenerationErrorView extends StatelessWidget {
                     textAlign: TextAlign.start,
                   ),
                 ),
+                if (requestUncertain)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                    child: Text(
+                      l.ai_uncertain,
+                      style: t.bodySmall?.copyWith(color: c.error),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 const SizedBox(height: 24),
               ],
             ),
           ),
         ),
-
+        if (onTryAnotherModel != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonal(
+                onPressed: onTryAnotherModel,
+                child: Text(l.deck_gen_error_try_model),
+              ),
+            ),
+          ),
+        if (onChooseKey != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onChooseKey,
+                child: Text(l.deck_gen_error_choose_key),
+              ),
+            ),
+          ),
+        if (onAddKey != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextButton(
+              onPressed: onAddKey,
+              child: Text(l.deck_gen_error_add_key),
+            ),
+          ),
+        if (onSavePartial != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: onSavePartial,
+                child: Text(l.deck_gen_error_save_partial(readyCardCount)),
+              ),
+            ),
+          ),
+        if (onDiscardDraft != null)
+          TextButton(
+            onPressed: onDiscardDraft,
+            child: Text(l.deck_gen_draft_discard),
+          ),
         if (onSettings != null)
           TextButton(onPressed: onSettings, child: Text(l.settings_ai_title)),
         EmbossedButton(

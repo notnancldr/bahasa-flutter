@@ -12,8 +12,7 @@ abstract class DeckDetailsRepository {
     DateTime? referenceDate,
   });
 
-  /// Queries the top 3 weakest cards for [deckId] within the epoch millisecond range
-  /// `[startEpochMs, endEpochMs]`, falling back to overall card stats if no logs exist in range.
+  /// Returns up to three cards missed in sessions completed in the given range.
   Future<List<WeakCardSummary>> getWeakestCardsForRange(
     String deckId, {
     required int startEpochMs,

@@ -21,6 +21,12 @@ abstract class AppColors {
   static const streakDark = Color(0xFFFFB68F);
   static const streakShadow = Color(0xFFAF855A);
 
+  // Progress rings and calendar highlights
+  static const accuracyMint = Color(0xFF5DE8DE);
+  static const accuracyBlue = Color(0xFF54C7FB);
+  static const accuracyIndigo = Color(0xFF587EF5);
+  static const accuracyTeal = Color(0xFF176783);
+
   // Semantic
   static const success = Color(0xFFA8D5A2);
   static const warning = Color(0xFFFFD59E);

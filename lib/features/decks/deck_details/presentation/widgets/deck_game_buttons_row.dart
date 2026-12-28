@@ -11,17 +11,67 @@ class DeckGameButtonsRow extends StatelessWidget {
 
   /// Callback invoked when the user taps "Mainkan Flash Card".
   final VoidCallback? onPlayFlashcard;
+  final bool quizLocked;
+  final String? lockedHint;
+  final VoidCallback? onBypass;
 
   /// Creates a [DeckGameButtonsRow].
   const DeckGameButtonsRow({
     super.key,
     required this.onPlayQuiz,
     required this.onPlayFlashcard,
+    this.quizLocked = false,
+    this.lockedHint,
+    this.onBypass,
   });
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:l) = WidgetVars.of(context);
+    final WidgetVars(:l, :c, :t) = WidgetVars.of(context);
+
+    if (quizLocked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _GamePillButton(
+            label: l.deck_details_play_flashcard,
+            backgroundColor: AppColors.secondary,
+            iconBadgeColor: const Color(0xFFF9B277),
+            iconColor: AppColors.mainText,
+            icon: Symbols.style,
+            fillIcon: false,
+            onPressed: onPlayFlashcard,
+          ),
+          const SizedBox(height: 10),
+          _GamePillButton(
+            label: l.deck_details_play_quiz,
+            backgroundColor: c.surfaceContainerHighest,
+            iconBadgeColor: c.surfaceContainerLow,
+            iconColor: c.onSurfaceVariant,
+            icon: Symbols.play_arrow,
+            fillIcon: true,
+            onPressed: null,
+          ),
+          if (lockedHint != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                lockedHint!,
+                textAlign: TextAlign.center,
+                style: t.labelMedium?.copyWith(color: c.onSurfaceVariant),
+              ),
+            ),
+          if (onBypass != null)
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: onBypass,
+                child: Text(l.deck_details_quiz_bypass),
+              ),
+            ),
+        ],
+      );
+    }
 
     return Row(
       children: [

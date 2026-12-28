@@ -65,7 +65,14 @@ final class FlashcardCompleted extends FlashcardState {
   final StudySessionResult result;
 
   /// Creates a [FlashcardCompleted].
-  const FlashcardCompleted(this.result);
+  final List<String> cardIds;
+  final bool hasMoreCards;
+
+  const FlashcardCompleted(
+    this.result, {
+    required this.cardIds,
+    required this.hasMoreCards,
+  });
 }
 
 /// Error state when starting or recording a flashcard session fails.
