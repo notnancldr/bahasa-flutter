@@ -6,10 +6,18 @@ import '../entities/study_session_result.dart';
 /// and persisting logs and daily statistics to SQLite.
 abstract class StudySessionRepository {
   /// Returns up to [limit] shuffled cards from [deckId] for a new study session.
-  Future<List<DeckCardItem>> getSessionCards(String deckId, {int limit = 10});
+  Future<List<DeckCardItem>> getSessionCards(
+    String deckId, {
+    required String gameType,
+    int limit = 10,
+    List<String>? cardIds,
+  });
 
   /// Returns all cards in [deckId] (used for generating quiz distractors).
   Future<List<DeckCardItem>> getAllDeckCards(String deckId);
+
+  /// Marks cards the user already knows as eligible for Quiz.
+  Future<void> markCardsLearning(String deckId, List<String> cardIds);
 
   /// Creates a new row in the deck's `sessions` table and returns its `idSession`.
   Future<String> startSession({

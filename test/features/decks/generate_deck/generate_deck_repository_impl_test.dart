@@ -1,18 +1,20 @@
 import 'dart:io';
 
+import 'package:bahasa/features/decks/generate_deck/data/datasources/ai_deck_json_parser.dart';
+import 'package:bahasa/features/decks/generate_deck/data/datasources/local_gemma_deck_generator_datasource.dart';
 import 'package:bahasa/features/decks/generate_deck/data/repositories/generate_deck_repository_impl.dart';
 import 'package:bahasa/features/decks/generate_deck/domain/entities/deck_generation_request.dart';
-import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
+import 'package:bahasa/features/decks/import_deck/data/models/euy_deck_model.dart';
 import 'package:bahasa/features/login/data/services/model_download_service.dart';
+import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
 import 'package:bahasa/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:bahasa/features/settings/domain/entities/notification_settings.dart';
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:bahasa/features/settings/domain/repositories/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeSettingsRepository implements SettingsRepository {
   AiModelType aiModelPreference = AiModelType.online;
-  bool canGenerateToday = true;
-  bool recordedOnline = false;
 
   @override
   Future<AiModelType> getAiModelPreference() async => aiModelPreference;
@@ -20,19 +22,6 @@ class _FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setAiModelPreference(AiModelType mode) async {
     aiModelPreference = mode;
-  }
-
-  @override
-  Future<bool> canGenerateOnlineDeckToday() async => canGenerateToday;
-
-  @override
-  Future<void> recordOnlineDeckGeneration() async {
-    recordedOnline = true;
-  }
-
-  @override
-  Future<void> resetOnlineDeckGeneration() async {
-    recordedOnline = false;
   }
 
   @override
@@ -62,6 +51,26 @@ class _FakeModelDownloadService extends ModelDownloadService {
 
   @override
   Future<String?> getModelPathIfAvailable() async => availablePath;
+}
+
+class _LocalGenerator extends LocalGemmaDeckGeneratorDataSource {
+  final int count;
+  const _LocalGenerator(this.count);
+
+  @override
+  Future<EuyDeckModel> generateDeck({
+    required DeckGenerationRequest request,
+    required String modelPath,
+    void Function(int collected, int total)? onProgress,
+  }) async => AiDeckJsonParser.buildEuyDeck(
+    request: request,
+    generatedName: null,
+    generatedExplanation: null,
+    cards: AiDeckJsonParser.parseCards([
+      for (var i = 0; i < count; i++)
+        {'defaultLanguage': 'kata-$i', 'translation': 'word-$i'},
+    ]),
+  );
 }
 
 void main() {
@@ -94,6 +103,7 @@ void main() {
         final result = await repo.generateDeck(
           const DeckGenerationRequest(
             name: 'Travel',
+            targetCards: 7,
             language: 'en',
             difficulty: 'beginner',
             description: '',
@@ -101,34 +111,45 @@ void main() {
         );
         expect(result.isSuccess, isFalse);
         expect(result.errorMessage, contains('Select an AI model'));
-        expect(settingsRepo.recordedOnline, isFalse);
         expect(await tempDir.list().isEmpty, isTrue);
       },
     );
 
-    test('blocks online generation when daily limit is reached', () async {
-      settingsRepo.canGenerateToday = false;
+    const request = DeckGenerationRequest(
+      name: 'Travel',
+      language: 'en',
+      difficulty: 'beginner',
+      description: '',
+      targetCards: 7,
+    );
 
-      final repo = GenerateDeckRepositoryImpl(
+    GenerateDeckRepositoryImpl localRepo(int count) {
+      settingsRepo.aiModelPreference = AiModelType.local;
+      downloadService.availablePath = 'fixture';
+      return GenerateDeckRepositoryImpl(
         settingsRepository: settingsRepo,
         downloadService: downloadService,
+        localGemmaDataSource: _LocalGenerator(count),
         overrideStorageDirectory: tempDir,
       );
+    }
 
-      final result = await repo.generateDeck(
-        const DeckGenerationRequest(
-          name: 'Japanese Vocab',
-          language: 'Japanese',
-          difficulty: 'beginner',
-          description: 'Basic words',
-        ),
-      );
+    test('local generator can save two decks consecutively', () async {
+      final repo = localRepo(7);
+      for (var i = 0; i < 2; i++) {
+        final result = await repo.generateDeck(request);
+        expect(result.isSuccess, isTrue);
+        expect(result.cardCount, 7);
+      }
+    });
 
-      expect(result.isSuccess, isFalse);
-      expect(
-        result.errorMessage,
-        contains('Batas pembuatan deck online tercapai'),
-      );
+    test('mismatched local counts never reach SQLite', () async {
+      for (final count in [6, 8]) {
+        final result = await localRepo(count).generateDeck(request);
+        expect(result.isSuccess, isFalse);
+        expect(result.issue, AiFailure.incompleteDeck);
+        expect(await tempDir.list().isEmpty, isTrue);
+      }
     });
 
     test('fails local generation if local model is not downloaded', () async {
@@ -144,6 +165,7 @@ void main() {
       final result = await repo.generateDeck(
         const DeckGenerationRequest(
           name: 'Local Vocab',
+          targetCards: 7,
           language: 'Japanese',
           difficulty: 'beginner',
           description: 'Basic words',

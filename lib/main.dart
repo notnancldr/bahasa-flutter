@@ -84,30 +84,16 @@ class _BahasaAppState extends State<BahasaApp> {
   }
 
   void _onGenerationChanged(BuildContext context, GenerateDeckState state) {
-    if (state is! GenerateDeckSuccessState &&
-        state is! GenerateDeckErrorState) {
-      return;
-    }
-
-    final l = AppLocalizations.of(context)!;
-    final inWizard =
-        _appRouter.router.routeInformationProvider.value.uri.path ==
-        AppRoutes.deckGenerate;
-    if (state is GenerateDeckSuccessState) {
-      final result = state.result;
-      if (result.partial) {
-        final warning = result.issue?.message(l);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text([l.ai_partial(result.cardCount), ?warning].join(' ')),
-          ),
-        );
-      }
-    } else if (state is GenerateDeckErrorState && !inWizard) {
+    if (state is GenerateDeckErrorState) {
+      final inWizard =
+          _appRouter.router.routeInformationProvider.value.uri.path ==
+          AppRoutes.deckGenerate;
+      if (inWizard) return;
+      final l = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(state.issue?.message(l) ?? state.errorMessage)),
       );
-    } else {
+    } else if (state is! GenerateDeckSuccessState) {
       return;
     }
     context.read<GenerateDeckBloc>().add(const ConfirmGenerationCompleted());

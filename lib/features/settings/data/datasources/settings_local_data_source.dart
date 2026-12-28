@@ -13,9 +13,6 @@ abstract class SettingsLocalDataSource {
   Future<void> saveAiModelPreference(AiModelType mode);
   Future<bool> isOnboardingCompleted();
   Future<void> saveOnboardingCompleted(bool completed);
-  Future<bool> canGenerateOnlineDeckToday();
-  Future<void> recordOnlineDeckGeneration();
-  Future<void> resetOnlineDeckGeneration();
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -23,25 +20,20 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   static const _notificationsKey = 'app_notifications_enabled';
   static const _aiModelKey = 'app_ai_model_preference';
   static const _onboardingKey = 'app_onboarding_completed';
-  static const _lastOnlineDeckDateKey = 'app_last_online_deck_date';
 
   final SharedPreferences? _prefs;
 
   SettingsLocalDataSourceImpl([this._prefs]);
 
-  String _formatTodayDate() {
-    final now = DateTime.now();
-    final y = now.year.toString();
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
-
   Future<SharedPreferences> _getPrefs() async {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
-    // Earlier versions could store this developer credential in plain text.
-    const legacyKey = 'app_gemini_api_key';
-    if (prefs.containsKey(legacyKey)) await prefs.remove(legacyKey);
+    // Remove the old plaintext developer key and the obsolete daily counter.
+    for (final legacyKey in const [
+      'app_gemini_api_key',
+      'app_last_online_deck_date',
+    ]) {
+      if (prefs.containsKey(legacyKey)) await prefs.remove(legacyKey);
+    }
     return prefs;
   }
 
@@ -96,30 +88,5 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   Future<void> saveOnboardingCompleted(bool completed) async {
     final prefs = await _getPrefs();
     await prefs.setBool(_onboardingKey, completed);
-  }
-
-  @override
-  Future<bool> canGenerateOnlineDeckToday() async {
-    final prefs = await _getPrefs();
-    final isOnboarded = prefs.getBool(_onboardingKey) ?? false;
-    if (!isOnboarded) {
-      await prefs.remove(_lastOnlineDeckDateKey);
-      return true;
-    }
-
-    final lastDate = prefs.getString(_lastOnlineDeckDateKey);
-    return lastDate != _formatTodayDate();
-  }
-
-  @override
-  Future<void> recordOnlineDeckGeneration() async {
-    final prefs = await _getPrefs();
-    await prefs.setString(_lastOnlineDeckDateKey, _formatTodayDate());
-  }
-
-  @override
-  Future<void> resetOnlineDeckGeneration() async {
-    final prefs = await _getPrefs();
-    await prefs.remove(_lastOnlineDeckDateKey);
   }
 }

@@ -14,12 +14,18 @@ class FlashcardCompleteView extends StatelessWidget {
 
   /// Callback invoked when the user finishes and returns to Deck Details.
   final VoidCallback onFinish;
+  final VoidCallback onQuizBatch;
+  final VoidCallback? onNextBatch;
+  final bool hasMoreCards;
 
   /// Creates a [FlashcardCompleteView].
   const FlashcardCompleteView({
     super.key,
     required this.result,
     required this.onFinish,
+    required this.onQuizBatch,
+    required this.onNextBatch,
+    required this.hasMoreCards,
   });
 
   @override
@@ -108,7 +114,23 @@ class FlashcardCompleteView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        EmbossedButton(l.flashcard_complete_finish_button, onPressed: onFinish),
+        EmbossedButton(
+          l.flashcard_continue_quiz(result.totalQuestions),
+          leadingIcon: Symbols.quiz,
+          onPressed: onQuizBatch,
+        ),
+        if (hasMoreCards) ...[
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: onNextBatch,
+            child: Text(l.flashcard_next_batch(result.totalQuestions)),
+          ),
+        ],
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: onFinish,
+          child: Text(l.flashcard_complete_finish_button),
+        ),
       ],
     );
   }

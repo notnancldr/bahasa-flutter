@@ -70,10 +70,11 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       final initialized = await startSessionUseCase(
         deckId: event.deckId,
         gameType: 'quiz',
+        cardIds: event.cardIds,
       );
 
       if (initialized.sessionCards.isEmpty) {
-        emit(const QuizError('No cards available in this deck.'));
+        emit(const QuizError('no_eligible_cards'));
         return;
       }
 

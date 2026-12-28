@@ -1,232 +1,217 @@
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../domain/entities/deck_progress_data.dart';
-import '../bloc/deck_progress_state.dart';
 
-/// Modal bottom sheet displaying period statistics (`Card`, `Akurat`, `Aktif`)
-/// and the Top 3 Weakest Cards (`3 Kartu Paling Lemah`) for a selected date or month.
 class PeriodDetailBottomSheet extends StatelessWidget {
-  /// Selected period detail to render.
-  final SelectedPeriodDetail detail;
+  const PeriodDetailBottomSheet({
+    super.key,
+    required this.detail,
+    this.cards,
+    this.onOpenCalendar,
+  });
 
-  /// Creates a [PeriodDetailBottomSheet].
-  const PeriodDetailBottomSheet({super.key, required this.detail});
+  final DeckPeriodStats detail;
+  final Future<List<WeakCardSummary>>? cards;
+  final VoidCallback? onOpenCalendar;
 
-  /// Shows the [PeriodDetailBottomSheet] modal.
-  static Future<void> show(BuildContext context, SelectedPeriodDetail detail) {
+  static Future<void> show(
+    BuildContext context,
+    DeckPeriodStats detail, {
+    Future<List<WeakCardSummary>> Function()? loadCards,
+    VoidCallback? onOpenCalendar,
+  }) {
+    late final cards = loadCards == null ? null : Future.sync(loadCards);
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => PeriodDetailBottomSheet(detail: detail),
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => PeriodDetailBottomSheet(
+        detail: detail,
+        cards: cards,
+        onOpenCalendar: onOpenCalendar,
+      ),
     );
-  }
-
-  static const String _starburstBadgeSvg = '''
-    <svg width="190" height="190" viewBox="0 0 190 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M83.3624 21.5934C88.6304 12.8022 101.37 12.8022 106.638 21.5934L112.562 31.4799C115.634 36.6068 121.7 39.1192 127.497 37.6663L138.677 34.8647C148.619 32.3734 157.627 41.3813 155.135 51.3227L152.334 62.5026C150.881 68.3003 153.393 74.3659 158.52 77.4381L168.407 83.3624C177.198 88.6304 177.198 101.37 168.407 106.638L158.52 112.562C153.393 115.634 150.881 121.7 152.334 127.497L155.135 138.677C157.627 148.619 148.619 157.627 138.677 155.135L127.497 152.334C121.7 150.881 115.634 153.393 112.562 158.52L106.638 168.407C101.37 177.198 88.6304 177.198 83.3624 168.407L77.4381 158.52C74.3659 153.393 68.3003 150.881 62.5026 152.334L51.3228 155.135C41.3814 157.627 32.3734 148.619 34.8647 138.677L37.6663 127.497C39.1192 121.7 36.6068 115.634 31.4799 112.562L21.5934 106.638C12.8022 101.37 12.8022 88.6304 21.5934 83.3624L31.4798 77.4381C36.6068 74.3659 39.1192 68.3003 37.6663 62.5026L34.8647 51.3228C32.3734 41.3814 41.3813 32.3734 51.3227 34.8647L62.5026 37.6663C68.3003 39.1192 74.3659 36.6068 77.4381 31.4799L83.3624 21.5934Z" fill="url(#badge_grad)"/>
-    <defs>
-      <linearGradient id="badge_grad" x1="20" y1="20" x2="170" y2="170" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#5EB6D8"/>
-        <stop offset="1" stop-color="#3793B7"/>
-      </linearGradient>
-    </defs>
-    </svg>
-  ''';
-
-  String _formatPeriodTitle(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    try {
-      if (detail.isMonth) {
-        return DateFormat('MMMM yyyy', locale).format(detail.date);
-      }
-      return DateFormat('EEEE, d MMMM yyyy', locale).format(detail.date);
-    } catch (_) {
-      return '${detail.date.day}/${detail.date.month}/${detail.date.year}';
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: c.outline,
-                    borderRadius: BorderRadius.circular(999),
+    final WidgetVars(:t, :c, :l, :isDark) = WidgetVars.of(context);
+    final dates = MaterialLocalizations.of(context);
+    final title = detail.isMonth
+        ? dates.formatMonthYear(detail.date)
+        : dates.formatFullDate(detail.date);
+    final hasScore = detail.cardsPracticed > 0;
+    final accent = isDark ? AppColors.accuracyBlue : AppColors.accuracyTeal;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.calendar_month_rounded, color: accent),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title, style: t.titleMedium),
                   ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
+                IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(
-                    Symbols.close,
-                    size: 22,
-                    color: c.onSurfaceVariant,
-                  ),
+                  tooltip: l.deck_history_sheet_close,
+                  icon: const Icon(Icons.close_rounded),
                 ),
-              ),
-
-              // Starburst badge with day/month number
-              Center(
-                child: SizedBox(
-                  width: 112,
-                  height: 112,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SvgPicture.string(
-                        _starburstBadgeSvg,
-                        width: 112,
-                        height: 112,
-                      ),
-                      Text(
-                        '${detail.badgeNumber}',
-                        style: t.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 28,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (!detail.hasActivity)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Text(
+                  detail.isMonth
+                      ? l.deck_progress_empty_month
+                      : l.deck_progress_empty_day,
+                  textAlign: TextAlign.center,
+                  style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
                 ),
-              ),
-              const SizedBox(height: 10),
-
-              // Formatted date title
-              Text(
-                _formatPeriodTitle(context),
-                textAlign: TextAlign.center,
-                style: t.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: c.onSurface,
+              )
+            else ...[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: accent.withValues(alpha: .22)),
                 ),
-              ),
-              const SizedBox(height: 18),
-
-              // 3 metric boxes row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _PeriodMetricBox(
-                    value: '${detail.cardsPracticed}',
-                    label: l.deck_progress_metric_card,
-                  ),
-                  const SizedBox(width: 14),
-                  _PeriodMetricBox(
-                    value: '${detail.accuracyPercent}%',
-                    label: l.deck_progress_metric_accurate,
-                  ),
-                  const SizedBox(width: 14),
-                  _PeriodMetricBox(
-                    value: '${detail.activeMinutes}m',
-                    label: l.deck_progress_metric_active,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22),
-
-              // Top 3 Weakest Cards header
-              Text(
-                l.deck_progress_weakest_cards_title,
-                textAlign: TextAlign.center,
-                style: t.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: c.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              if (detail.weakestCards.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    l.deck_progress_weakest_empty,
-                    textAlign: TextAlign.center,
-                    style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
-                  ),
-                )
-              else
-                ...List.generate(detail.weakestCards.length, (index) {
-                  final item = detail.weakestCards[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _WeakCardRow(
-                      rank: index + 1,
-                      item: item,
-                      isHighlighted: index == 0,
+                child: Column(
+                  children: [
+                    _Stat(
+                      label: l.deck_progress_metric_accurate,
+                      value: hasScore ? '${detail.accuracyPercent}%' : '—',
+                      prominent: true,
                     ),
-                  );
-                }),
+                    const SizedBox(height: 10),
+                    LinearProgressIndicator(
+                      value: detail.accuracy,
+                      minHeight: 7,
+                      color: accent,
+                      backgroundColor: c.onSurface.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(8),
+                      semanticsLabel: l.deck_progress_metric_accurate,
+                    ),
+                    const SizedBox(height: 12),
+                    _Stat(
+                      label: l.deck_progress_metric_card,
+                      value: '${detail.cardsPracticed}',
+                    ),
+                    _Stat(
+                      label: l.deck_progress_correct,
+                      value: '${detail.correctAnswer}',
+                    ),
+                    _Stat(
+                      label: l.deck_progress_incorrect,
+                      value: '${detail.wrong}',
+                    ),
+                    _Stat(
+                      label: l.deck_progress_metric_active,
+                      value: l.deck_history_minutes_badge(detail.activeMinutes),
+                    ),
+                  ],
+                ),
+              ),
+              if (cards != null)
+                FutureBuilder<List<WeakCardSummary>>(
+                  future: cards,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Text(l.deck_progress_cards_error),
+                      );
+                    }
+                    final results = snapshot.data;
+                    if (results == null) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (results.isEmpty) return const SizedBox.shrink();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 20),
+                        Text(
+                          l.deck_progress_weakest_cards_title,
+                          style: t.titleSmall,
+                        ),
+                        for (final item in results) _WeakCardRow(item: item),
+                      ],
+                    );
+                  },
+                ),
             ],
-          ),
+            if (onOpenCalendar != null) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                icon: const Icon(Icons.calendar_view_month_rounded),
+                label: Text(l.deck_progress_open_calendar),
+                style: FilledButton.styleFrom(
+                  foregroundColor: AppColors.mainText,
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onOpenCalendar!();
+                },
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _PeriodMetricBox extends StatelessWidget {
-  final String value;
-  final String label;
+class _Stat extends StatelessWidget {
+  const _Stat({
+    required this.label,
+    required this.value,
+    this.prominent = false,
+  });
 
-  const _PeriodMetricBox({required this.value, required this.label});
+  final String label;
+  final String value;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:t) = WidgetVars.of(context);
-
-    return Container(
-      width: 76,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: AppColors.secondary,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    final WidgetVars(:t, :c) = WidgetVars.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
         children: [
-          Text(
-            value,
-            style: t.titleMedium?.copyWith(
-              fontWeight: FontWeight.w900,
-              fontSize: 17,
-              color: const Color(0xFF5D3A1A),
+          Expanded(
+            child: Text(
+              label,
+              style: prominent
+                  ? t.titleMedium
+                  : t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: t.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: 11,
-              color: const Color(0xFF7A5230),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: prominent
+                  ? t.headlineSmall?.copyWith(fontWeight: FontWeight.w900)
+                  : t.titleSmall,
             ),
           ),
         ],
@@ -236,91 +221,33 @@ class _PeriodMetricBox extends StatelessWidget {
 }
 
 class _WeakCardRow extends StatelessWidget {
-  final int rank;
-  final WeakCardSummary item;
-  final bool isHighlighted;
+  const _WeakCardRow({required this.item});
 
-  const _WeakCardRow({
-    required this.rank,
-    required this.item,
-    required this.isHighlighted,
-  });
+  final WeakCardSummary item;
 
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isHighlighted ? c.onSurfaceVariant : c.outline,
-          width: 1.1,
-        ),
+        border: Border.all(color: c.outlineVariant),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(
-              color: AppColors.error,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$rank',
-              style: t.labelMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.mainText,
-              ),
-            ),
+          Text(item.card.translation, style: t.titleSmall),
+          Text(
+            item.card.defaultLanguage,
+            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.card.translation,
-                  style: t.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    color: c.onSurface,
-                  ),
-                ),
-                Text(
-                  item.card.defaultLanguage,
-                  style: t.bodySmall?.copyWith(
-                    fontSize: 11,
-                    color: c.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Text(
-                      l.deck_progress_wrong_count(item.wrongCount),
-                      style: t.labelSmall?.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: c.error,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      l.deck_progress_accurate_percent(item.accuracyPercent),
-                      style: t.labelSmall?.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: c.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          const SizedBox(height: 4),
+          Text(
+            '${l.deck_progress_wrong_count(item.wrongCount)}  ·  ${l.deck_progress_accurate_percent(item.accuracyPercent)}',
+            style: t.labelMedium,
           ),
         ],
       ),

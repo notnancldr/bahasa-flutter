@@ -19,8 +19,23 @@ class StudySessionRepositoryImpl implements StudySessionRepository {
   }
 
   @override
-  Future<List<DeckCardItem>> getSessionCards(String deckId, {int limit = 10}) {
-    return _localDataSource.getSessionCards(deckId, limit: limit);
+  Future<List<DeckCardItem>> getSessionCards(
+    String deckId, {
+    required String gameType,
+    int limit = 10,
+    List<String>? cardIds,
+  }) {
+    return _localDataSource.getSessionCards(
+      deckId,
+      gameType: gameType,
+      limit: limit,
+      cardIds: cardIds,
+    );
+  }
+
+  @override
+  Future<void> markCardsLearning(String deckId, List<String> cardIds) {
+    return _localDataSource.markCardsLearning(deckId, cardIds);
   }
 
   @override

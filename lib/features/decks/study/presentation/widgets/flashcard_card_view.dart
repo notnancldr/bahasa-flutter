@@ -99,19 +99,83 @@ class _QuestionCardFace extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              AppColors.accuracyTeal.withValues(alpha: .12),
+              Theme.of(context).colorScheme.surfaceContainer,
+            ),
+            Theme.of(context).colorScheme.surfaceContainerHighest,
+            Color.alphaBlend(
+              AppColors.accuracyBlue.withValues(alpha: .09),
+              Theme.of(context).colorScheme.surfaceContainer,
+            ),
+          ],
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.primary, width: 1.5),
+        border: Border.all(
+          color:
+              (WidgetVars.of(context).isDark
+                      ? AppColors.accuracyMint
+                      : AppColors.accuracyTeal)
+                  .withValues(alpha: .65),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.accuracyTeal.withValues(
+              alpha: WidgetVars.of(context).isDark ? .13 : .08,
+            ),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            l.flashcard_question_label,
-            style: t.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.onSurfaceVariant,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 190),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.accuracyBlue.withValues(alpha: .13),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.accuracyBlue.withValues(alpha: .35),
+                    ),
+                  ),
+                  child: Text(
+                    l.flashcard_question_label.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: c.onSurface,
+                      letterSpacing: .4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Tooltip(
+                message: l.flashcard_audio_unavailable,
+                child: Icon(
+                  Icons.volume_up_rounded,
+                  size: 20,
+                  color: c.onSurfaceVariant.withValues(alpha: .75),
+                  semanticLabel: l.flashcard_audio_unavailable,
+                ),
+              ),
+            ],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

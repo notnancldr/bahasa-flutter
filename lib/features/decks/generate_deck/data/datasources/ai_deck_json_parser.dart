@@ -77,8 +77,11 @@ class AiDeckJsonParser {
 
     for (final item in rawCards) {
       if (item is Map<String, dynamic>) {
-        final defLang = item['defaultLanguage']?.toString() ?? '';
-        final trans = item['translation']?.toString() ?? '';
+        final source = item['defaultLanguage'];
+        final target = item['translation'];
+        if (source is! String || target is! String) continue;
+        final defLang = source.trim();
+        final trans = target.trim();
         final phonetic = item['phoneticLang']?.toString() ?? '';
         final context = item['additionalContext']?.toString() ?? '';
 
@@ -108,9 +111,10 @@ class AiDeckJsonParser {
     required String? generatedName,
     required String? generatedExplanation,
     required List<EuyCardModel> cards,
+    String? deckId,
   }) {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final deckId = 'gen_${nowMs}_${randomChar(8)}';
+    final stableId = deckId ?? 'gen_${nowMs}_${randomChar(8)}';
 
     final name = (generatedName != null && generatedName.trim().isNotEmpty)
         ? generatedName.trim()
@@ -124,7 +128,7 @@ class AiDeckJsonParser {
               : 'Kosakata harian terstruktur');
 
     return EuyDeckModel(
-      id: deckId,
+      id: stableId,
       name: name,
       language: request.language,
       difficulty: request.difficulty,

@@ -52,7 +52,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
     try {
       final cards = _queryCards(deckDb);
       final statsRows = deckDb.select('''
-        SELECT date, totalActiveTime, cardsPracticed, correctAnswer, accuracyRate
+        SELECT date, totalActiveTime, cardsPracticed, correctAnswer
         FROM daily_deck_stats
         ORDER BY date DESC;
       ''');
@@ -86,7 +86,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
     try {
       final cards = _queryCards(deckDb);
       final statsRows = deckDb.select('''
-        SELECT date, totalActiveTime, cardsPracticed, correctAnswer, accuracyRate
+        SELECT date, totalActiveTime, cardsPracticed, correctAnswer
         FROM daily_deck_stats
         ORDER BY date DESC;
       ''');
@@ -97,7 +97,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
         cards,
       );
 
-      final dailyStatsByDateKey = <String, DailyStatSummary>{};
+      final dailyStatsByDateKey = <String, DeckPeriodStats>{};
       for (final row in statsRows) {
         final dateStr = row['date'] as String?;
         if (dateStr == null) continue;
@@ -105,46 +105,13 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
         if (parsed == null) continue;
         final normalized = DateTime(parsed.year, parsed.month, parsed.day);
         final key = formatDateKey(normalized);
-        dailyStatsByDateKey[key] = DailyStatSummary(
+        dailyStatsByDateKey[key] = DeckPeriodStats(
           date: normalized,
           activeTimeMs: row['totalActiveTime'] as int? ?? 0,
           cardsPracticed: row['cardsPracticed'] as int? ?? 0,
           correctAnswer: row['correctAnswer'] as int? ?? 0,
-          accuracyRate: (row['accuracyRate'] as num?)?.toDouble() ?? 0.0,
         );
       }
-
-      // Weekly Mon..Sun active booleans for the current week
-      final monday = DateTime(
-        now.year,
-        now.month,
-        now.day,
-      ).subtract(Duration(days: now.weekday - 1));
-      final weeklyActiveDays = List<bool>.generate(7, (index) {
-        final day = monday.add(Duration(days: index));
-        final stat = dailyStatsByDateKey[formatDateKey(day)];
-        return stat != null &&
-            (stat.cardsPracticed > 0 || stat.activeTimeMs > 0);
-      });
-
-      // Monthly stats for 1..12 of now.year
-      final monthlyStats = List<MonthlyStatPoint>.generate(12, (index) {
-        final month = index + 1;
-        return _aggregateMonth(dailyStatsByDateKey.values, now.year, month);
-      });
-
-      // Current month vs previous month comparisons
-      final thisMonthPoint = _aggregateMonth(
-        dailyStatsByDateKey.values,
-        now.year,
-        now.month,
-      );
-      final prevMonthDate = DateTime(now.year, now.month - 1, 1);
-      final lastMonthPoint = _aggregateMonth(
-        dailyStatsByDateKey.values,
-        prevMonthDate.year,
-        prevMonthDate.month,
-      );
 
       final overallWeakestCards = _queryWeakestCardsOverall(deckDb, cards);
 
@@ -152,15 +119,7 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
         deck: deck,
         streakCount: streakCount,
         overallAccuracyPercent: overallAccuracyPercent,
-        thisMonthAccuracyPercent: thisMonthPoint.cardsPracticed > 0
-            ? thisMonthPoint.accuracyPercent
-            : overallAccuracyPercent,
-        lastMonthAccuracyPercent: lastMonthPoint.accuracyPercent,
-        thisMonthActiveMinutes: thisMonthPoint.activeMinutes,
-        lastMonthActiveMinutes: lastMonthPoint.activeMinutes,
-        weeklyActiveDays: weeklyActiveDays,
         dailyStatsByDateKey: dailyStatsByDateKey,
-        monthlyStats: monthlyStats,
         overallWeakestCards: overallWeakestCards,
         referenceDate: now,
       );
@@ -181,64 +140,37 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
     );
 
     try {
-      final cards = _queryCards(deckDb);
-      final cardMap = {for (final c in cards) c.idCard: c};
-
-      final logRows = deckDb.select(
+      // Daily stats count a session on its completion date, even across midnight.
+      final rows = deckDb.select(
         '''
-        SELECT
-          idCard,
-          COUNT(*) AS totalAttempts,
-          SUM(CASE WHEN isCorrect >= 0.5 THEN 1 ELSE 0 END) AS correctAttempts
-        FROM logs
-        WHERE timestamp >= ? AND timestamp <= ?
-        GROUP BY idCard
-        HAVING totalAttempts > 0
-        ORDER BY (totalAttempts - correctAttempts) DESC,
-                 (CAST(correctAttempts AS REAL) / totalAttempts) ASC
+        SELECT c.*, COUNT(*) AS attempts,
+               SUM(CASE WHEN l.isCorrect < 0.5 THEN 1 ELSE 0 END) AS mistakes
+        FROM sessions s
+        JOIN logs l ON l.idSession = s.idSession
+        JOIN cards c ON c.idCard = l.idCard
+        WHERE s.completedAt BETWEEN ? AND ?
+        GROUP BY c.idCard
+        HAVING mistakes > 0
+        ORDER BY mistakes DESC, attempts ASC, c.idCard
         LIMIT 3;
-      ''',
+        ''',
         [startEpochMs, endEpochMs],
       );
-
-      if (logRows.isNotEmpty) {
-        final results = <WeakCardSummary>[];
-        for (final row in logRows) {
-          final idCard = row['idCard'] as String?;
-          final card = idCard != null ? cardMap[idCard] : null;
-          if (card == null) continue;
-          final total = row['totalAttempts'] as int? ?? 0;
-          final correct = row['correctAttempts'] as int? ?? 0;
-          final wrong = (total - correct).clamp(0, total);
-          final acc = total > 0
-              ? ((correct * 100) / total).round().clamp(0, 100)
-              : 0;
-          results.add(
-            WeakCardSummary(
-              card: card,
-              wrongCount: wrong,
-              accuracyPercent: acc,
-            ),
-          );
-        }
-        if (results.isNotEmpty) {
-          return results;
-        }
-      }
-
-      return _queryWeakestCardsOverall(deckDb, cards);
+      return rows.map((row) {
+        final wrong = row['mistakes'] as int;
+        final attempts = row['attempts'] as int;
+        return WeakCardSummary(
+          card: _readCard(row),
+          wrongCount: wrong,
+          accuracyPercent: ((attempts - wrong) * 100 / attempts).round(),
+        );
+      }).toList();
     } finally {
       deckDb.close();
     }
   }
 
-  /// Formats a [DateTime] as `YYYY-MM-DD`.
-  static String formatDateKey(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
+  static String formatDateKey(DateTime date) => DeckPeriodStats.dateKey(date);
 
   Future<DeckItem> _loadDeckItem(String deckId) async {
     final mainDb = await _mainDbLoader.openDatabase(
@@ -281,23 +213,26 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
   List<DeckCardItem> _queryCards(CommonDatabase deckDb) {
     final rows = deckDb.select('''
       SELECT idCard, defaultLanguage, translation, phoneticLang, additionalContext,
-             reps, correctAnswer, finalScore
+             reps, correctAnswer, finalScore, studyStatus
       FROM cards
       ORDER BY createdAt ASC, idCard ASC;
     ''');
 
-    return rows.map((row) {
-      return DeckCardItem(
-        idCard: row['idCard'] as String,
-        defaultLanguage: row['defaultLanguage'] as String? ?? '',
-        translation: row['translation'] as String? ?? '',
-        phoneticLang: row['phoneticLang'] as String? ?? '',
-        additionalContext: row['additionalContext'] as String? ?? '',
-        reps: row['reps'] as int? ?? 0,
-        correctAnswer: row['correctAnswer'] as int? ?? 0,
-        finalScore: row['finalScore'] as int? ?? 0,
-      );
-    }).toList();
+    return rows.map(_readCard).toList();
+  }
+
+  DeckCardItem _readCard(Map<String, dynamic> row) {
+    return DeckCardItem(
+      idCard: row['idCard'] as String,
+      defaultLanguage: row['defaultLanguage'] as String? ?? '',
+      translation: row['translation'] as String? ?? '',
+      phoneticLang: row['phoneticLang'] as String? ?? '',
+      additionalContext: row['additionalContext'] as String? ?? '',
+      reps: row['reps'] as int? ?? 0,
+      correctAnswer: row['correctAnswer'] as int? ?? 0,
+      finalScore: row['finalScore'] as int? ?? 0,
+      studyStatus: CardStudyStatus.fromStorage(row['studyStatus'] as String?),
+    );
   }
 
   int _calculateStreak(List<Map<String, dynamic>> statsRows, DateTime now) {
@@ -373,36 +308,6 @@ class DeckDetailsLocalDataSourceImpl implements DeckDetailsLocalDataSource {
     }
 
     return 0;
-  }
-
-  MonthlyStatPoint _aggregateMonth(
-    Iterable<DailyStatSummary> dailyStats,
-    int year,
-    int month,
-  ) {
-    var activeTimeMs = 0;
-    var cardsPracticed = 0;
-    var correctAnswer = 0;
-
-    for (final stat in dailyStats) {
-      if (stat.date.year == year && stat.date.month == month) {
-        activeTimeMs += stat.activeTimeMs;
-        cardsPracticed += stat.cardsPracticed;
-        correctAnswer += stat.correctAnswer;
-      }
-    }
-
-    final accuracyPercent = cardsPracticed > 0
-        ? ((correctAnswer * 100) / cardsPracticed).round().clamp(0, 100)
-        : 0;
-
-    return MonthlyStatPoint(
-      month: month,
-      activeTimeMs: activeTimeMs,
-      cardsPracticed: cardsPracticed,
-      correctAnswer: correctAnswer,
-      accuracyPercent: accuracyPercent,
-    );
   }
 
   List<WeakCardSummary> _queryWeakestCardsOverall(

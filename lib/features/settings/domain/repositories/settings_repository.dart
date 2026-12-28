@@ -26,13 +26,4 @@ abstract class SettingsRepository {
 
   /// Sets whether onboarding has been completed.
   Future<void> setOnboardingCompleted(bool completed);
-
-  /// Checks if online AI deck generation can be performed today (limit: 1 deck per day).
-  Future<bool> canGenerateOnlineDeckToday();
-
-  /// Records that an online AI deck generation was completed today.
-  Future<void> recordOnlineDeckGeneration();
-
-  /// Resets the daily online AI deck generation tracker.
-  Future<void> resetOnlineDeckGeneration();
 }

@@ -69,6 +69,12 @@ Hope you enjoy learning!
           },
           // Missing translation -> should be filtered out
           {'defaultLanguage': 'Tori', 'translation': ''},
+          {'defaultLanguage': 'Tori', 'translation': '   '},
+          {'defaultLanguage': 12, 'translation': 'A'},
+          {
+            'defaultLanguage': 'Tori',
+            'translation': ['Bird'],
+          },
           // Non-map element -> should be ignored
           'invalid item',
         ];
@@ -94,6 +100,7 @@ Hope you enjoy learning!
           language: 'Japanese',
           difficulty: 'beginner',
           description: 'Original description',
+          targetCards: 1,
         );
 
         final cards = AiDeckJsonParser.parseCards([

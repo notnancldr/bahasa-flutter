@@ -1,3 +1,4 @@
+import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
@@ -30,81 +31,83 @@ class ReviewRecommendationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final WidgetVars(:c, :t, :l, :isDark) = WidgetVars.of(context);
 
-    final cardBgColor = c.surfaceContainerLow;
-    final borderColor = c.outlineVariant;
-    final tagBgColor = c.secondaryContainer;
-    final tagTextColor = c.onSecondaryContainer;
-    final buttonBgColor = c.primaryContainer;
-    final buttonTextColor = c.onPrimaryContainer;
+    final accent = AppColors.streakDark;
+    final cardBgColor = Color.lerp(
+      c.surfaceContainerLow,
+      accent,
+      isDark ? .10 : .07,
+    )!;
+    final borderColor = Color.lerp(c.outlineVariant, accent, .28)!;
+    final tagBgColor = accent.withValues(alpha: isDark ? .16 : .20);
+    final tagTextColor = isDark ? AppColors.streakDark : AppColors.mainText;
+    final buttonBgColor = accent;
+    final buttonTextColor = c.onPrimary;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       decoration: BoxDecoration(
-        color: cardBgColor,
-        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [cardBgColor, c.surfaceContainerLow],
+        ),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withAlpha(8),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Left side: Tag, Title, Subtitle
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tagBgColor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    tag,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: tagTextColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  title,
-                  style: t.titleMedium?.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: c.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: t.bodySmall?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: isDark ? .08 : .10),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-          const SizedBox(width: 12),
-          // Right side: 'Ulas' pill action button with play arrow
-          FilledButton.icon(
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final details = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: tagBgColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  tag,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: tagTextColor,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: t.titleMedium?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: c.onSurface,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: t.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: c.onSurfaceVariant,
+                ),
+              ),
+            ],
+          );
+
+          final button = FilledButton.icon(
             key: actionKey,
             onPressed: onReview,
             iconAlignment: IconAlignment.end,
@@ -122,8 +125,28 @@ class ReviewRecommendationCard extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-          ),
-        ],
+          );
+
+          if (constraints.maxWidth < 280) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                details,
+                const SizedBox(height: 12),
+                Align(alignment: AlignmentDirectional.centerEnd, child: button),
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: details),
+              const SizedBox(width: 12),
+              button,
+            ],
+          );
+        },
       ),
     );
   }

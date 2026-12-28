@@ -72,6 +72,5 @@ class ProfileRepositoryImpl implements ProfileRepository {
     await SettingsDependencies.settingsDataSource.saveOnboardingCompleted(
       false,
     );
-    await SettingsDependencies.settingsDataSource.resetOnlineDeckGeneration();
   }
 }

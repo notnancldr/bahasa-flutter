@@ -50,19 +50,4 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<void> setOnboardingCompleted(bool completed) async {
     await settingsDataSource.saveOnboardingCompleted(completed);
   }
-
-  @override
-  Future<bool> canGenerateOnlineDeckToday() async {
-    return settingsDataSource.canGenerateOnlineDeckToday();
-  }
-
-  @override
-  Future<void> recordOnlineDeckGeneration() async {
-    await settingsDataSource.recordOnlineDeckGeneration();
-  }
-
-  @override
-  Future<void> resetOnlineDeckGeneration() async {
-    await settingsDataSource.resetOnlineDeckGeneration();
-  }
 }

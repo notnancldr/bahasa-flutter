@@ -1,223 +1,99 @@
+import 'dart:math' as math;
+
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../domain/entities/deck_progress_data.dart';
 
-/// 12-month vertical bar chart (`J F M A M J J A S O N D`) with dashed
-/// horizontal gridlines (`0, 1, 10, 30, 50, 70, 100`).
-///
-/// Tapping any month bar triggers [onMonthTap] with the 1-indexed month number.
+/// A full year of labelled bars with touch targets wide enough for month names.
 class ProgressMonthlyBarChart extends StatelessWidget {
-  /// 12 monthly stat points for the year.
-  final List<MonthlyStatPoint> monthlyStats;
-
-  /// Which metric determines bar height.
-  final DeckProgressMetricType metricType;
-
-  /// Callback invoked when a month bar (1..12) is tapped.
-  final ValueChanged<int> onMonthTap;
-
-  /// Creates a [ProgressMonthlyBarChart].
   const ProgressMonthlyBarChart({
     super.key,
-    required this.monthlyStats,
+    required this.year,
+    required this.progress,
     required this.metricType,
     required this.onMonthTap,
   });
 
-  static const List<String> _monthInitials = [
-    'J',
-    'F',
-    'M',
-    'A',
-    'M',
-    'J',
-    'J',
-    'A',
-    'S',
-    'O',
-    'N',
-    'D',
-  ];
-
-  static const List<int> _gridLevels = [100, 70, 50, 30, 10, 1, 0];
-
-  double _resolveNormalizedHeight(MonthlyStatPoint point) {
-    final rawValue = metricType == DeckProgressMetricType.accuracy
-        ? point.accuracyPercent.toDouble()
-        : (point.cardsPracticed > 0
-              ? point.cardsPracticed.toDouble().clamp(1.0, 100.0)
-              : point.activeMinutes.toDouble().clamp(0.0, 100.0));
-    return (rawValue / 100.0).clamp(0.0, 1.0);
-  }
+  final int year;
+  final DeckProgressData progress;
+  final DeckProgressMetricType metricType;
+  final ValueChanged<DeckPeriodStats> onMonthTap;
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:t, :c) = WidgetVars.of(context);
-    const chartHeight = 220.0;
-
-    return SizedBox(
-      height: chartHeight + 32,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Y-axis labels
-          SizedBox(
-            width: 26,
-            height: chartHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: _gridLevels.map((lvl) {
-                return Text(
-                  '$lvl',
-                  style: t.labelSmall?.copyWith(
-                    fontSize: 9,
-                    color: c.onSurfaceVariant,
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(width: 6),
-
-          // Chart area + X-axis labels
-          Expanded(
-            child: Column(
-              children: [
-                SizedBox(
-                  height: chartHeight,
-                  child: Stack(
-                    children: [
-                      // Dashed horizontal gridlines
-                      Positioned.fill(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: List.generate(_gridLevels.length, (idx) {
-                            final isBottom = idx == _gridLevels.length - 1;
-                            return CustomPaint(
-                              size: const Size(double.infinity, 1),
-                              painter: _DashedLinePainter(
-                                color: c.outline,
-                                isSolid: isBottom,
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-
-                      // 12 tappable bars
-                      Positioned.fill(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: List.generate(12, (index) {
-                            final point = index < monthlyStats.length
-                                ? monthlyStats[index]
-                                : MonthlyStatPoint(
-                                    month: index + 1,
-                                    activeTimeMs: 0,
-                                    cardsPracticed: 0,
-                                    correctAnswer: 0,
-                                    accuracyPercent: 0,
-                                  );
-                            final ratio = _resolveNormalizedHeight(point);
-                            final barHeight = ratio > 0
-                                ? (ratio * (chartHeight - 8)).clamp(
-                                    12.0,
-                                    chartHeight,
-                                  )
-                                : 6.0;
-
-                            return Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => onMonthTap(index + 1),
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 220),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 3,
-                                    ),
-                                    height: barHeight,
-                                    decoration: BoxDecoration(
-                                      color: ratio > 0
-                                          ? AppColors.success
-                                          : c.outline.withValues(alpha: 0.35),
-                                      borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(4),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(12, (index) {
-                    return Expanded(
-                      child: Text(
-                        _monthInitials[index],
-                        textAlign: TextAlign.center,
-                        style: t.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 10,
-                          color: c.onSurface,
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final WidgetVars(:t, :c, :l, :isDark) = WidgetVars.of(context);
+    final label = DateFormat.MMM(Localizations.localeOf(context).languageCode);
+    final points = List.generate(
+      12,
+      (i) => progress.monthStat(DateTime(year, i + 1)),
     );
-  }
-}
+    final accuracy = metricType == DeckProgressMetricType.accuracy;
+    final maxMinutes = points.fold(
+      1,
+      (value, point) => math.max(value, point.activeMinutes),
+    );
+    final accent = isDark ? AppColors.accuracyBlue : AppColors.accuracyTeal;
 
-class _DashedLinePainter extends CustomPainter {
-  final Color color;
-  final bool isSolid;
-
-  const _DashedLinePainter({required this.color, required this.isSolid});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.0;
-
-    if (isSolid) {
-      canvas.drawLine(Offset.zero, Offset(size.width, 0), paint);
-      return;
-    }
-
-    const dashWidth = 4.0;
-    const dashSpace = 3.0;
-    var startX = 0.0;
-    while (startX < size.width) {
-      canvas.drawLine(
-        Offset(startX, 0),
-        Offset((startX + dashWidth).clamp(0.0, size.width), 0),
-        paint,
+    Widget bar(DeckPeriodStats point) {
+      final date = point.date;
+      final current = DateUtils.isSameMonth(date, progress.referenceDate);
+      final hasScore = point.cardsPracticed > 0;
+      final value = accuracy
+          ? (hasScore ? '${point.accuracyPercent}%' : '—')
+          : l.deck_history_minutes_badge(point.activeMinutes);
+      final ratio = accuracy
+          ? point.accuracy
+          : point.activeMinutes / maxMinutes;
+      return OutlinedButton(
+        onPressed: () => onMonthTap(point),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          backgroundColor: current ? c.primaryContainer : c.surfaceContainer,
+          side: BorderSide(color: current ? accent : c.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label.format(date), style: t.labelLarge),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: t.titleMedium),
+            ),
+            const SizedBox(height: 8),
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: ratio,
+                color: accent,
+                backgroundColor: c.onSurface.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ],
+        ),
       );
-      startX += dashWidth + dashSpace;
     }
-  }
 
-  @override
-  bool shouldRepaint(covariant _DashedLinePainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.isSolid != isSolid;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final large = MediaQuery.textScalerOf(context).scale(14) > 19;
+        final columns = large || constraints.maxWidth < 300 ? 2 : 3;
+        const gap = 8.0;
+        final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final point in points)
+              SizedBox(width: width, child: bar(point)),
+          ],
+        );
+      },
+    );
   }
 }

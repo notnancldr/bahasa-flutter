@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
@@ -11,16 +9,17 @@ import 'package:bahasa/features/login/data/services/model_download_service.dart'
 import 'package:bahasa/features/login/domain/entities/ai_model_preference.dart';
 import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:bahasa/features/settings/presentation/bloc/online_ai_cubit.dart';
+import 'package:bahasa/features/settings/presentation/pages/online_ai_page.dart';
 import 'package:bahasa/features/settings/settings_dependencies.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../bloc/generate_deck_bloc.dart';
 import '../bloc/generate_deck_event.dart';
 import '../bloc/generate_deck_state.dart';
+import '../../domain/entities/deck_generation_draft.dart';
 import '../widgets/deck_generation_country_step.dart';
 import '../widgets/deck_generation_description_step.dart';
 import '../widgets/deck_generation_difficulty_step.dart';
@@ -62,22 +61,23 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
   final _settings = SettingsDependencies.createSettingsRepository();
   bool? _needsSetup;
   AiConnection? _connection;
-  Timer? _timer;
-  String? _countdown;
+  late final _cardCount = TextEditingController(
+    text: _connection == null ? '50' : '100',
+  );
 
   @override
   void initState() {
     super.initState();
     final bloc = context.read<GenerateDeckBloc>();
-    if (bloc.state is GenerateDeckErrorState ||
-        bloc.state is GenerateDeckSuccessState) {
+    if (bloc.state is GenerateDeckSuccessState) {
       bloc.add(const ConfirmGenerationCompleted());
+    } else if (bloc.state is GenerateDeckWizardState) {
+      bloc.add(const RestoreGenerationDraftRequested());
     }
     _refreshAvailability();
   }
 
   Future<void> _refreshAvailability() async {
-    _timer?.cancel();
     final mode = await _settings.getAiModelPreference();
     final online = mode == AiModelType.online;
     if (online) await SettingsDependencies.onlineAi.initialize();
@@ -88,35 +88,16 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
       AiModelType.local =>
         kIsWeb || !await ModelDownloadService().isModelDownloaded(),
     };
-    final blocked =
-        !needsSetup && online && !await _settings.canGenerateOnlineDeckToday();
     if (!mounted) return;
     setState(() {
       _needsSetup = needsSetup;
       _connection = connection;
-      _countdown = null;
     });
-    if (!blocked) return;
-
-    final now = DateTime.now();
-    final reset = DateTime(now.year, now.month, now.day + 1);
-    void tick() {
-      final remaining = reset.difference(DateTime.now());
-      if (remaining <= Duration.zero) {
-        _timer?.cancel();
-        setState(() => _countdown = null);
-        return;
-      }
-      setState(() => _countdown = remaining.toString().split('.').first);
-    }
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
-    tick();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _cardCount.dispose();
     super.dispose();
   }
 
@@ -139,6 +120,8 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: switch (state) {
                 GenerateDeckWizardState() => _buildWizard(context, state, bloc),
+                GenerateDeckDraftAvailableState(:final draft) =>
+                  _buildRestoredDraft(context, draft, bloc),
                 GenerateDeckInProgressState(
                   :final collectedCards,
                   :final totalCards,
@@ -164,41 +147,23 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                       ),
                     ],
                   ),
-                GenerateDeckErrorState(:final errorMessage, :final issue) =>
-                  Column(
-                    children: [
-                      Text(
-                        l.deck_gen_progress_header,
-                        style: t.titleMedium?.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: c.onSurface,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: DeckGenerationErrorView(
-                          errorMessage: issue?.message(l) ?? errorMessage,
-                          onBackToHome: () {
-                            bloc.add(const ConfirmGenerationCompleted());
-                            context.go(AppRoutes.home);
-                          },
-                          onSettings: issue == null
-                              ? null
-                              : () async {
-                                  await context.push(AppRoutes.settingsAi);
-                                  if (!mounted) return;
-                                  await _refreshAvailability();
-                                  if (mounted) {
-                                    bloc.add(
-                                      const ConfirmGenerationCompleted(),
-                                    );
-                                  }
-                                },
-                        ),
-                      ),
-                    ],
+                GenerateDeckErrorState(
+                  :final errorMessage,
+                  :final issue,
+                  :final draftId,
+                  :final failedConnectionId,
+                  :final readyCardCount,
+                  :final requestUncertain,
+                ) =>
+                  _buildErrorView(
+                    context,
+                    bloc,
+                    errorMessage: errorMessage,
+                    issue: issue,
+                    draftId: draftId,
+                    connectionId: failedConnectionId,
+                    readyCardCount: readyCardCount,
+                    requestUncertain: requestUncertain,
                   ),
                 GenerateDeckSuccessState() => const SizedBox.shrink(),
               },
@@ -209,6 +174,203 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
     );
   }
 
+  Widget _buildRestoredDraft(
+    BuildContext context,
+    DeckGenerationDraft draft,
+    GenerateDeckBloc bloc,
+  ) {
+    final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
+    final connection = SettingsDependencies.onlineAi.active;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.deck_gen_draft_title, style: t.headlineSmall),
+        const SizedBox(height: 12),
+        Text(
+          l.deck_gen_cards_collected_progress(
+            draft.cards.length,
+            draft.request.targetCards,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(l.deck_gen_draft_help, style: t.bodyMedium),
+        if (draft.requestPending || draft.requestUncertain)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              l.deck_gen_draft_pending,
+              style: t.bodySmall?.copyWith(color: c.error),
+            ),
+          ),
+        const Spacer(),
+        if (connection != null)
+          FilledButton(
+            onPressed: () => bloc.add(
+              ResumeGenerationRequested(
+                draftId: draft.id,
+                reviewed: connection,
+              ),
+            ),
+            child: Text(l.deck_gen_draft_resume),
+          ),
+        OutlinedButton(
+          onPressed: () => _chooseKeyAndResume(context, bloc, draft.id),
+          child: Text(l.deck_gen_error_choose_key),
+        ),
+        TextButton(
+          onPressed: () => _openOnlineAndResume(context, bloc, draft.id),
+          child: Text(l.deck_gen_error_add_key),
+        ),
+        if (draft.cards.isNotEmpty)
+          TextButton(
+            onPressed: () => bloc.add(SavePartialGenerationRequested(draft.id)),
+            child: Text(l.deck_gen_error_save_partial(draft.cards.length)),
+          ),
+        TextButton(
+          onPressed: () => bloc.add(DiscardGenerationDraftRequested(draft.id)),
+          child: Text(l.deck_gen_draft_discard),
+        ),
+        TextButton(
+          onPressed: () => context.go(AppRoutes.home),
+          child: Text(l.deck_gen_draft_later),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildErrorView(
+    BuildContext context,
+    GenerateDeckBloc bloc, {
+    required String errorMessage,
+    required AiFailure? issue,
+    required String? draftId,
+    required String? connectionId,
+    required int readyCardCount,
+    required bool requestUncertain,
+  }) {
+    final WidgetVars(:l) = WidgetVars.of(context);
+    final isOffline = issue == AiFailure.offline;
+    final isAuthFailure = issue == AiFailure.invalidKey;
+    return Column(
+      children: [
+        Text(l.deck_gen_progress_header),
+        const SizedBox(height: 16),
+        Expanded(
+          child: DeckGenerationErrorView(
+            errorMessage: issue?.message(l) ?? errorMessage,
+            requestUncertain: requestUncertain,
+            readyCardCount: readyCardCount,
+            onBackToHome: () => context.go(AppRoutes.home),
+            onSettings: draftId == null && issue != null
+                ? () => context.push(AppRoutes.settingsAi)
+                : null,
+            onTryAnotherModel:
+                draftId != null &&
+                    !isAuthFailure &&
+                    !isOffline &&
+                    connectionId != null
+                ? () => _openOnlineAndResume(
+                    context,
+                    bloc,
+                    draftId,
+                    connectionId: connectionId,
+                  )
+                : null,
+            onChooseKey: draftId != null && !isOffline
+                ? () => _chooseKeyAndResume(context, bloc, draftId)
+                : null,
+            onAddKey: draftId != null && !isOffline
+                ? () => _openOnlineAndResume(context, bloc, draftId)
+                : null,
+            onSavePartial: draftId != null && readyCardCount > 0
+                ? () => bloc.add(SavePartialGenerationRequested(draftId))
+                : null,
+            onDiscardDraft: draftId != null
+                ? () => bloc.add(DiscardGenerationDraftRequested(draftId))
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openOnlineAndResume(
+    BuildContext context,
+    GenerateDeckBloc bloc,
+    String draftId, {
+    String? connectionId,
+  }) async {
+    final online = SettingsDependencies.onlineAi;
+    final saved = await OnlineAiPage.open(
+      context,
+      online,
+      connectionId: connectionId,
+    );
+    if (!mounted || !saved) return;
+    final connection = online.active;
+    if (connection != null) {
+      bloc.add(
+        ResumeGenerationRequested(draftId: draftId, reviewed: connection),
+      );
+    }
+  }
+
+  Future<void> _chooseKeyAndResume(
+    BuildContext context,
+    GenerateDeckBloc bloc,
+    String draftId,
+  ) async {
+    final online = SettingsDependencies.onlineAi;
+    final connections = online.connections
+        .where((connection) => connection.isAvailable)
+        .toList();
+    const addNew = '__add_new_connection__';
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final WidgetVars(:l) = WidgetVars.of(context);
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final connection in connections)
+                ListTile(
+                  leading: Icon(
+                    connection.id == online.primary?.id
+                        ? Icons.star
+                        : Icons.key,
+                  ),
+                  title: Text(connection.label),
+                  subtitle: Text(
+                    '${connection.provider.label} · ${connection.model.id}',
+                  ),
+                  onTap: () => Navigator.pop(context, connection.id),
+                ),
+              ListTile(
+                leading: const Icon(Icons.add),
+                title: Text(l.deck_gen_error_add_key),
+                onTap: () => Navigator.pop(context, addNew),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || selected == null) return;
+    if (selected == addNew) {
+      await _openOnlineAndResume(this.context, bloc, draftId);
+      return;
+    }
+    await online.select(selected);
+    final connection = online.active;
+    if (connection != null) {
+      bloc.add(
+        ResumeGenerationRequested(draftId: draftId, reviewed: connection),
+      );
+    }
+  }
+
   Widget _buildWizard(
     BuildContext context,
     GenerateDeckWizardState state,
@@ -216,7 +378,6 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
   ) {
     final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
     final isReviewStep = state.step == 4;
-    final formattedTime = _countdown;
     if (_needsSetup == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -308,47 +469,24 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
             ),
           const SizedBox(height: 16),
 
-          // Top Limit Banner if Online AI Limit Blocked
-          if (formattedTime != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: c.errorContainer,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: c.error, width: 1.2),
-              ),
-              child: Row(
-                children: [
-                  Icon(Symbols.schedule, size: 20, color: c.onErrorContainer),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      l.deck_gen_limit_reached_title(formattedTime),
-                      style: t.bodySmall?.copyWith(
-                        color: c.onErrorContainer,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-
           // Main Step Content
           Expanded(
             child: isReviewStep
                 ? DeckGenerationReviewStep(
                     state: state,
-                    countdown: formattedTime,
+                    countController: _cardCount,
                     connection: _connection,
                     onEditStep: (stepIdx) =>
                         bloc.add(JumpToStepRequested(stepIdx)),
-                    onCreateDeck: () =>
-                        bloc.add(SubmitGenerationRequested(_connection)),
+                    onCreateDeck: (target) {
+                      FocusScope.of(context).unfocus();
+                      bloc.add(
+                        SubmitGenerationRequested(
+                          targetCards: target,
+                          reviewed: _connection,
+                        ),
+                      );
+                    },
                     onCancel: () {
                       if (context.canPop()) {
                         context.pop();
@@ -393,11 +531,8 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                       ),
                       const SizedBox(height: 16),
                       EmbossedButton(
-                        formattedTime != null
-                            ? l.deck_gen_limit_countdown_button(formattedTime)
-                            : l.deck_continue,
-                        onPressed:
-                            (formattedTime == null && state.canProceedToNext)
+                        l.deck_continue,
+                        onPressed: state.canProceedToNext
                             ? () => bloc.add(const NextStepRequested())
                             : null,
                       ),

@@ -1,3 +1,6 @@
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
+
+import '../entities/deck_generation_draft.dart';
 import '../entities/deck_generation_request.dart';
 import '../entities/generated_deck_result.dart';
 
@@ -8,4 +11,16 @@ abstract class GenerateDeckRepository {
     DeckGenerationRequest request, {
     void Function(int collected, int total)? onProgress,
   });
+
+  Future<DeckGenerationDraft?> getDraft();
+
+  Future<GeneratedDeckResult> resumeDraft(
+    String draftId,
+    AiConnection reviewed, {
+    void Function(int collected, int total)? onProgress,
+  });
+
+  Future<GeneratedDeckResult> savePartial(String draftId);
+
+  Future<void> discardDraft(String draftId);
 }

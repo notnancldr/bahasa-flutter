@@ -752,14 +752,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deck_gen_create_button => 'Create Deck';
 
   @override
-  String deck_gen_limit_reached_title(String time) {
-    return 'Online AI daily limit reached (1 deck/day). Reset in $time.';
-  }
+  String get deck_gen_card_count => 'Number of cards';
 
   @override
-  String deck_gen_limit_countdown_button(String time) {
-    return 'Create Deck (Reset in $time)';
-  }
+  String get deck_gen_card_count_error => 'Enter a whole number of at least 1.';
+
+  @override
+  String get deck_gen_incomplete =>
+      'There weren’t enough valid, unique cards. The deck wasn’t saved. Try fewer cards or a broader topic.';
 
   @override
   String get deck_gen_cancel_button => 'Cancel';
@@ -769,10 +769,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deck_gen_progress_title => 'Preparing your deck...';
-
-  @override
-  String get deck_gen_progress_subtitle =>
-      'You will be notified once it is ready.';
 
   @override
   String deck_gen_cards_collected_progress(int count, int total) {
@@ -791,6 +787,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deck_gen_error_subtitle =>
       'Something went wrong while preparing your deck. No partial data was saved.';
+
+  @override
+  String get deck_gen_error_try_model => 'Try another model on this API key';
+
+  @override
+  String get deck_gen_error_choose_key => 'Choose another API key';
+
+  @override
+  String get deck_gen_error_add_key => 'Add a new API key';
+
+  @override
+  String deck_gen_error_save_partial(int count) {
+    return 'Save the $count completed cards';
+  }
+
+  @override
+  String get deck_gen_draft_title => 'Deck draft saved';
+
+  @override
+  String get deck_gen_draft_help =>
+      'Completed cards are safe on this device. Choose a connection to continue the remaining cards.';
+
+  @override
+  String get deck_gen_draft_resume => 'Resume generation';
+
+  @override
+  String get deck_gen_draft_later => 'Continue later';
+
+  @override
+  String get deck_gen_draft_discard => 'Discard draft';
+
+  @override
+  String get deck_gen_draft_pending =>
+      'The last request stopped before its result was known. Continuing may send another paid request.';
 
   @override
   String get deck_back_to_home => 'Back to Home Page';
@@ -928,6 +958,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deck_details_history_tooltip => 'History';
 
   @override
+  String get deck_progress_no_practice => 'No practice this month';
+
+  @override
+  String get deck_progress_empty_day => 'No practice on this date.';
+
+  @override
+  String get deck_progress_empty_month => 'No practice in this month.';
+
+  @override
+  String get deck_progress_previous_year => 'Previous year';
+
+  @override
+  String get deck_progress_next_year => 'Next year';
+
+  @override
+  String get deck_progress_open_calendar => 'View calendar';
+
+  @override
+  String get deck_progress_correct => 'Correct';
+
+  @override
+  String get deck_progress_incorrect => 'Incorrect';
+
+  @override
+  String get deck_progress_load_error => 'Could not load statistics.';
+
+  @override
+  String get deck_progress_cards_error => 'Could not load cards.';
+
+  @override
   String get deck_progress_streak_title => 'Active Time';
 
   @override
@@ -941,7 +1001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deck_progress_comparison_vs_last_month(String diff, int lastMonth) {
-    return '$diff% vs last month ($lastMonth%)';
+    return '$diff pts vs last month ($lastMonth%)';
   }
 
   @override
@@ -956,8 +1016,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deck_progress_weekly_streaks_title => 'Weekly Streaks';
 
   @override
-  String get deck_progress_weekly_restarts_note =>
-      '*This will be restarted every week';
+  String get deck_progress_weekly_hint =>
+      'Tap a day to see your practice details.';
 
   @override
   String get deck_progress_day_mon_short => 'Mon';
@@ -1008,16 +1068,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deck_progress_tab_year => 'Year';
 
   @override
-  String get deck_progress_metric_card => 'Card';
+  String get deck_progress_metric_card => 'Cards';
 
   @override
-  String get deck_progress_metric_accurate => 'Accurate';
+  String get deck_progress_metric_accurate => 'Accuracy';
 
   @override
-  String get deck_progress_metric_active => 'Active';
+  String get deck_progress_metric_active => 'Active time';
 
   @override
-  String get deck_progress_weakest_cards_title => 'Top 3 Weakest Cards';
+  String get deck_progress_weakest_cards_title => 'Cards to review';
 
   @override
   String get deck_progress_weakest_empty =>
@@ -1025,12 +1085,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deck_progress_wrong_count(int count) {
-    return '${count}x Wrong';
+    return '$count wrong';
   }
 
   @override
   String deck_progress_accurate_percent(int percent) {
-    return '$percent% Accurate';
+    return '$percent% accuracy';
+  }
+
+  @override
+  String get deck_learning_new => 'New';
+
+  @override
+  String get deck_learning_learning => 'Learning';
+
+  @override
+  String get deck_learning_mastered => 'Mastered';
+
+  @override
+  String deck_learning_progress(int learned, int total) {
+    return '$learned/$total learned';
+  }
+
+  @override
+  String get deck_details_quiz_locked_hint =>
+      'Study at least one card batch first';
+
+  @override
+  String get deck_details_quiz_bypass => 'I already know some cards';
+
+  @override
+  String get deck_details_bypass_title => 'Choose cards you already know';
+
+  @override
+  String get deck_details_bypass_body =>
+      'Choose up to 10 cards. They will enter Quiz without a Flashcard session.';
+
+  @override
+  String get deck_details_bypass_confirm => 'Continue to Quiz';
+
+  @override
+  String get quiz_no_eligible_cards =>
+      'Study or mark some cards before starting Quiz.';
+
+  @override
+  String flashcard_continue_quiz(int count) {
+    return 'Continue to Quiz ($count cards)';
+  }
+
+  @override
+  String flashcard_next_batch(int count) {
+    return 'Continue with the next $count cards';
   }
 
   @override
@@ -1050,6 +1155,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String flashcard_card_progress(int current, int total) {
     return 'Card $current of $total';
   }
+
+  @override
+  String get flashcard_audio_unavailable =>
+      'Audio is not available for this card';
+
+  @override
+  String get flashcard_bookmark_label => 'Card marker';
 
   @override
   String get flashcard_question_label => 'Question';
@@ -1427,17 +1539,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_mode_local_header => 'Local';
 
   @override
-  String get ai_feature_unlimited_generation =>
-      'Generate deck without limitations';
+  String get ai_feature_unlimited_generation => 'No daily limit from Basa';
 
   @override
   String get ai_feature_offline_use => 'Can be used without internet (offline)';
 
   @override
   String get ai_feature_private_storage => 'Deck inputs stay on this device';
-
-  @override
-  String get ai_feature_daily_limit => '1 deck per day limit';
 
   @override
   String get ai_feature_requires_internet => 'Requires internet connection';
@@ -1476,6 +1584,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ai_manage => 'Manage connections';
+
+  @override
+  String get ai_addConnection => 'Add connection';
+
+  @override
+  String get ai_connectionLabel => 'Connection name';
+
+  @override
+  String get ai_primary => 'Primary';
+
+  @override
+  String get ai_setPrimary => 'Make primary connection';
+
+  @override
+  String get ai_makePrimary => 'Make primary after saving';
+
+  @override
+  String get ai_moveUp => 'Move up in fallback order';
+
+  @override
+  String get ai_moveDown => 'Move down in fallback order';
+
+  @override
+  String get ai_renameConnection => 'Rename connection';
+
+  @override
+  String get ai_autoFallback => 'Model Auto-Fallback';
+
+  @override
+  String get ai_autoFallbackHint =>
+      'Off by default. When enabled, another model on this key may send paid requests.';
 
   @override
   String get ai_key => 'API key';
@@ -1551,17 +1690,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ai_disclosure(int count) {
-    return 'Your topic, language, level, description and words generated in this session will be sent to the provider. Up to $count requests may incur charges.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Up to $count requests may incur charges, including requests for missing cards.',
+      one: 'One request may incur charges.',
+    );
+    return 'Your topic, language, level, description and generated words go to the provider. $_temp0';
   }
 
   @override
   String get ai_forwarded =>
       'OpenRouter may forward this data to the model provider.';
-
-  @override
-  String ai_partial(int count) {
-    return 'Partial deck saved. $count of 100 cards were created.';
-  }
 
   @override
   String get ai_invalidKey => 'Key rejected. Check the API key and provider.';
@@ -1578,6 +1719,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ai_quota =>
       'Provider limit reached. Check your quota or try again later.';
+
+  @override
+  String get ai_rateLimited =>
+      'The model is rate limited. Wait before trying again.';
 
   @override
   String get ai_offline => 'Could not connect. Check your internet connection.';
@@ -1630,10 +1775,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_delete_local_model => 'Delete Local Model';
-
-  @override
-  String get deck_gen_online_daily_limit_reached =>
-      'Online generation limit reached (maximum 1 deck per day). Please use Local AI or try again tomorrow.';
 
   @override
   String get settings_cancel_download => 'Cancel';

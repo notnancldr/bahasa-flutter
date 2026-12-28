@@ -85,7 +85,7 @@ class DeckDbLoader {
     return '${decksDir.path}/$name';
   }
 
-  /// Initializes the SQLite schema for the deck database tables.
+  /// Initializes and migrates the per-deck SQLite schema.
   static void initializeSchema(CommonDatabase db) {
     db.execute('PRAGMA foreign_keys = ON;');
 
@@ -101,10 +101,18 @@ class DeckDbLoader {
         reps INTEGER NOT NULL DEFAULT 0,
         correctAnswer INTEGER NOT NULL DEFAULT 0,
         finalScore INTEGER NOT NULL DEFAULT 0,
+        studyStatus TEXT NOT NULL DEFAULT 'new',
         createdAt INTEGER NOT NULL,
         updatedAt INTEGER NOT NULL
       );
     ''');
+
+    final cardColumns = db.select('PRAGMA table_info(cards);');
+    if (!cardColumns.any((row) => row['name'] == 'studyStatus')) {
+      db.execute(
+        "ALTER TABLE cards ADD COLUMN studyStatus TEXT NOT NULL DEFAULT 'new';",
+      );
+    }
 
     // Table: sessions
     db.execute('''
@@ -134,6 +142,36 @@ class DeckDbLoader {
         FOREIGN KEY (idCard) REFERENCES cards(idCard) ON DELETE CASCADE
       );
     ''');
+
+    // Backfill learning stages from completed legacy sessions.
+    db.execute("""
+      UPDATE cards
+      SET studyStatus = 'learning'
+      WHERE studyStatus = 'new'
+        AND EXISTS (
+          SELECT 1
+          FROM logs l
+          JOIN sessions s ON s.idSession = l.idSession
+          WHERE l.idCard = cards.idCard
+            AND l.questionType = 'flashcard'
+            AND s.gameType = 'flashcard'
+            AND s.completedAt IS NOT NULL
+        );
+    """);
+    db.execute("""
+      UPDATE cards
+      SET studyStatus = 'mastered'
+      WHERE studyStatus != 'mastered'
+        AND (
+          SELECT COUNT(DISTINCT l.idSession)
+          FROM logs l
+          JOIN sessions s ON s.idSession = l.idSession
+          WHERE l.idCard = cards.idCard
+            AND s.gameType = 'quiz'
+            AND s.completedAt IS NOT NULL
+            AND l.isCorrect >= 0.5
+        ) >= 2;
+    """);
 
     // Table: daily_deck_stats
     db.execute('''

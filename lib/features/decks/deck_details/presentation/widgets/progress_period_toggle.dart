@@ -1,19 +1,13 @@
-import 'package:bahasa/features/decks/presentation/widgets/period_segment.dart';
+import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
 import '../bloc/deck_progress_state.dart';
 
-/// Segmented pill toggle switching between `Bulan` (Monthly Bar Chart)
-/// and `Tahun` (Calendar Heatmap) on the Deck Progress page.
 class ProgressPeriodToggle extends StatelessWidget {
-  /// Currently active period tab.
   final DeckProgressPeriodTab activeTab;
-
-  /// Callback invoked when the user selects a tab.
   final ValueChanged<DeckProgressPeriodTab> onTabSelected;
 
-  /// Creates a [ProgressPeriodToggle].
   const ProgressPeriodToggle({
     super.key,
     required this.activeTab,
@@ -22,29 +16,78 @@ class ProgressPeriodToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:c, :l) = WidgetVars.of(context);
-
+    final WidgetVars(:c, :l, :isDark, :t) = WidgetVars.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: c.outline, width: 1),
+      decoration: ShapeDecoration(
+        color: c.surfaceContainer,
+        shape: StadiumBorder(side: BorderSide(color: c.outlineVariant)),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Expanded(
-            child: PeriodSegment(
-              label: l.deck_progress_tab_month,
-              isSelected: activeTab == DeckProgressPeriodTab.month,
-              onPressed: () => onTabSelected(DeckProgressPeriodTab.month),
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: activeTab == DeckProgressPeriodTab.month
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: .5,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color.alphaBlend(
+                          AppColors.accuracyBlue.withValues(alpha: .35),
+                          c.primaryContainer,
+                        ),
+                        Color.alphaBlend(
+                          AppColors.accuracyIndigo.withValues(alpha: .24),
+                          c.primaryContainer,
+                        ),
+                      ],
+                    ),
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: (isDark ? c.primary : AppColors.accuracyTeal)
+                            .withValues(alpha: .45),
+                      ),
+                    ),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
             ),
           ),
-          Expanded(
-            child: PeriodSegment(
-              label: l.deck_progress_tab_year,
-              isSelected: activeTab == DeckProgressPeriodTab.year,
-              onPressed: () => onTabSelected(DeckProgressPeriodTab.year),
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [
+                for (final tab in DeckProgressPeriodTab.values)
+                  Expanded(
+                    child: Semantics(
+                      selected: activeTab == tab,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          foregroundColor: tab == activeTab
+                              ? c.onSurface
+                              : c.onSurfaceVariant,
+                          textStyle: t.titleSmall,
+                        ),
+                        onPressed: () => onTabSelected(tab),
+                        child: Text(
+                          tab == DeckProgressPeriodTab.month
+                              ? l.deck_progress_tab_month
+                              : l.deck_progress_tab_year,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

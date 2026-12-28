@@ -1,9 +1,12 @@
 import 'package:bahasa/core/utils/app_notification_service.dart';
+import 'package:bahasa/features/settings/domain/repositories/online_ai_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../domain/usecases/generate_deck_usecase.dart';
+import '../../domain/entities/generated_deck_result.dart';
+import '../../domain/entities/deck_generation_draft.dart';
 import 'generate_deck_event.dart';
 import 'generate_deck_state.dart';
 
@@ -21,6 +24,10 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     on<PreviousStepRequested>(_onPreviousStep);
     on<JumpToStepRequested>(_onJumpToStep);
     on<SubmitGenerationRequested>(_onSubmit);
+    on<RestoreGenerationDraftRequested>(_onRestoreDraft);
+    on<ResumeGenerationRequested>(_onResume);
+    on<SavePartialGenerationRequested>(_onSavePartial);
+    on<DiscardGenerationDraftRequested>(_onDiscardDraft);
     on<ConfirmGenerationCompleted>(_onConfirmCompleted);
   }
 
@@ -106,17 +113,15 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     if (state is! GenerateDeckWizardState) return;
     final wizard = state as GenerateDeckWizardState;
 
-    final request = wizard.toRequest(event.reviewed);
-    final local = event.reviewed == null;
-    emit(
-      GenerateDeckInProgressState(
-        deckName: wizard.name,
-        language: wizard.language,
-        collectedCards: 0,
-        isLocalAi: local,
-        totalCards: local ? 50 : 100,
-      ),
+    final request = wizard.toRequest(event.targetCards, event.reviewed);
+    if (!request.isValid) return;
+    final started = GenerateDeckInProgressState(
+      deckName: wizard.name,
+      language: wizard.language,
+      isLocalAi: event.reviewed == null,
+      totalCards: request.targetCards,
     );
+    emit(started);
 
     await _setWakeLock(true);
 
@@ -124,49 +129,28 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     AppNotificationService().showProgressNotification(
       deckName: wizard.name,
       collectedCards: 0,
-      totalCards: local ? 50 : 100,
+      totalCards: request.targetCards,
     );
 
     try {
       final result = await generateDeckUseCase(
         request,
-        onProgress: (collected, total) {
-          if (!emit.isDone) {
-            emit(
-              GenerateDeckInProgressState(
-                deckName: wizard.name,
-                language: wizard.language,
-                collectedCards: collected,
-                totalCards: total,
-                isLocalAi: local,
-              ),
-            );
-          }
+        onProgress: (collected, _) {
+          if (collected == 0 || emit.isDone) return;
+          emit(started.copyWith(collectedCards: collected));
           AppNotificationService().showProgressNotification(
             deckName: wizard.name,
             collectedCards: collected,
-            totalCards: total,
+            totalCards: request.targetCards,
           );
         },
       );
-      if (result.isSuccess) {
-        emit(GenerateDeckSuccessState(result));
-        AppNotificationService().showCompletionNotification(
-          deckName: wizard.name,
-          totalCards: result.cardCount,
-        );
-      } else {
-        emit(
-          GenerateDeckErrorState(
-            result.errorMessage ?? 'Deck generation failed.',
-            result.issue,
-          ),
-        );
-        AppNotificationService().showFailureNotification(
-          deckName: wizard.name,
-          errorMessage: result.errorMessage ?? 'Deck generation failed.',
-        );
-      }
+      _emitResult(
+        result,
+        emit,
+        deckName: wizard.name,
+        connectionId: event.reviewed?.id,
+      );
     } catch (_) {
       const message = 'Deck generation failed.';
       emit(GenerateDeckErrorState(message));
@@ -177,6 +161,166 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     } finally {
       await _setWakeLock(false);
     }
+  }
+
+  Future<void> _onRestoreDraft(
+    RestoreGenerationDraftRequested event,
+    Emitter<GenerateDeckState> emit,
+  ) async {
+    try {
+      final draft = await generateDeckUseCase.getDraft();
+      if (!emit.isDone) {
+        emit(
+          draft == null
+              ? const GenerateDeckWizardState()
+              : GenerateDeckDraftAvailableState(draft),
+        );
+      }
+    } catch (_) {
+      if (!emit.isDone) emit(const GenerateDeckWizardState());
+    }
+  }
+
+  Future<void> _onResume(
+    ResumeGenerationRequested event,
+    Emitter<GenerateDeckState> emit,
+  ) async {
+    late final DeckGenerationDraft? draft;
+    try {
+      draft = await generateDeckUseCase.getDraft();
+    } catch (_) {
+      emit(
+        const GenerateDeckErrorState(
+          'Could not read the saved draft.',
+          issue: AiFailure.storage,
+        ),
+      );
+      return;
+    }
+    if (draft == null || draft.id != event.draftId) {
+      emit(const GenerateDeckWizardState());
+      return;
+    }
+    final savedDraft = draft;
+    final started = GenerateDeckInProgressState(
+      deckName: savedDraft.request.name,
+      language: savedDraft.request.language,
+      collectedCards: savedDraft.cards.length,
+      totalCards: savedDraft.request.targetCards,
+      isLocalAi: false,
+    );
+    emit(started);
+    await _setWakeLock(true);
+    try {
+      final result = await generateDeckUseCase.resumeDraft(
+        event.draftId,
+        event.reviewed,
+        onProgress: (collected, _) {
+          if (emit.isDone) return;
+          emit(started.copyWith(collectedCards: collected));
+          AppNotificationService().showProgressNotification(
+            deckName: savedDraft.request.name,
+            collectedCards: collected,
+            totalCards: savedDraft.request.targetCards,
+          );
+        },
+      );
+      _emitResult(
+        result,
+        emit,
+        deckName: savedDraft.request.name,
+        connectionId: event.reviewed.id,
+      );
+    } catch (_) {
+      emit(
+        GenerateDeckErrorState(
+          'Could not resume the saved draft.',
+          issue: AiFailure.storage,
+          draftId: savedDraft.id,
+          readyCardCount: savedDraft.cards.length,
+          targetCards: savedDraft.request.targetCards,
+          requestUncertain: savedDraft.requestUncertain,
+        ),
+      );
+    } finally {
+      await _setWakeLock(false);
+    }
+  }
+
+  Future<void> _onSavePartial(
+    SavePartialGenerationRequested event,
+    Emitter<GenerateDeckState> emit,
+  ) async {
+    emit(
+      const GenerateDeckInProgressState(
+        deckName: '',
+        language: '',
+        totalCards: 1,
+      ),
+    );
+    try {
+      final result = await generateDeckUseCase.savePartial(event.draftId);
+      _emitResult(result, emit, deckName: result.name);
+    } catch (_) {
+      emit(
+        GenerateDeckErrorState(
+          'Could not save the partial deck.',
+          issue: AiFailure.storage,
+          draftId: event.draftId,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onDiscardDraft(
+    DiscardGenerationDraftRequested event,
+    Emitter<GenerateDeckState> emit,
+  ) async {
+    try {
+      await generateDeckUseCase.discardDraft(event.draftId);
+      emit(const GenerateDeckWizardState());
+    } catch (_) {
+      emit(
+        GenerateDeckErrorState(
+          'Could not remove the saved draft.',
+          issue: AiFailure.storage,
+          draftId: event.draftId,
+        ),
+      );
+    }
+  }
+
+  void _emitResult(
+    GeneratedDeckResult result,
+    Emitter<GenerateDeckState> emit, {
+    required String deckName,
+    String? connectionId,
+  }) {
+    if (result.isSuccess) {
+      emit(GenerateDeckSuccessState(result));
+      AppNotificationService().showCompletionNotification(
+        deckName: result.name.isEmpty ? deckName : result.name,
+        totalCards: result.cardCount,
+      );
+      return;
+    }
+    final error = result.errorMessage ?? 'Deck generation failed.';
+    emit(
+      GenerateDeckErrorState(
+        error,
+        issue: result.issue,
+        draftId: result.draftId,
+        failedConnectionId: connectionId,
+        readyCardCount: result.readyCardCount,
+        targetCards: result.targetCards,
+        requestPending: result.requestPending,
+        requestUncertain: result.requestUncertain,
+      ),
+    );
+    AppNotificationService().showFailureNotification(
+      deckName: deckName,
+      errorMessage: error,
+    );
   }
 
   Future<void> _setWakeLock(bool enabled) async {

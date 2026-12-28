@@ -311,28 +311,12 @@
     "deck_gen_review_desc": "Pastikan detail berikut sudah sesuai.",
     "deck_gen_review_change": "Ubah",
     "deck_gen_create_button": "Buat Deck",
-    "deck_gen_limit_reached_title": "Batas harian AI Online tercapai (1 deck/hari). Reset dalam {time}.",
-    "@deck_gen_limit_reached_title": {
-        "description": "Banner notification when daily online deck creation limit is reached",
-        "placeholders": {
-            "time": {
-                "type": "String"
-            }
-        }
-    },
-    "deck_gen_limit_countdown_button": "Buat Deck (Reset dalam {time})",
-    "@deck_gen_limit_countdown_button": {
-        "description": "Disabled button label showing remaining countdown time until daily reset",
-        "placeholders": {
-            "time": {
-                "type": "String"
-            }
-        }
-    },
+    "deck_gen_card_count": "Jumlah kartu",
+    "deck_gen_card_count_error": "Masukkan bilangan bulat mulai dari 1.",
+    "deck_gen_incomplete": "Kartu unik yang valid belum cukup. Deck tidak disimpan. Coba kurangi jumlah kartu atau perluas topik.",
     "deck_gen_cancel_button": "Batal",
     "deck_gen_progress_header": "Membuat Deck",
     "deck_gen_progress_title": "Sedang menyiapkan deck-mu...",
-    "deck_gen_progress_subtitle": "Kamu akan diberi tahu begitu selesai.",
     "deck_gen_cards_collected_progress": "Terkumpul {count} / {total} kartu",
     "@deck_gen_cards_collected_progress": {
         "description": "Progress subtitle showing collected cards during offline AI deck generation",
@@ -348,6 +332,17 @@
     "deck_run_in_background": "Jalankan di Latar Belakang",
     "deck_gen_error_title": "Pembuatan deck gagal",
     "deck_gen_error_subtitle": "Terjadi kendala saat menyiapkan deck-mu. Tidak ada data yang tersimpan sebagian.",
+    "deck_gen_error_try_model": "Coba model lain di API key ini",
+    "deck_gen_error_choose_key": "Pilih API key lain",
+    "deck_gen_error_add_key": "Tambah API key baru",
+    "deck_gen_error_save_partial": "Simpan {count} kartu yang sudah jadi",
+    "@deck_gen_error_save_partial": {"placeholders": {"count": {"type": "int"}}},
+    "deck_gen_draft_title": "Draf deck tersimpan",
+    "deck_gen_draft_help": "Kartu yang sudah jadi aman di perangkat. Pilih koneksi untuk melanjutkan kartu yang kurang.",
+    "deck_gen_draft_resume": "Lanjutkan pembuatan",
+    "deck_gen_draft_later": "Lanjutkan nanti",
+    "deck_gen_draft_discard": "Buang draf",
+    "deck_gen_draft_pending": "Permintaan terakhir terputus sebelum hasilnya diketahui. Melanjutkan dapat mengirim permintaan berbayar baru.",
     "deck_back_to_home": "Kembali Ke Halaman Utama",
 
     "deck_import_appbar_title": "Impor Deck",
@@ -470,11 +465,21 @@
         "description": "Tooltip for the top-right history icon button"
     },
 
+    "deck_progress_no_practice": "Belum ada latihan di bulan ini",
+    "deck_progress_empty_day": "Tidak ada latihan pada tanggal ini.",
+    "deck_progress_empty_month": "Tidak ada latihan pada bulan ini.",
+    "deck_progress_previous_year": "Tahun sebelumnya",
+    "deck_progress_next_year": "Tahun berikutnya",
+    "deck_progress_open_calendar": "Lihat kalender",
+    "deck_progress_correct": "Benar",
+    "deck_progress_incorrect": "Salah",
+    "deck_progress_load_error": "Statistik belum bisa dimuat.",
+    "deck_progress_cards_error": "Daftar kartu belum bisa dimuat.",
     "deck_progress_streak_title": "Waktu Aktif",
     "@deck_progress_streak_title": {
         "description": "AppBar title for the Active Time / Streak progress page"
     },
-    "deck_progress_accuracy_title": "Accuracy",
+    "deck_progress_accuracy_title": "Akurasi",
     "@deck_progress_accuracy_title": {
         "description": "AppBar title for the Accuracy progress page"
     },
@@ -486,7 +491,7 @@
     "@deck_progress_accuracy_subtitle": {
         "description": "Hero subtitle label under the accuracy percentage on the Accuracy progress page"
     },
-    "deck_progress_comparison_vs_last_month": "{diff}% dibanding bulan lalu ({lastMonth}%)",
+    "deck_progress_comparison_vs_last_month": "{diff} poin dari bulan lalu ({lastMonth}%)",
     "@deck_progress_comparison_vs_last_month": {
         "description": "Comparison text between this month and last month accuracy",
         "placeholders": {
@@ -510,12 +515,12 @@
             }
         }
     },
-    "deck_progress_weekly_streaks_title": "Weekly Streaks",
+    "deck_progress_weekly_streaks_title": "Streak Mingguan",
     "@deck_progress_weekly_streaks_title": {
         "description": "Card title for the Weekly Streaks box"
     },
-    "deck_progress_weekly_restarts_note": "*This will be restarted every week",
-    "@deck_progress_weekly_restarts_note": {
+    "deck_progress_weekly_hint": "Ketuk hari untuk melihat detail latihan.",
+    "@deck_progress_weekly_hint": {
         "description": "Footnote inside the Weekly Streaks card"
     },
     "deck_progress_day_mon_short": "Sen",
@@ -566,7 +571,7 @@
     "@deck_progress_day_thu": {
         "description": "Calendar column header for Thursday"
     },
-    "deck_progress_day_fri": "Jum'at",
+    "deck_progress_day_fri": "Jumat",
     "@deck_progress_day_fri": {
         "description": "Calendar column header for Friday"
     },
@@ -582,19 +587,19 @@
     "@deck_progress_tab_year": {
         "description": "Segmented toggle tab label for Yearly/Calendar heatmap view"
     },
-    "deck_progress_metric_card": "Card",
+    "deck_progress_metric_card": "Kartu",
     "@deck_progress_metric_card": {
         "description": "Metric box label for practiced card count in Period Detail bottom sheet"
     },
-    "deck_progress_metric_accurate": "Akurat",
+    "deck_progress_metric_accurate": "Akurasi",
     "@deck_progress_metric_accurate": {
         "description": "Metric box label for accuracy rate in Period Detail bottom sheet"
     },
-    "deck_progress_metric_active": "Aktif",
+    "deck_progress_metric_active": "Waktu aktif",
     "@deck_progress_metric_active": {
         "description": "Metric box label for active duration in Period Detail bottom sheet"
     },
-    "deck_progress_weakest_cards_title": "3 Kartu Paling Lemah",
+    "deck_progress_weakest_cards_title": "Kartu yang perlu diulang",
     "@deck_progress_weakest_cards_title": {
         "description": "Section header for Top 3 Weakest Cards in Period Detail bottom sheet"
     },
@@ -602,7 +607,7 @@
     "@deck_progress_weakest_empty": {
         "description": "Empty state text when no weakest cards exist for the selected period"
     },
-    "deck_progress_wrong_count": "{count}x Salah",
+    "deck_progress_wrong_count": "{count}× salah",
     "@deck_progress_wrong_count": {
         "description": "Label showing how many times a card was answered incorrectly",
         "placeholders": {
@@ -611,7 +616,7 @@
             }
         }
     },
-    "deck_progress_accurate_percent": "{percent}% Akurat",
+    "deck_progress_accurate_percent": "Akurasi {percent}%",
     "@deck_progress_accurate_percent": {
         "description": "Label showing the accuracy percentage of a card",
         "placeholders": {
@@ -621,6 +626,21 @@
         }
     },
 
+    "deck_learning_new": "Baru",
+    "deck_learning_learning": "Dipelajari",
+    "deck_learning_mastered": "Dikuasai",
+    "deck_learning_progress": "{learned}/{total} dipelajari",
+    "@deck_learning_progress": {"placeholders": {"learned": {"type": "int"}, "total": {"type": "int"}}},
+    "deck_details_quiz_locked_hint": "Pelajari minimal 1 batch kartu dulu",
+    "deck_details_quiz_bypass": "Saya sudah paham beberapa kartu",
+    "deck_details_bypass_title": "Pilih kartu yang sudah Anda pahami",
+    "deck_details_bypass_body": "Pilih hingga 10 kartu. Kartu ini akan langsung masuk ke Quiz tanpa sesi Flashcard.",
+    "deck_details_bypass_confirm": "Lanjut Quiz",
+    "quiz_no_eligible_cards": "Pelajari atau tandai beberapa kartu dulu sebelum memulai Quiz.",
+    "flashcard_continue_quiz": "Lanjut Quiz ({count} kartu ini)",
+    "@flashcard_continue_quiz": {"placeholders": {"count": {"type": "int"}}},
+    "flashcard_next_batch": "Lanjut {count} kartu berikutnya",
+    "@flashcard_next_batch": {"placeholders": {"count": {"type": "int"}}},
     "flashcard_loadError": "Latihan belum bisa dibuka. Coba lagi.",
     "flashcard_assess": "Apakah kamu ingat artinya?",
     "flashcard_title": "Flashcard",
@@ -643,6 +663,8 @@
             }
         }
     },
+    "flashcard_audio_unavailable": "Audio belum tersedia di kartu ini",
+    "flashcard_bookmark_label": "Penanda kartu",
     "flashcard_question_label": "Pertanyaan",
     "@flashcard_question_label": {
         "description": "Label at the top of the unflipped flashcard"
@@ -1164,7 +1186,7 @@
     "@ai_mode_local_header": {
         "description": "Local column header in AI mode comparison table"
     },
-    "ai_feature_unlimited_generation": "Generate deck tanpa batasan",
+    "ai_feature_unlimited_generation": "Tanpa batas harian dari Basa",
     "@ai_feature_unlimited_generation": {
         "description": "Feature comparison row for unlimited generation"
     },
@@ -1175,10 +1197,6 @@
     "ai_feature_private_storage": "Isi permintaan tetap di perangkat",
     "@ai_feature_private_storage": {
         "description": "Feature comparison row for private on-device data"
-    },
-    "ai_feature_daily_limit": "Batas 1 deck per hari",
-    "@ai_feature_daily_limit": {
-        "description": "Feature comparison row for daily deck limits"
     },
     "ai_feature_requires_internet": "Memerlukan koneksi internet",
     "@ai_feature_requires_internet": {
@@ -1222,6 +1240,16 @@
         "description": "Button to complete onboarding after local AI model download"
     },
     "ai_manage": "Kelola koneksi",
+    "ai_addConnection": "Tambah koneksi",
+    "ai_connectionLabel": "Nama koneksi",
+    "ai_primary": "Utama",
+    "ai_setPrimary": "Jadikan koneksi utama",
+    "ai_makePrimary": "Jadikan utama setelah disimpan",
+    "ai_moveUp": "Naikkan urutan cadangan",
+    "ai_moveDown": "Turunkan urutan cadangan",
+    "ai_renameConnection": "Ubah nama koneksi",
+    "ai_autoFallback": "Auto-Fallback model",
+    "ai_autoFallbackHint": "Mati secara default. Jika aktif, model lain pada key ini dapat mengirim permintaan berbayar.",
     "ai_key": "Kunci API",
     "ai_provider": "Penyedia",
     "ai_connect": "Hubungkan ke {provider}",
@@ -1252,7 +1280,7 @@
     "ai_incomplete": "Baru sebagian model yang dimuat.",
     "ai_noMatch": "Tidak ada model yang cocok.",
     "ai_conflict": "Periksa format kunci dan penyedia yang dipilih.",
-    "ai_disclosure": "Topik, bahasa, tingkat, deskripsi, dan kosakata yang dihasilkan dalam sesi ini akan dikirim ke penyedia. Hingga {count} permintaan dapat dikenai biaya.",
+    "ai_disclosure": "Topik, bahasa, tingkat, deskripsi, dan kosakata sesi ini dikirim ke penyedia. Hingga {count} permintaan dapat dikenai biaya, termasuk untuk melengkapi kartu.",
     "@ai_disclosure": {
         "placeholders": {
             "count": {
@@ -1261,19 +1289,12 @@
         }
     },
     "ai_forwarded": "OpenRouter dapat meneruskan data ini ke penyedia model.",
-    "ai_partial": "Deck tersimpan sebagian. {count} dari 100 kartu berhasil dibuat.",
-    "@ai_partial": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "ai_invalidKey": "Kunci ditolak. Periksa kunci API dan penyedianya.",
     "ai_permission": "Kunci tidak memiliki izin untuk permintaan ini.",
     "ai_catalogDenied": "Kunci tidak memiliki izin untuk melihat daftar model.",
     "ai_model": "Model tidak tersedia. Pilih model lain di Pengaturan.",
     "ai_quota": "Batas penyedia tercapai. Periksa kuota atau coba lagi nanti.",
+    "ai_rateLimited": "Model sedang membatasi permintaan. Tunggu sebelum mencoba lagi.",
     "ai_offline": "Tidak dapat terhubung. Periksa koneksi internet.",
     "ai_timeout": "Waktu tunggu habis.",
     "ai_service": "Penyedia tidak dapat memproses permintaan.",
@@ -1315,10 +1336,6 @@
     "settings_delete_local_model": "Hapus Model Lokal",
     "@settings_delete_local_model": {
         "description": "Button to delete local model file from device storage"
-    },
-    "deck_gen_online_daily_limit_reached": "Batas pembuatan deck online tercapai (maksimum 1 deck per hari). Silakan gunakan AI Lokal atau coba lagi besok.",
-    "@deck_gen_online_daily_limit_reached": {
-        "description": "Error message when the daily 1 deck limit for online generation has been reached"
     },
     "settings_cancel_download": "Batal",
     "@settings_cancel_download": {

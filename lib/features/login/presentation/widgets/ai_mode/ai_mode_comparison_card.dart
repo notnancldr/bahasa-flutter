@@ -26,7 +26,7 @@ class AiModeComparisonCard extends StatelessWidget {
     final rows = [
       _ComparisonRow(
         featureName: l.ai_feature_unlimited_generation,
-        onlineSupport: false,
+        onlineSupport: true,
         localSupport: true,
       ),
       _ComparisonRow(
@@ -38,11 +38,6 @@ class AiModeComparisonCard extends StatelessWidget {
         featureName: l.ai_feature_private_storage,
         onlineSupport: false,
         localSupport: true,
-      ),
-      _ComparisonRow(
-        featureName: l.ai_feature_daily_limit,
-        onlineSupport: true,
-        localSupport: false,
       ),
       _ComparisonRow(
         featureName: l.ai_feature_requires_internet,

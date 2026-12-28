@@ -1310,17 +1310,23 @@ abstract class AppLocalizations {
   /// **'Buat Deck'**
   String get deck_gen_create_button;
 
-  /// Banner notification when daily online deck creation limit is reached
+  /// No description provided for @deck_gen_card_count.
   ///
   /// In id, this message translates to:
-  /// **'Batas harian AI Online tercapai (1 deck/hari). Reset dalam {time}.'**
-  String deck_gen_limit_reached_title(String time);
+  /// **'Jumlah kartu'**
+  String get deck_gen_card_count;
 
-  /// Disabled button label showing remaining countdown time until daily reset
+  /// No description provided for @deck_gen_card_count_error.
   ///
   /// In id, this message translates to:
-  /// **'Buat Deck (Reset dalam {time})'**
-  String deck_gen_limit_countdown_button(String time);
+  /// **'Masukkan bilangan bulat mulai dari 1.'**
+  String get deck_gen_card_count_error;
+
+  /// No description provided for @deck_gen_incomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu unik yang valid belum cukup. Deck tidak disimpan. Coba kurangi jumlah kartu atau perluas topik.'**
+  String get deck_gen_incomplete;
 
   /// No description provided for @deck_gen_cancel_button.
   ///
@@ -1339,12 +1345,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sedang menyiapkan deck-mu...'**
   String get deck_gen_progress_title;
-
-  /// No description provided for @deck_gen_progress_subtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Kamu akan diberi tahu begitu selesai.'**
-  String get deck_gen_progress_subtitle;
 
   /// Progress subtitle showing collected cards during offline AI deck generation
   ///
@@ -1375,6 +1375,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terjadi kendala saat menyiapkan deck-mu. Tidak ada data yang tersimpan sebagian.'**
   String get deck_gen_error_subtitle;
+
+  /// No description provided for @deck_gen_error_try_model.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba model lain di API key ini'**
+  String get deck_gen_error_try_model;
+
+  /// No description provided for @deck_gen_error_choose_key.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih API key lain'**
+  String get deck_gen_error_choose_key;
+
+  /// No description provided for @deck_gen_error_add_key.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah API key baru'**
+  String get deck_gen_error_add_key;
+
+  /// No description provided for @deck_gen_error_save_partial.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan {count} kartu yang sudah jadi'**
+  String deck_gen_error_save_partial(int count);
+
+  /// No description provided for @deck_gen_draft_title.
+  ///
+  /// In id, this message translates to:
+  /// **'Draf deck tersimpan'**
+  String get deck_gen_draft_title;
+
+  /// No description provided for @deck_gen_draft_help.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu yang sudah jadi aman di perangkat. Pilih koneksi untuk melanjutkan kartu yang kurang.'**
+  String get deck_gen_draft_help;
+
+  /// No description provided for @deck_gen_draft_resume.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan pembuatan'**
+  String get deck_gen_draft_resume;
+
+  /// No description provided for @deck_gen_draft_later.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan nanti'**
+  String get deck_gen_draft_later;
+
+  /// No description provided for @deck_gen_draft_discard.
+  ///
+  /// In id, this message translates to:
+  /// **'Buang draf'**
+  String get deck_gen_draft_discard;
+
+  /// No description provided for @deck_gen_draft_pending.
+  ///
+  /// In id, this message translates to:
+  /// **'Permintaan terakhir terputus sebelum hasilnya diketahui. Melanjutkan dapat mengirim permintaan berbayar baru.'**
+  String get deck_gen_draft_pending;
 
   /// No description provided for @deck_back_to_home.
   ///
@@ -1628,6 +1688,66 @@ abstract class AppLocalizations {
   /// **'Riwayat'**
   String get deck_details_history_tooltip;
 
+  /// No description provided for @deck_progress_no_practice.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada latihan di bulan ini'**
+  String get deck_progress_no_practice;
+
+  /// No description provided for @deck_progress_empty_day.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada latihan pada tanggal ini.'**
+  String get deck_progress_empty_day;
+
+  /// No description provided for @deck_progress_empty_month.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada latihan pada bulan ini.'**
+  String get deck_progress_empty_month;
+
+  /// No description provided for @deck_progress_previous_year.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun sebelumnya'**
+  String get deck_progress_previous_year;
+
+  /// No description provided for @deck_progress_next_year.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun berikutnya'**
+  String get deck_progress_next_year;
+
+  /// No description provided for @deck_progress_open_calendar.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat kalender'**
+  String get deck_progress_open_calendar;
+
+  /// No description provided for @deck_progress_correct.
+  ///
+  /// In id, this message translates to:
+  /// **'Benar'**
+  String get deck_progress_correct;
+
+  /// No description provided for @deck_progress_incorrect.
+  ///
+  /// In id, this message translates to:
+  /// **'Salah'**
+  String get deck_progress_incorrect;
+
+  /// No description provided for @deck_progress_load_error.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik belum bisa dimuat.'**
+  String get deck_progress_load_error;
+
+  /// No description provided for @deck_progress_cards_error.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar kartu belum bisa dimuat.'**
+  String get deck_progress_cards_error;
+
   /// AppBar title for the Active Time / Streak progress page
   ///
   /// In id, this message translates to:
@@ -1637,7 +1757,7 @@ abstract class AppLocalizations {
   /// AppBar title for the Accuracy progress page
   ///
   /// In id, this message translates to:
-  /// **'Accuracy'**
+  /// **'Akurasi'**
   String get deck_progress_accuracy_title;
 
   /// Hero subtitle label under the streak count on the Streak progress page
@@ -1655,7 +1775,7 @@ abstract class AppLocalizations {
   /// Comparison text between this month and last month accuracy
   ///
   /// In id, this message translates to:
-  /// **'{diff}% dibanding bulan lalu ({lastMonth}%)'**
+  /// **'{diff} poin dari bulan lalu ({lastMonth}%)'**
   String deck_progress_comparison_vs_last_month(String diff, int lastMonth);
 
   /// Comparison text between this month and last month active time in minutes
@@ -1670,14 +1790,14 @@ abstract class AppLocalizations {
   /// Card title for the Weekly Streaks box
   ///
   /// In id, this message translates to:
-  /// **'Weekly Streaks'**
+  /// **'Streak Mingguan'**
   String get deck_progress_weekly_streaks_title;
 
   /// Footnote inside the Weekly Streaks card
   ///
   /// In id, this message translates to:
-  /// **'*This will be restarted every week'**
-  String get deck_progress_weekly_restarts_note;
+  /// **'Ketuk hari untuk melihat detail latihan.'**
+  String get deck_progress_weekly_hint;
 
   /// Short label for Monday
   ///
@@ -1754,7 +1874,7 @@ abstract class AppLocalizations {
   /// Calendar column header for Friday
   ///
   /// In id, this message translates to:
-  /// **'Jum\'at'**
+  /// **'Jumat'**
   String get deck_progress_day_fri;
 
   /// Calendar column header for Saturday
@@ -1778,25 +1898,25 @@ abstract class AppLocalizations {
   /// Metric box label for practiced card count in Period Detail bottom sheet
   ///
   /// In id, this message translates to:
-  /// **'Card'**
+  /// **'Kartu'**
   String get deck_progress_metric_card;
 
   /// Metric box label for accuracy rate in Period Detail bottom sheet
   ///
   /// In id, this message translates to:
-  /// **'Akurat'**
+  /// **'Akurasi'**
   String get deck_progress_metric_accurate;
 
   /// Metric box label for active duration in Period Detail bottom sheet
   ///
   /// In id, this message translates to:
-  /// **'Aktif'**
+  /// **'Waktu aktif'**
   String get deck_progress_metric_active;
 
   /// Section header for Top 3 Weakest Cards in Period Detail bottom sheet
   ///
   /// In id, this message translates to:
-  /// **'3 Kartu Paling Lemah'**
+  /// **'Kartu yang perlu diulang'**
   String get deck_progress_weakest_cards_title;
 
   /// Empty state text when no weakest cards exist for the selected period
@@ -1808,14 +1928,86 @@ abstract class AppLocalizations {
   /// Label showing how many times a card was answered incorrectly
   ///
   /// In id, this message translates to:
-  /// **'{count}x Salah'**
+  /// **'{count}× salah'**
   String deck_progress_wrong_count(int count);
 
   /// Label showing the accuracy percentage of a card
   ///
   /// In id, this message translates to:
-  /// **'{percent}% Akurat'**
+  /// **'Akurasi {percent}%'**
   String deck_progress_accurate_percent(int percent);
+
+  /// No description provided for @deck_learning_new.
+  ///
+  /// In id, this message translates to:
+  /// **'Baru'**
+  String get deck_learning_new;
+
+  /// No description provided for @deck_learning_learning.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipelajari'**
+  String get deck_learning_learning;
+
+  /// No description provided for @deck_learning_mastered.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikuasai'**
+  String get deck_learning_mastered;
+
+  /// No description provided for @deck_learning_progress.
+  ///
+  /// In id, this message translates to:
+  /// **'{learned}/{total} dipelajari'**
+  String deck_learning_progress(int learned, int total);
+
+  /// No description provided for @deck_details_quiz_locked_hint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari minimal 1 batch kartu dulu'**
+  String get deck_details_quiz_locked_hint;
+
+  /// No description provided for @deck_details_quiz_bypass.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya sudah paham beberapa kartu'**
+  String get deck_details_quiz_bypass;
+
+  /// No description provided for @deck_details_bypass_title.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kartu yang sudah Anda pahami'**
+  String get deck_details_bypass_title;
+
+  /// No description provided for @deck_details_bypass_body.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih hingga 10 kartu. Kartu ini akan langsung masuk ke Quiz tanpa sesi Flashcard.'**
+  String get deck_details_bypass_body;
+
+  /// No description provided for @deck_details_bypass_confirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut Quiz'**
+  String get deck_details_bypass_confirm;
+
+  /// No description provided for @quiz_no_eligible_cards.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari atau tandai beberapa kartu dulu sebelum memulai Quiz.'**
+  String get quiz_no_eligible_cards;
+
+  /// No description provided for @flashcard_continue_quiz.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut Quiz ({count} kartu ini)'**
+  String flashcard_continue_quiz(int count);
+
+  /// No description provided for @flashcard_next_batch.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut {count} kartu berikutnya'**
+  String flashcard_next_batch(int count);
 
   /// No description provided for @flashcard_loadError.
   ///
@@ -1846,6 +2038,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kartu {current} dari {total}'**
   String flashcard_card_progress(int current, int total);
+
+  /// No description provided for @flashcard_audio_unavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Audio belum tersedia di kartu ini'**
+  String get flashcard_audio_unavailable;
+
+  /// No description provided for @flashcard_bookmark_label.
+  ///
+  /// In id, this message translates to:
+  /// **'Penanda kartu'**
+  String get flashcard_bookmark_label;
 
   /// Label at the top of the unflipped flashcard
   ///
@@ -2504,7 +2708,7 @@ abstract class AppLocalizations {
   /// Feature comparison row for unlimited generation
   ///
   /// In id, this message translates to:
-  /// **'Generate deck tanpa batasan'**
+  /// **'Tanpa batas harian dari Basa'**
   String get ai_feature_unlimited_generation;
 
   /// Feature comparison row for offline usage
@@ -2518,12 +2722,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Isi permintaan tetap di perangkat'**
   String get ai_feature_private_storage;
-
-  /// Feature comparison row for daily deck limits
-  ///
-  /// In id, this message translates to:
-  /// **'Batas 1 deck per hari'**
-  String get ai_feature_daily_limit;
 
   /// Feature comparison row for internet connectivity requirement
   ///
@@ -2596,6 +2794,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kelola koneksi'**
   String get ai_manage;
+
+  /// No description provided for @ai_addConnection.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah koneksi'**
+  String get ai_addConnection;
+
+  /// No description provided for @ai_connectionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama koneksi'**
+  String get ai_connectionLabel;
+
+  /// No description provided for @ai_primary.
+  ///
+  /// In id, this message translates to:
+  /// **'Utama'**
+  String get ai_primary;
+
+  /// No description provided for @ai_setPrimary.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan koneksi utama'**
+  String get ai_setPrimary;
+
+  /// No description provided for @ai_makePrimary.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan utama setelah disimpan'**
+  String get ai_makePrimary;
+
+  /// No description provided for @ai_moveUp.
+  ///
+  /// In id, this message translates to:
+  /// **'Naikkan urutan cadangan'**
+  String get ai_moveUp;
+
+  /// No description provided for @ai_moveDown.
+  ///
+  /// In id, this message translates to:
+  /// **'Turunkan urutan cadangan'**
+  String get ai_moveDown;
+
+  /// No description provided for @ai_renameConnection.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah nama koneksi'**
+  String get ai_renameConnection;
+
+  /// No description provided for @ai_autoFallback.
+  ///
+  /// In id, this message translates to:
+  /// **'Auto-Fallback model'**
+  String get ai_autoFallback;
+
+  /// No description provided for @ai_autoFallbackHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Mati secara default. Jika aktif, model lain pada key ini dapat mengirim permintaan berbayar.'**
+  String get ai_autoFallbackHint;
 
   /// No description provided for @ai_key.
   ///
@@ -2732,7 +2990,7 @@ abstract class AppLocalizations {
   /// No description provided for @ai_disclosure.
   ///
   /// In id, this message translates to:
-  /// **'Topik, bahasa, tingkat, deskripsi, dan kosakata yang dihasilkan dalam sesi ini akan dikirim ke penyedia. Hingga {count} permintaan dapat dikenai biaya.'**
+  /// **'Topik, bahasa, tingkat, deskripsi, dan kosakata sesi ini dikirim ke penyedia. Hingga {count} permintaan dapat dikenai biaya, termasuk untuk melengkapi kartu.'**
   String ai_disclosure(int count);
 
   /// No description provided for @ai_forwarded.
@@ -2740,12 +2998,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'OpenRouter dapat meneruskan data ini ke penyedia model.'**
   String get ai_forwarded;
-
-  /// No description provided for @ai_partial.
-  ///
-  /// In id, this message translates to:
-  /// **'Deck tersimpan sebagian. {count} dari 100 kartu berhasil dibuat.'**
-  String ai_partial(int count);
 
   /// No description provided for @ai_invalidKey.
   ///
@@ -2776,6 +3028,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Batas penyedia tercapai. Periksa kuota atau coba lagi nanti.'**
   String get ai_quota;
+
+  /// No description provided for @ai_rateLimited.
+  ///
+  /// In id, this message translates to:
+  /// **'Model sedang membatasi permintaan. Tunggu sebelum mencoba lagi.'**
+  String get ai_rateLimited;
 
   /// No description provided for @ai_offline.
   ///
@@ -2872,12 +3130,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hapus Model Lokal'**
   String get settings_delete_local_model;
-
-  /// Error message when the daily 1 deck limit for online generation has been reached
-  ///
-  /// In id, this message translates to:
-  /// **'Batas pembuatan deck online tercapai (maksimum 1 deck per hari). Silakan gunakan AI Lokal atau coba lagi besok.'**
-  String get deck_gen_online_daily_limit_reached;
 
   /// Button to cancel active model download
   ///

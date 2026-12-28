@@ -11,28 +11,15 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    test('canGenerateOnlineDeckToday returns true initially and false after recording', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final dataSource = SettingsLocalDataSourceImpl(prefs);
-      await dataSource.saveOnboardingCompleted(true);
-
-      // Initially should be allowed
-      expect(await dataSource.canGenerateOnlineDeckToday(), isTrue);
-
-      // Record generation
-      await dataSource.recordOnlineDeckGeneration();
-
-      // Same day should now be false
-      expect(await dataSource.canGenerateOnlineDeckToday(), isFalse);
-    });
-
     test('removes legacy keys without clearing other settings', () async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('app_gemini_api_key', 'fixture');
+      await prefs.setString('app_last_online_deck_date', '2026-01-01');
       await prefs.setBool('app_onboarding_completed', true);
       final dataSource = SettingsLocalDataSourceImpl(prefs);
       expect(await dataSource.isOnboardingCompleted(), isTrue);
       expect(prefs.containsKey('app_gemini_api_key'), isFalse);
+      expect(prefs.containsKey('app_last_online_deck_date'), isFalse);
     });
 
     test('saves and retrieves aiModelPreference', () async {

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:bahasa/features/decks/study/domain/usecases/study_session_usecases.dart';
+import 'package:bahasa/features/decks/deck_details/domain/entities/deck_card_item.dart';
 
 import '../bloc/deck_details_bloc.dart';
 import '../bloc/deck_details_event.dart';
@@ -16,6 +18,7 @@ import '../widgets/deck_activity_summary_row.dart';
 import '../widgets/deck_card_list_section.dart';
 import '../widgets/deck_details_hero_banner.dart';
 import '../widgets/deck_game_buttons_row.dart';
+import '../widgets/deck_learning_status_card.dart';
 
 /// Page displaying a deck's details, game entry buttons (Quiz & Flash Card),
 /// per-deck Streak and Accuracy summary metrics, searchable cards list,
@@ -59,11 +62,90 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
     super.dispose();
   }
 
-  Future<void> _pushAndRefresh(String routePath) async {
-    await context.push(routePath);
+  Future<void> _pushAndRefresh(String routePath, {Object? extra}) async {
+    await context.push(routePath, extra: extra);
     if (mounted) {
       context.read<DeckDetailsBloc>().add(LoadDeckDetailsEvent(widget.deckId));
     }
+  }
+
+  Future<void> _bypassQuiz(List<DeckCardItem> newCards) async {
+    final selected = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) {
+        final picked = <String>{};
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final WidgetVars(:l, :t) = WidgetVars.of(context);
+            return AlertDialog(
+              title: Text(l.deck_details_bypass_title),
+              content: SizedBox(
+                width: 420,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.deck_details_bypass_body, style: t.bodyMedium),
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * .48,
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: newCards.length,
+                        itemBuilder: (context, index) {
+                          final card = newCards[index];
+                          final isSelected = picked.contains(card.idCard);
+                          return CheckboxListTile(
+                            value: isSelected,
+                            title: Text(card.translation),
+                            subtitle: Text(card.defaultLanguage),
+                            onChanged: !isSelected && picked.length >= 10
+                                ? null
+                                : (value) => setDialogState(() {
+                                    if (value ?? false) {
+                                      picked.add(card.idCard);
+                                    } else {
+                                      picked.remove(card.idCard);
+                                    }
+                                  }),
+                          );
+                        },
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text('${picked.length}/10'),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(l.cancel),
+                ),
+                FilledButton(
+                  onPressed: picked.isEmpty
+                      ? null
+                      : () => Navigator.pop(dialogContext, picked.toList()),
+                  child: Text(l.deck_details_bypass_confirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (selected == null || selected.isEmpty || !mounted) return;
+    await MarkCardsLearningUseCase(
+      DecksDependencies.createStudySessionRepository(),
+    )(widget.deckId, selected);
+    if (!mounted) return;
+    await _pushAndRefresh(
+      AppRoutes.deckQuizPath(widget.deckId),
+      extra: selected,
+    );
   }
 
   @override
@@ -143,14 +225,30 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
                         DeckDetailsHeroBanner(deck: data.deck),
                         const SizedBox(height: 16),
 
-                        // Play Quiz & Play Flash Card buttons
+                        DeckLearningStatusCard(data: data),
+                        const SizedBox(height: 12),
                         DeckGameButtonsRow(
-                          onPlayQuiz: data.cards.isEmpty
+                          quizLocked:
+                              data.learnedCount == 0 && data.cards.isNotEmpty,
+                          lockedHint: l.deck_details_quiz_locked_hint,
+                          onBypass: data.newCount > 0
+                              ? () => _bypassQuiz(
+                                  data.cards
+                                      .where(
+                                        (card) =>
+                                            card.studyStatus ==
+                                            CardStudyStatus.newCard,
+                                      )
+                                      .toList(),
+                                )
+                              : null,
+                          onPlayQuiz:
+                              data.learnedCount == 0 || data.cards.isEmpty
                               ? null
                               : () => _pushAndRefresh(
                                   AppRoutes.deckQuizPath(widget.deckId),
                                 ),
-                          onPlayFlashcard: data.cards.isEmpty
+                          onPlayFlashcard: data.newCount == 0
                               ? null
                               : () => _pushAndRefresh(
                                   AppRoutes.deckFlashcardPath(widget.deckId),

@@ -33,18 +33,36 @@ class StartStudySessionUseCase {
   /// Creates a [StartStudySessionUseCase].
   const StartStudySessionUseCase(this._repository);
 
+  Future<List<DeckCardItem>> getAllDeckCards(String deckId) =>
+      _repository.getAllDeckCards(deckId);
+
   /// Starts a `'flashcard'` or `'quiz'` session for [deckId].
   Future<InitializedStudySession> call({
     required String deckId,
     required String gameType,
     int limit = 10,
+    List<String>? cardIds,
   }) async {
     final allCards = await _repository.getAllDeckCards(deckId);
     final sessionCards = await _repository.getSessionCards(
       deckId,
+      gameType: gameType,
       limit: limit,
+      cardIds: cardIds,
     );
     final startedAtMs = DateTime.now().millisecondsSinceEpoch;
+    if (sessionCards.isEmpty) {
+      return InitializedStudySession(
+        sessionId: '',
+        sessionCards: const [],
+        allDeckCards: gameType == 'quiz'
+            ? allCards
+                  .where((card) => card.studyStatus != CardStudyStatus.newCard)
+                  .toList()
+            : allCards,
+        startedAtMs: startedAtMs,
+      );
+    }
     final sessionId = await _repository.startSession(
       deckId: deckId,
       gameType: gameType,
@@ -54,7 +72,11 @@ class StartStudySessionUseCase {
     return InitializedStudySession(
       sessionId: sessionId,
       sessionCards: sessionCards,
-      allDeckCards: allCards,
+      allDeckCards: gameType == 'quiz'
+          ? allCards
+                .where((card) => card.studyStatus != CardStudyStatus.newCard)
+                .toList()
+          : allCards,
       startedAtMs: startedAtMs,
     );
   }
@@ -110,4 +132,14 @@ class CompleteStudySessionUseCase {
       outcomes: outcomes,
     );
   }
+}
+
+/// Explicitly admits cards a learner already knows into the Quiz pool.
+class MarkCardsLearningUseCase {
+  const MarkCardsLearningUseCase(this._repository);
+
+  final StudySessionRepository _repository;
+
+  Future<void> call(String deckId, List<String> cardIds) =>
+      _repository.markCardsLearning(deckId, cardIds);
 }

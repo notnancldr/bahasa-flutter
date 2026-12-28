@@ -200,7 +200,12 @@ class AppRouter {
         pageBuilder: (context, state) => buildSlideTransitionPage(
           context: context,
           state: state,
-          child: QuizPage(deckId: state.pathParameters['deckId'] ?? ''),
+          child: QuizPage(
+            deckId: state.pathParameters['deckId'] ?? '',
+            initialCardIds: state.extra is List<String>
+                ? state.extra as List<String>
+                : null,
+          ),
         ),
       ),
       GoRoute(

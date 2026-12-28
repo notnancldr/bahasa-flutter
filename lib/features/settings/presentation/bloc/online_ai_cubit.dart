@@ -9,8 +9,9 @@ class OnlineAiState {
     this.catalog,
     this.failure,
     this.saved = false,
+    this.autoFallback = false,
   });
-  final bool busy, saved;
+  final bool busy, saved, autoFallback;
   final AiCatalog? catalog;
   final AiFailure? failure;
 }
@@ -26,6 +27,7 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
       emit(
         OnlineAiState(
           failure: repository.storageUnavailable ? AiFailure.storage : null,
+          autoFallback: repository.autoFallbackEnabled,
         ),
       );
     }
@@ -34,21 +36,29 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
   void discard() {
     _revision++;
     repository.discard();
-    emit(const OnlineAiState());
+    emit(OnlineAiState(autoFallback: repository.autoFallbackEnabled));
   }
 
   Future<void> load(
     AiProvider provider, {
     String? key,
+    String? connectionId,
     bool refresh = false,
   }) async {
     final revision = ++_revision;
     final previous = refresh ? state.catalog : null;
-    emit(OnlineAiState(busy: true, catalog: previous));
+    emit(
+      OnlineAiState(
+        busy: true,
+        catalog: previous,
+        autoFallback: repository.autoFallbackEnabled,
+      ),
+    );
     try {
       final result = await repository.inspect(
         provider,
         key: key,
+        connectionId: connectionId,
         refresh: refresh,
       );
       if (revision == _revision && !isClosed) {
@@ -60,17 +70,42 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
           OnlineAiState(
             catalog: error == AiFailure.empty ? null : previous,
             failure: error,
+            autoFallback: repository.autoFallbackEnabled,
           ),
         );
       }
     }
   }
 
-  Future<void> save(AiModel model, bool remember) =>
-      _update(() => repository.save(model, remember: remember), saving: true);
+  Future<void> save(
+    AiModel model,
+    bool remember, {
+    String? label,
+    bool makePrimary = true,
+  }) => _update(
+    () => repository.save(
+      model,
+      remember: remember,
+      label: label,
+      makePrimary: makePrimary,
+    ),
+    saving: true,
+  );
 
-  Future<void> disconnect(AiProvider provider) =>
-      _update(() => repository.disconnect(provider));
+  Future<void> disconnect(String connectionId) =>
+      _update(() => repository.disconnect(connectionId));
+
+  Future<void> setPrimary(String connectionId) =>
+      _update(() => repository.setPrimary(connectionId));
+
+  Future<void> reorder(List<String> ids) =>
+      _update(() => repository.reorder(ids));
+
+  Future<void> rename(String id, String label) =>
+      _update(() => repository.rename(id, label));
+
+  Future<void> setAutoFallback(bool enabled) =>
+      _update(() => repository.setAutoFallbackEnabled(enabled));
 
   Future<void> _update(
     Future<void> Function() action, {
@@ -78,12 +113,33 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
   }) async {
     if (state.busy) return;
     final catalog = state.catalog;
-    emit(OnlineAiState(busy: true, catalog: catalog));
+    emit(
+      OnlineAiState(
+        busy: true,
+        catalog: catalog,
+        autoFallback: repository.autoFallbackEnabled,
+      ),
+    );
     try {
       await action();
-      if (!isClosed) emit(OnlineAiState(saved: saving));
+      if (!isClosed) {
+        emit(
+          OnlineAiState(
+            saved: saving,
+            autoFallback: repository.autoFallbackEnabled,
+          ),
+        );
+      }
     } on AiFailure catch (error) {
-      if (!isClosed) emit(OnlineAiState(catalog: catalog, failure: error));
+      if (!isClosed) {
+        emit(
+          OnlineAiState(
+            catalog: catalog,
+            failure: error,
+            autoFallback: repository.autoFallbackEnabled,
+          ),
+        );
+      }
     }
   }
 
@@ -101,6 +157,7 @@ extension AiFailureMessage on AiFailure {
       AiFailure.permission => catalog ? l.ai_catalogDenied : l.ai_permission,
       AiFailure.model => l.ai_model,
       AiFailure.quota => l.ai_quota,
+      AiFailure.rateLimited => l.ai_rateLimited,
       AiFailure.offline => l.ai_offline,
       AiFailure.timeout => l.ai_timeout,
       AiFailure.service => l.ai_service,
@@ -110,7 +167,7 @@ extension AiFailureMessage on AiFailure {
       AiFailure.cancelled => l.ai_cancelled,
       AiFailure.busy => l.ai_busy,
       AiFailure.setup => l.ai_setupRequired,
-      AiFailure.dailyLimit => l.ai_feature_daily_limit,
+      AiFailure.incompleteDeck => l.deck_gen_incomplete,
       AiFailure.uncertain => l.ai_uncertain,
     };
     if (!catalog &&
