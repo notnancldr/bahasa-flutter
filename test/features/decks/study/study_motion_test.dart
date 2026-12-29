@@ -1,5 +1,7 @@
 import 'package:bahasa/core/theme/app_theme.dart';
 import 'package:bahasa/core/widgets/step_progress_header.dart';
+import 'package:bahasa/core/widgets/star_burst.dart';
+import 'package:bahasa/features/decks/study/presentation/widgets/quiz_rating_stars.dart';
 import 'package:bahasa/features/decks/deck_details/domain/entities/deck_card_item.dart';
 import 'package:bahasa/features/decks/study/presentation/widgets/flashcard_card_view.dart';
 import 'package:bahasa/l10n/app_localizations.dart';
@@ -26,6 +28,14 @@ Widget _app(Widget child, {bool reduced = false}) => MaterialApp(
 );
 
 void main() {
+  test('quiz rating uses the planned accuracy tiers', () {
+    expect(QuizRatingStars.starsForAccuracy(9, 10), 3);
+    expect(QuizRatingStars.starsForAccuracy(7, 10), 2);
+    expect(QuizRatingStars.starsForAccuracy(1, 10), 1);
+    expect(QuizRatingStars.starsForAccuracy(0, 10), 0);
+    expect(QuizRatingStars.starsForAccuracy(1, 0), 0);
+  });
+
   testWidgets(
     'flip keeps the layout stable and reduced motion settles immediately',
     (tester) async {
@@ -109,4 +119,27 @@ void main() {
       expect(find.byKey(const ValueKey('stepindicator-2')), findsOneWidget);
     },
   );
+
+  testWidgets('correct answer burst settles and respects reduced motion', (
+    tester,
+  ) async {
+    Widget burst({bool reduced = false}) => _app(
+      const SizedBox.square(dimension: 120, child: StarBurst()),
+      reduced: reduced,
+    );
+
+    await tester.pumpWidget(burst());
+    final paint = find.descendant(
+      of: find.byType(StarBurst),
+      matching: find.byType(CustomPaint),
+    );
+    expect(paint, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 190));
+    final activePainter = tester.widget<CustomPaint>(paint).painter;
+    expect(activePainter, isA<StarBurstPainter>());
+    expect((activePainter! as StarBurstPainter).progress, greaterThan(0));
+    await tester.pumpWidget(burst(reduced: true));
+    expect(paint, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

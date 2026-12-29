@@ -1,7 +1,7 @@
 name: bahasa
 description: "Basa, offline-first flashcards and language practice."
 publish_to: 'none'
-version: 4.1.0+5
+version: 5.0.0+6
 
 environment:
   sdk: ^3.13.3
@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
 
   flip_card: ^0.7.0
-  flutter_animate: ^4.5.2
   flutter_local_notifications: ^18.0.1
   wakelock_plus: ^1.2.8
   flutter_bloc: ^9.1.1

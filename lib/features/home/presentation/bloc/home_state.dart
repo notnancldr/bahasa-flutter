@@ -17,8 +17,9 @@ class HomeLoading extends HomeState {
 
 class HomeLoaded extends HomeState {
   final HomeDashboard dashboard;
+  final int? streakIgnitionFrom;
 
-  const HomeLoaded(this.dashboard);
+  const HomeLoaded(this.dashboard, {this.streakIgnitionFrom});
 }
 
 class HomeError extends HomeState {

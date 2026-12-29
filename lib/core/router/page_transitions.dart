@@ -8,20 +8,27 @@ CustomTransitionPage<T> buildSlideTransitionPage<T>({
   Offset begin = const Offset(1.0, 0.0), // Default: slide in from right
   Offset end = Offset.zero,
   Curve curve = Curves.easeOutCubic,
-  Duration transitionDuration = const Duration(milliseconds: 500),
-  Duration reversTransitionDuration = const Duration(milliseconds: 300),
+  Duration transitionDuration = const Duration(milliseconds: 300),
+  Duration reverseTransitionDuration = const Duration(milliseconds: 220),
 }) {
+  final reduceMotion = MediaQuery.disableAnimationsOf(context);
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
-    transitionDuration: transitionDuration,
-    reverseTransitionDuration: reversTransitionDuration,
+    transitionDuration: reduceMotion ? Duration.zero : transitionDuration,
+    reverseTransitionDuration: reduceMotion
+        ? Duration.zero
+        : reverseTransitionDuration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (reduceMotion) return child;
       final tween = Tween(
         begin: begin,
         end: end,
       ).chain(CurveTween(curve: curve));
-      return SlideTransition(position: animation.drive(tween), child: child);
+      return FadeTransition(
+        opacity: animation,
+        child: SlideTransition(position: animation.drive(tween), child: child),
+      );
     },
   );
 }

@@ -3,6 +3,7 @@ import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:flutter/material.dart';
 import 'package:bahasa/core/widgets/answer_feedback.dart';
+import 'package:bahasa/core/widgets/star_burst.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../domain/entities/quiz_question.dart';
@@ -67,43 +68,52 @@ class QuizFeedbackSheet extends StatelessWidget {
 
               // Status icon circle
               Center(
-                child: AnswerFeedback(
-                  success: isCorrect,
-                  circle: true,
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: isCorrect
-                          ? const Color(0xFFE7EFE6)
-                          : const Color(0xFFF6E6E6),
-                      shape: BoxShape.circle,
-                    ),
+                child: SizedBox.square(
+                  dimension: 132,
+                  child: Stack(
                     alignment: Alignment.center,
-                    child: isCorrect
-                        ? const Icon(
-                            Symbols.check,
-                            size: 46,
-                            weight: 700,
-                            color: Color(0xFF5A8F52),
-                          )
-                        : Container(
-                            width: 54,
-                            height: 54,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFC25959),
-                                width: 4,
-                              ),
-                            ),
-                            child: const Icon(
-                              Symbols.close,
-                              size: 34,
-                              weight: 700,
-                              color: Color(0xFFC25959),
-                            ),
+                    children: [
+                      if (isCorrect) const StarBurst(),
+                      AnswerFeedback(
+                        success: isCorrect,
+                        circle: true,
+                        child: Container(
+                          width: 96,
+                          height: 96,
+                          decoration: BoxDecoration(
+                            color: isCorrect
+                                ? const Color(0xFFE7EFE6)
+                                : const Color(0xFFF6E6E6),
+                            shape: BoxShape.circle,
                           ),
+                          alignment: Alignment.center,
+                          child: isCorrect
+                              ? const Icon(
+                                  Symbols.check,
+                                  size: 46,
+                                  weight: 700,
+                                  color: Color(0xFF5A8F52),
+                                )
+                              : Container(
+                                  width: 54,
+                                  height: 54,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFFC25959),
+                                      width: 4,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Symbols.close,
+                                    size: 34,
+                                    weight: 700,
+                                    color: Color(0xFFC25959),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

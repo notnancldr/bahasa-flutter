@@ -139,13 +139,26 @@ class _MotionOnceState extends State<MotionOnce>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
+    final reduced =
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.valuesOf(context).enabled ||
+        !(ModalRoute.isCurrentOf(context) ?? true);
+    if (reduced) {
+      _clock.stop(canceled: false);
       _clock.value = 1;
+      _started = true;
     } else if (!_started) {
       _clock.forward();
+      _started = true;
     }
-    _started = true;
+  }
+
+  @override
+  void didUpdateWidget(MotionOnce oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _clock.duration = widget.duration;
+    }
   }
 
   @override

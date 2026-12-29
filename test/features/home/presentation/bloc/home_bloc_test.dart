@@ -27,6 +27,15 @@ class _FakeHomeRepository implements HomeRepository {
   }
 }
 
+class _MutableHomeRepository implements HomeRepository {
+  HomeDashboard dashboard;
+
+  _MutableHomeRepository(this.dashboard);
+
+  @override
+  Future<HomeDashboard> getDashboardData() async => dashboard;
+}
+
 void main() {
   group('HomeBloc', () {
     test('initial state is HomeInitial', () {
@@ -79,5 +88,34 @@ void main() {
         expect(error.message, contains('Database query error'));
       },
     );
+
+    test('refresh reports only a real streak ignition transition', () async {
+      final now = DateTime.now();
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      final repository = _MutableHomeRepository(
+        HomeDashboard(streakCount: 0, activeDate: yesterday, hasDecks: true),
+      );
+      final bloc = HomeBloc(
+        getHomeDashboardUseCase: GetHomeDashboardUseCase(repository),
+      );
+
+      bloc.add(const LoadHomeDashboardEvent());
+      await Future<void>.delayed(Duration.zero);
+      expect((bloc.state as HomeLoaded).streakIgnitionFrom, isNull);
+
+      repository.dashboard = HomeDashboard(
+        streakCount: 1,
+        activeDate: now,
+        hasDecks: true,
+      );
+      bloc.add(const RefreshHomeDashboardEvent());
+      await Future<void>.delayed(Duration.zero);
+      expect((bloc.state as HomeLoaded).streakIgnitionFrom, 0);
+
+      bloc.add(const RefreshHomeDashboardEvent());
+      await Future<void>.delayed(Duration.zero);
+      expect((bloc.state as HomeLoaded).streakIgnitionFrom, isNull);
+      await bloc.close();
+    });
   });
 }

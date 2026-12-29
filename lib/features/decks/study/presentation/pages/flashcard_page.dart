@@ -1,6 +1,6 @@
 import 'package:bahasa/core/widgets/step_progress_header.dart';
 import 'package:bahasa/core/widgets/motion_scope.dart';
-import 'package:bahasa/core/widgets/streak_glow.dart';
+import 'package:bahasa/core/widgets/streak_fire.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
@@ -350,13 +350,10 @@ class _FlashcardHeader extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StreakGlow(
+                    StreakFire(
                       activeDate: activeDate,
-                      child: Icon(
-                        Icons.local_fire_department_rounded,
-                        size: 17,
-                        color: s.streakDark,
-                      ),
+                      height: 20,
+                      sparkles: false,
                     ),
                     const SizedBox(width: 4),
                     Text(

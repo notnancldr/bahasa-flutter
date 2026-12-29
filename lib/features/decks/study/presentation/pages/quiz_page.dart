@@ -66,10 +66,16 @@ class _QuizSessionView extends StatelessWidget {
               old is QuizInProgress &&
               next is QuizInProgress &&
               old.feedbackStatus == QuizFeedbackStatus.none &&
-              next.feedbackStatus == QuizFeedbackStatus.wrong,
+              (next.feedbackStatus == QuizFeedbackStatus.wrong ||
+                  next.feedbackStatus == QuizFeedbackStatus.correct),
           listener: (context, state) {
             if (!MediaQuery.disableAnimationsOf(context)) {
-              HapticFeedback.mediumImpact();
+              if (state is QuizInProgress &&
+                  state.feedbackStatus == QuizFeedbackStatus.correct) {
+                HapticFeedback.selectionClick();
+              } else {
+                HapticFeedback.mediumImpact();
+              }
             }
           },
           builder: (context, state) {

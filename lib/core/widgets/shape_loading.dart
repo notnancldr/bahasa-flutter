@@ -1,7 +1,8 @@
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'motion_scope.dart';
 
 void main() {
   runApp(const ShapeLoadingPreviewApp());
@@ -85,109 +86,75 @@ class ShapeLoading extends StatelessWidget {
     """,
   ];
 
-  /// Builds an individual SVG shape animated at its assigned [sequenceIndex]
-  /// (`0` = 1st, `1` = 2nd, `2` = 3rd, `3` = 4th).
-  Widget _buildAnimatedShape(
-    BuildContext context, {
-    required String svgData,
-    required int sequenceIndex,
-  }) {
+  @override
+  Widget build(BuildContext context) {
     final WidgetVars(:c) = WidgetVars.of(context);
-
-    // Each shape's active animation has 3 phases: scale up, rotate 90deg, scale down.
-    final singleShapeDuration = stepDuration * 3;
-
-    // Delay before this shape starts its turn in the 1 -> 2 -> 3 -> 4 sequence.
-    final initialDelay = singleShapeDuration * sequenceIndex;
-
-    // Remaining time after this shape finishes so all 4 controllers share
-    // the exact same total cycle duration (singleShapeDuration * 4).
-    final remainingDelay = singleShapeDuration * (3 - sequenceIndex);
-
-    return SvgPicture.string(
-          svgData,
+    final staticShapes = [
+      for (final svg in _shapes)
+        SvgPicture.string(
+          svg,
           width: shapeSize,
           height: shapeSize,
           colorMapper: _ShapeLoadingColorMapper(color: color ?? c.primary),
-        )
-        .animate(onPlay: (controller) => controller.repeat())
-        // Phase 1: Scale up from 1.0 to scaleFactor
-        .scaleXY(
-          delay: initialDelay,
-          duration: stepDuration,
-          begin: 1.0,
-          end: scaleFactor,
-          curve: curve,
-          alignment: Alignment.center,
-        )
-        // Phase 2: Rotate 90 degrees (0.25 turns) while holding scaled size
-        .then()
-        .rotate(
-          duration: stepDuration,
-          begin: 0.0,
-          end: 0.25,
-          curve: curve,
-          alignment: Alignment.center,
-        )
-        // Phase 3: Scale back down to the original 1.0 scale
-        // (1.0 / scaleFactor multiplies with Phase 1's scaleFactor to return to 1.0)
-        .then()
-        .scaleXY(
-          duration: stepDuration,
-          begin: 1.0,
-          end: 1.0 / scaleFactor,
-          curve: curve,
-          alignment: Alignment.center,
-        )
-        // Pad the end of the timeline so every shape loops on the full 4-shape cycle
-        .then()
-        .custom(
-          duration: remainingDelay,
-          builder: (context, value, child) => child,
-        );
-  }
+        ),
+    ];
+    final stepMicros = stepDuration.inMicroseconds.clamp(1, 1 << 30).toInt();
+    final singleShapeMicros = stepMicros * 3;
+    final cycleMicros = singleShapeMicros * 4;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Top row: 1 (sequenceIndex: 0), 2 (sequenceIndex: 1)
-        Row(
+    return MotionLoop(
+      enabled: true,
+      duration: Duration(microseconds: cycleMicros),
+      builder: (context, progress, _) {
+        final elapsed = progress * cycleMicros;
+        Widget shape(int shapeIndex, int sequenceIndex) {
+          final local =
+              (elapsed - singleShapeMicros * sequenceIndex) / singleShapeMicros;
+          var scale = 1.0;
+          var turns = 0.0;
+          if (local >= 0 && local < 1 / 3) {
+            scale = 1 + (scaleFactor - 1) * curve.transform(local * 3);
+          } else if (local >= 1 / 3 && local < 2 / 3) {
+            scale = scaleFactor;
+            turns = .25 * curve.transform((local - 1 / 3) * 3);
+          } else if (local >= 2 / 3 && local <= 1) {
+            scale =
+                scaleFactor +
+                (1 - scaleFactor) * curve.transform((local - 2 / 3) * 3);
+            turns = .25;
+          }
+          return Transform.rotate(
+            angle: turns * 2 * 3.141592653589793,
+            child: Transform.scale(
+              scale: scale,
+              child: staticShapes[shapeIndex],
+            ),
+          );
+        }
+
+        return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildAnimatedShape(
-              context,
-              svgData: _shapes[0],
-              sequenceIndex: 0, // 1st
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                shape(0, 0),
+                SizedBox(width: spacing),
+                shape(1, 1),
+              ],
             ),
-            SizedBox(width: spacing),
-            _buildAnimatedShape(
-              context,
-              svgData: _shapes[1],
-              sequenceIndex: 1, // 2nd
-            ),
-          ],
-        ),
-        SizedBox(height: spacing),
-        // Bottom row: 4 (sequenceIndex: 3), 3 (sequenceIndex: 2)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildAnimatedShape(
-              context,
-              svgData: _shapes[3],
-              sequenceIndex: 3, // 4th
-            ),
-            SizedBox(width: spacing),
-            _buildAnimatedShape(
-              context,
-              svgData: _shapes[2],
-              sequenceIndex: 2, // 3rd
+            SizedBox(height: spacing),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                shape(3, 3),
+                SizedBox(width: spacing),
+                shape(2, 2),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }

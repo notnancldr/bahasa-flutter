@@ -94,6 +94,9 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
   }
 
   void _onChange(BuildContext context, OnlineAiState state) {
+    if (state.newPrimary != null && !MediaQuery.disableAnimationsOf(context)) {
+      HapticFeedback.selectionClick();
+    }
     if (state.saved) {
       Navigator.pop(context, true);
       return;

@@ -31,11 +31,34 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     RefreshHomeDashboardEvent event,
     Emitter<HomeState> emit,
   ) async {
+    final previous = state;
     try {
       final dashboard = await getHomeDashboardUseCase();
-      emit(HomeLoaded(dashboard));
+      final today = DateTime.now();
+      final activeToday = _sameDay(dashboard.activeDate, today);
+      final wasActiveToday =
+          previous is HomeLoaded &&
+          _sameDay(previous.dashboard.activeDate, today);
+      final oldCount = previous is HomeLoaded
+          ? previous.dashboard.streakCount
+          : null;
+      final ignitionFrom =
+          activeToday &&
+              dashboard.streakCount > 0 &&
+              !wasActiveToday &&
+              oldCount != null &&
+              dashboard.streakCount > oldCount
+          ? oldCount
+          : null;
+      emit(HomeLoaded(dashboard, streakIgnitionFrom: ignitionFrom));
     } catch (e) {
       emit(HomeError(e.toString()));
     }
   }
+
+  bool _sameDay(DateTime? left, DateTime right) =>
+      left != null &&
+      left.year == right.year &&
+      left.month == right.month &&
+      left.day == right.day;
 }

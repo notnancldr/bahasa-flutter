@@ -1,14 +1,16 @@
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/core/widgets/flame_icon.dart';
+import 'package:bahasa/core/widgets/motion_reveal.dart';
+import 'package:bahasa/core/widgets/star_burst.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../domain/entities/study_session_result.dart';
 
 /// Results and next action after studying flashcards.
-class FlashcardCompleteView extends StatelessWidget {
+class FlashcardCompleteView extends StatefulWidget {
   /// Session result data.
   final StudySessionResult result;
 
@@ -27,6 +29,23 @@ class FlashcardCompleteView extends StatelessWidget {
     required this.onNextBatch,
     required this.hasMoreCards,
   });
+
+  @override
+  State<FlashcardCompleteView> createState() => _FlashcardCompleteViewState();
+}
+
+class _FlashcardCompleteViewState extends State<FlashcardCompleteView> {
+  bool _celebrated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_celebrated || MediaQuery.disableAnimationsOf(context)) return;
+    _celebrated = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) HapticFeedback.mediumImpact();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,17 +75,25 @@ class FlashcardCompleteView extends StatelessWidget {
       );
     }
 
-    const flame = FlameIcon(streakCount: 1, size: 88);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: MediaQuery.disableAnimationsOf(context)
-              ? flame
-              : flame.animate().scale(
-                  duration: 300.ms,
-                  curve: Curves.easeOutBack,
-                ),
+          child: MotionReveal(
+            startScale: .72,
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutBack,
+            child: SizedBox.square(
+              dimension: 112,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const StarBurst(),
+                  const FlameIcon(streakCount: 1, size: 88),
+                ],
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         Semantics(
@@ -85,7 +112,7 @@ class FlashcardCompleteView extends StatelessWidget {
             spacing: 6,
             runSpacing: 4,
             children: [
-              for (final memorized in result.outcomes)
+              for (final memorized in widget.result.outcomes)
                 Icon(
                   Symbols.star,
                   fill: memorized ? 1 : 0,
@@ -100,35 +127,35 @@ class FlashcardCompleteView extends StatelessWidget {
         const Divider(height: 36),
         stat(
           l.flashcard_complete_memorized_label,
-          l.flashcard_complete_cards_value(result.correctCount),
+          l.flashcard_complete_cards_value(widget.result.correctCount),
         ),
         stat(
           l.flashcard_complete_not_memorized_label,
-          l.flashcard_complete_cards_value(result.wrongCount),
+          l.flashcard_complete_cards_value(widget.result.wrongCount),
         ),
         stat(
           l.flashcard_complete_active_time_label,
           l.flashcard_complete_active_time_value(
-            result.durationMinutes,
-            result.durationSeconds,
+            widget.result.durationMinutes,
+            widget.result.durationSeconds,
           ),
         ),
         const SizedBox(height: 24),
         EmbossedButton(
-          l.flashcard_continue_quiz(result.totalQuestions),
+          l.flashcard_continue_quiz(widget.result.totalQuestions),
           leadingIcon: Symbols.quiz,
-          onPressed: onQuizBatch,
+          onPressed: widget.onQuizBatch,
         ),
-        if (hasMoreCards) ...[
+        if (widget.hasMoreCards) ...[
           const SizedBox(height: 10),
           OutlinedButton(
-            onPressed: onNextBatch,
-            child: Text(l.flashcard_next_batch(result.totalQuestions)),
+            onPressed: widget.onNextBatch,
+            child: Text(l.flashcard_next_batch(widget.result.totalQuestions)),
           ),
         ],
         const SizedBox(height: 8),
         TextButton(
-          onPressed: onFinish,
+          onPressed: widget.onFinish,
           child: Text(l.flashcard_complete_finish_button),
         ),
       ],

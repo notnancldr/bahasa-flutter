@@ -1,10 +1,8 @@
-import 'package:bahasa/core/widgets/streak_glow.dart';
-
 import 'dart:math' as math;
 
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
-import 'package:bahasa/core/widgets/flame_icon.dart';
+import 'package:bahasa/core/widgets/streak_fire.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/deck_progress_data.dart';
@@ -35,13 +33,13 @@ class ProgressHeroHeader extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          StreakGlow(
+          StreakFire(
             activeDate:
                 progress.streakCount > 0 &&
                     progress.dayStat(progress.referenceDate).hasActivity
                 ? progress.referenceDate
                 : null,
-            child: FlameIcon(streakCount: progress.streakCount, size: 132),
+            height: 132,
           ),
           const SizedBox(height: 12),
           Text(

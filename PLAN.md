@@ -318,9 +318,9 @@ Ikuti halaman → Cubit/BLoC → use case → kontrak Dart → repository/data. 
 
 Setelah disetujui, cukup simpan perubahan sumber dan konfigurasi. Jangan menjalankan build atau menjalankan aplikasi. Daftar cek di atas memandu peninjauan dan uji perangkat oleh pemilik. Untuk perubahan Dart, gunakan hot reload/restart sesuai kebutuhan. Penambahan plugin dan kode native pertama kali memerlukan aplikasi dihentikan lalu dijalankan kembali dengan dependensi native baru sesuai [panduan Flutter](https://docs.flutter.dev/tools/hot-reload). Aktivasi pembaruan katalog jarak jauh membutuhkan sumber publik yang dikelola pemilik dan konfigurasi verifikasi yang cocok.
 
-## Rencana aktif — Micro-animation UI Basa
+## Baseline — Micro-animation UI Basa (v4.1.0)
 
-**Disetujui dan disimpan lokal.** Implementasi menggunakan Flutter dan `HapticFeedback` tanpa maskot atau paket animasi baru. Perubahan ini masuk versi sumber `4.1.0+5`. Tidak ada build APK atau peluncuran aplikasi pada tahap ini.
+Bagian ini mencatat implementasi dasar yang sudah ada pada sumber v4.1.0. T0–T7 telah diimplementasikan; titik cek perangkat A–C masih terbuka. Rencana perluasan lintas halaman di bagian akhir dokumen menambahkan efek yang belum ada dan menjadi acuan baru setelah disetujui.
 
 ### Hasil dan pemeriksaan
 
@@ -402,3 +402,106 @@ Tanda centang T0–T7 mencatat perubahan kode yang sudah disimpan. Skenario peme
 - [ ] **Titik cek C.** Tinjau perubahan sumber lokal, format dan analisis statis tanpa build APK. Siapkan pemeriksaan widget dengan waktu terukur, hindari `pumpAndSettle` saat loop sengaja aktif. Periksa navigasi berulang, penghentian ticker, callback setelah dispose, haptic ganda, fokus, tema dan teks panjang. Pemilik memeriksa perangkat setelah perubahan disimpan.
 
 **Berkas uji sasaran** di `test/features/` meliputi `voice/playback_motion_test.dart` dan `decks/study/study_motion_test.dart` (baru), `home/data/home_local_data_source_test.dart`, `home/presentation/home_page_test.dart`, `settings/online_ai_page_test.dart`, `decks/generate_deck/generate_deck_bloc_test.dart`, `decks/generate_deck/generate_deck_page_test.dart`, `decks/generate_deck/online_generation_test.dart`, `decks/presentation/deck_page_test.dart`, `decks/study/flashcard_and_quiz_bloc_test.dart`, `decks/deck_details/deck_learning_flow_widgets_test.dart` dan `decks/deck_details/deck_progress_page_test.dart`. Gunakan fake untuk suara, haptic dan koneksi. Jangan mengirim request autentikasi sungguhan.
+
+
+## Rencana perluasan v2 — Micro-animation di seluruh Basa
+
+**Status: draft, menunggu persetujuan pemilik.** Bagian ini memperluas baseline v4.1.0. Belum ada perubahan kode. Setelah disetujui, implementasi cukup disimpan untuk hot reload/restart; jangan build APK.
+
+### Tujuan dan prinsip
+
+Beri animasi hanya saat ada perubahan yang pantas dirasakan: pencapaian, umpan balik atas tindakan, atau progres yang membantu pengguna memahami proses. Durasi pendek, gerak terlokalisasi, bahasa visual mengikuti tema Basa. Tidak memakai maskot, Lottie/Rive, atau paket animasi eksternal; gunakan CustomPainter, API animasi bawaan Flutter, dan HapticFeedback.
+
+Intensitas:
+- **Tinggi:** satu kali pada pencapaian besar; ada fokus visual yang jelas, tetapi tidak menahan alur.
+- **Sedang:** respons singkat untuk tindakan langsung seperti flip, cek koneksi, atau membuka kunci.
+- **Tenang:** gerak lambat dan terbatas untuk progres/data; tidak menarik perhatian dari konten.
+
+### Peta seluruh rute dan momen animasi
+
+| Halaman/area | Elemen | Momen pemicu | Gerak yang direncanakan | Intensitas | Alasan UX |
+| --- | --- | --- | --- | --- | --- |
+| Home — Beranda | Api streak aktif dan bara | Aktivitas belajar hari ini sudah tercatat dan streak > 0 | Api berlapis bernafas sangat halus; 4–6 bara naik sebentar. Tanpa gerak saat tanggal ini belum belajar. | Tenang | Menandai status harian tanpa mengganggu rekomendasi dan aktivitas. |
+| Home — Beranda | Ignition overlay dan angka streak | Transisi nyata hari ini dari belum belajar menjadi belajar; maksimal sekali per profil per tanggal lokal | Layar diredupkan, api diperbesar, shockwave, angka lama berganti angka baru dengan squash/bounce, lalu overlay menghilang. Heavy impact tepat di puncak shockwave. | Tinggi | Membuat kenaikan streak terasa sebagai pencapaian, bukan animasi yang berulang setiap membuka Home. |
+| Home — Beranda | Kartu rekomendasi dan aktivitas terakhir | Data baru tersimpan atau daftar berubah | Cross-fade pendek pada isi yang berubah; tap kartu memakai pressed scale kecil. | Tenang | Menjelaskan perubahan data tanpa menggeser layout beranda. |
+| Daftar Deck | Kartu deck dan badge progres | Deck dibuka, dibuat, atau progres kembali diperbarui | Press scale 0,98; angka progres tween dari nilai sebelumnya. Tidak ada loop pada kartu diam. | Tenang | Memberi respons tap dan perubahan progres dengan gerak minimal. |
+| Detail Deck | Bar New/Learning/Mastered dan statistik | Data deck selesai dimuat atau berubah setelah belajar | Isi segmen dan count-up dari nilai lama; semua nilai berbagi satu sumber tween. | Tenang | Memperjelas dampak satu batch dan menjaga angka tetap sinkron. |
+| Detail Deck | Gembok Quiz → tombol Quiz | Deck benar-benar berpindah dari terkunci ke terbuka setelah batch belajar tersimpan | Ikon gembok menyusut/memudar, ikon main muncul; satu haptic selection. Hanya saat transisi terkunci → terbuka. | Tinggi | Menunjukkan prasyarat belajar terpenuhi tanpa membuka Quiz secara palsu atau berulang saat refresh. |
+| Flashcard | Kartu utama dan tumpukan | Pengguna membalik, berpindah kartu, atau menggeser | Flip 3D Y 320 ms; tumpukan bergerak tipis mengikuti drag; satu selection haptic untuk flip yang diterima. | Sedang | Menguatkan hubungan antara gestur dan sisi kartu tanpa mengubah posisi tombol/layout. |
+| Flashcard | Ikon speaker/equalizer | Audio kartu benar-benar mulai diputar | Ikon speaker beralih ke tiga bar equalizer; loop hanya selama playback dan berhenti pada selesai, gagal, jeda, interupsi, atau kartu berganti. | Tenang | Memberi status audio yang nyata, bukan animasi palsu saat TTS masih menyiapkan file. |
+| Flashcard | Selesai 1 batch | Semua kartu batch sudah dinilai dan tersimpan sebagai learning | Kilau/burst kecil pada badge batch, label jumlah selesai masuk singkat, satu medium impact. Tidak menutup kartu atau menahan tombol Lanjut Quiz / batch berikutnya. | Tinggi | Mengakui satu batch tuntas sambil mempertahankan alur pilihan berikutnya. |
+| Quiz | Jawaban benar | Status berubah menjadi correct setelah pengguna menekan cek jawaban | Semburan 4–6 bintang mini dari area ikon jawaban; satu selection haptic. Burst satu kali dan tidak menutupi jawaban/konteks. | Tinggi | Memberi konfirmasi yang jelas ketika jawaban benar. |
+| Quiz | Jawaban salah dan pindah soal | Status berubah menjadi wrong atau pengguna menekan Lanjut | Goyang ringan hanya pada area jawaban salah; soal baru slide/fade. Tidak menggoyang seluruh halaman. | Sedang | Menunjukkan koreksi dan perubahan soal tanpa mengganggu orientasi. |
+| Quiz — Hasil | Ringkasan bintang | Hasil Quiz pertama kali terbuka | Tampilkan 1–3 bintang ringkasan satu per satu, jeda sekitar 220 ms, overshoot, shimmer singkat, maksimum tiga selection haptic. Grid benar/salah per soal yang sudah ada tetap terpisah. | Tinggi | Mengubah akurasi menjadi rangkuman yang cepat dipahami dan layak dirayakan. |
+| Generate Deck | Chunk aktif dan hitungan kartu | Chunk mulai, model fallback berubah, atau chunk berhasil commit ke draft | Shimmer tipis hanya pada chunk aktif; count-up dari jumlah yang sudah tersimpan. Model baru cross-fade; chunk tersimpan tidak berkedip ulang. | Tenang | Memisahkan “sedang dibuat” dari “sudah aman tersimpan” dan memberi kepastian saat menunggu. |
+| Generate Deck | Hasil akhir/parsial | Deck berhasil disimpan atau kartu parsial disimpan atas pilihan pengguna | Konfirmasi jumlah aktual dengan check/pop pendek; tidak menyebut selesai 100% bila hanya parsial. | Sedang | Menjelaskan hasil transaksi nyata tanpa mengulang request atau memberi sukses palsu. |
+| TTS/Suara AI | Progres unduh, render, jeda, gagal, siap dan ikon speaker | Fase pekerjaan berubah atau playback mulai/berakhir | Progress fill/count-up; cross-fade ikon/status; equalizer hanya ketika playback aktif. Tidak shimmer saat pause/offline. | Tenang | Status pekerjaan mudah dibaca dan tidak menyamakan unduh, render, dan pemutaran. |
+| Accuracy/Streak Deck | Ring akurasi dan angka | Statistik pertama kali siap atau berubah setelah sesi | Ring menyapu ke nilai aktual dan angka count-up dengan durasi/kurva yang sama. | Tenang | Menghubungkan angka dengan visual, tanpa mengulang saat tema atau panel berubah. |
+| Accuracy/Streak Deck | Sel kalender dan detail tanggal | Pengguna memilih tanggal atau berpindah bulan/tahun | Sel terpilih scale kecil; detail tanggal fade/slide sesuai gestur modal; angka detail berubah lembut. Haptic selection satu kali pada tanggal baru. | Tenang | Memperjelas tanggal aktif dan menjaga interaksi kalender terasa langsung. |
+| Settings/BYOK | Tombol cek API key | Pemeriksaan dimulai, key ditolak, atau koneksi sukses | Indikator tenang saat checking; shake + border merah untuk invalid key; check/border hijau untuk sukses. Offline, 429 dan timeout hanya pesan/status, tidak memakai shake invalid key. | Sedang | Mengaitkan feedback dengan sebab yang benar tanpa menakuti pengguna saat jaringan bermasalah. |
+| Settings/BYOK | Badge Primary dan label model fallback | Primary berubah setelah penyimpanan sukses atau model fallback aktif untuk chunk baru | Badge tujuan bounce sekali; label model cross-fade. Tidak bergerak saat reorder yang tidak mengubah Primary atau saat gagal simpan. | Sedang | Membuat koneksi aktif mudah dikenali dan perubahan model dapat dilacak. |
+| Onboarding/Login | Welcome, profil, pilihan AI, unduh model, transfer | Berpindah langkah, unduhan berjalan, atau transfer selesai/gagal | Transisi halaman singkat; progress/status tenang; centang sukses lokal. Tidak ada selebrasi sebelum profil/transfer benar-benar tersimpan. | Tenang | Membantu pemula memahami tahapan tanpa memperpanjang onboarding. |
+| Impor Deck/.euy | Validasi, impor, audio dan hasil | File dibaca, progres impor berubah, impor sukses/gagal | Progress determinate bila total diketahui; status fade; check kecil setelah transaksi selesai. Error tidak memakai haptic sukses. | Tenang | Membedakan pembacaan file, validasi dan penyimpanan. |
+| Riwayat Deck | Filter, periode, dan daftar sesi | Filter/tanggal berubah atau data baru siap | Cross-fade/AnimatedSize pada isi daftar; posisi scroll dipertahankan bila filter sepadan. | Tenang | Membantu pengguna memahami data yang berubah tanpa efek gamifikasi tambahan. |
+| Multiplayer — lobby, room, pilih deck, game | Pemilihan, koneksi pemain, pergantian giliran | Pemain bergabung/siap atau giliran berubah | Selection pulse kecil dan status pemain cross-fade; jangan menjalankan loop dekoratif pada koneksi diam. | Sedang | Menegaskan status pertandingan tanpa mengalihkan perhatian dari pertanyaan atau jaringan. |
+| Multiplayer — hasil/riwayat | Pemenang dan hasil pertandingan | Hasil akhir tersimpan | Satu badge/check pop; tanpa konfeti penuh layar. Hasil seri memakai status netral. | Sedang | Mengakui akhir pertandingan dengan adil dan tetap menjaga keterbacaan statistik. |
+| Settings lain dan navigasi utama | Tema, bahasa, akun, penyimpanan, tab aktif | Pilihan tersimpan atau tab berubah | AnimatedSwitcher/pressed scale singkat pada indikator yang berubah; dialog konfirmasi tetap stabil. Tidak memberi haptic pada aksi destruktif. | Tenang | Menjaga konsistensi feedback tanpa animasi pada setiap baris pengaturan. |
+| Splash dan loading bersama | Splash, skeleton, waiting dots dan loading shape | Startup atau request menunggu | Gunakan animasi Flutter bawaan; loop hanya saat terlihat dan sedang menunggu. Hormati durasi singkat dan lewati bila minim gerak aktif. | Tenang | Memberi status tunggu tanpa menambah dependency atau membuat layar terasa ramai. |
+
+### Spesifikasi efek wajib
+
+#### Api streak hidup — CustomPainter
+
+- Buat satu painter api yang menggambar tiga lapisan siluet (amber, oranye, emas) dalam koordinat ternormalisasi. Bentuk tiap lapisan bergeser dengan fungsi sinus pada frekuensi dan fase berbeda agar lidah api tampak hidup, tetapi kontur tetap lembut dan stabil.
+- Gambar 4–6 bara dari posisi awal deterministik. Bara naik, mengecil dan memudar dalam siklus pendek; hindari random baru pada setiap frame.
+- Api berwarna hanya saat ada aktivitas belajar hari ini dan streak positif. Jika belum belajar hari ini, gambar api abu-abu diam tanpa percikan. Jika animasi dimatikan tetapi api aktif, tampilkan bentuk berwarna pada pose statis.
+- Letakkan seluruh painter dalam RepaintBoundary lokal. shouldRepaint hanya benar saat fase atau state visual berubah. Painter tidak mengubah ukuran widget dan tidak memiliki controller sendiri.
+
+#### Ignition Celebration — Home
+
+- Trigger hanya dari event transisi aktivitas hari ini: nilai lama belum aktif → aktivitas tersimpan → nilai baru aktif. Jangan trigger dari hydration awal, membuka Home ulang, refresh data, atau membaca histori.
+- Kunci deduplikasi memakai ID profil dan tanggal lokal. Tandai event sebelum menjalankan overlay supaya resume/rebuild tidak mengulang selebrasi. Reset hanya saat tanggal lokal berubah.
+- Urutan satu kali: redupkan konten Home dan fokuskan api; perbesar api; gambar shockwave radial; panggil HapticFeedback.heavyImpact tepat di puncak; ganti angka streak lama ke angka baru dengan AnimatedSwitcher plus squash/bounce; pulihkan Home.
+- Total target 900–1.200 ms. Tap/back boleh melewati sisa overlay. Jangan menahan navigasi lebih dari durasi pendek dan jangan mengubah perhitungan streak/aktivitas.
+- Dengan disableAnimations aktif: langsung tampilkan angka akhir dan api berwarna statis, tanpa overlay, shockwave, controller, atau haptic.
+
+#### Selebrasi bintang — Quiz
+
+- Saat satu jawaban menjadi benar, CustomPainter menggambar 4–6 bintang mini dari pusat feedback ke radius pendek, opacity turun sampai selesai dalam 350–450 ms. Painter dibatasi pada area feedback. Tidak ada burst pada opsi yang baru dipilih atau saat feedback lama dibangun ulang.
+- Di layar hasil, hitung bintang ringkasan dari akurasi sesi; usulan ambang awal: 3 bintang untuk ≥90%, 2 untuk ≥70%, 1 untuk >0%, dan 0 untuk 0%/tanpa soal. Pertahankan grid per soal benar/salah saat ini. Ambang ini bagian dari rencana dan menunggu persetujuan.
+- Bintang masuk bergiliran dengan stagger sekitar 220 ms. Gunakan scale overshoot bawaan Flutter, shimmer gradien singkat pada tiap bintang, lalu diam. Haptic satu kali per bintang yang muncul, maksimal tiga; matikan haptic/gerak tambahan ketika minim gerak aktif.
+- Hasil dihitung dari StudySessionResult yang sudah ada. Tidak mengubah skor, penyimpanan jawaban, durasi atau aturan reward.
+
+### Arsitektur dan batas teknis
+
+- Semua micro-animation baru memakai CustomPainter, AnimationController/AnimatedBuilder, TweenAnimationBuilder, AnimatedSwitcher, AnimatedScale/Size, CurvedAnimation dan HapticFeedback. Jangan menambah paket.
+- Migrasikan penggunaan flutter_animate yang berada pada efek/loading dalam cakupan ini: QuizCompleteView, FlashcardCompleteView, MultiplayerCompletePage, ShapeLoading dan WaitingDots. Setelah tidak ada import aktif, hapus dependency flutter_animate dari pubspec.yaml dan lockfile. Pertahankan perilaku dan aksesibilitas setiap loading/result.
+- Gunakan MediaQuery.disableAnimationsOf(context) untuk tiap efek; cek juga saat preferensi berubah. Loop hanya bila kondisi bisnis aktif, route terdepan, lifecycle resumed, TickerMode aktif dan komponen terlihat. Saat kondisi mati, stop dan reset controller. Lepas listener/timer dan dispose pada dispose.
+- Gunakan RepaintBoundary hanya pada painter/area animasi. Jangan setState seluruh halaman setiap frame, jangan kirim event BLoC per frame, dan jangan memulai loop dari build.
+- Haptic dipicu sekali dari perubahan status bisnis yang diterima, bukan dari build atau callback animasi berulang. Deduplikasi berdasarkan ID sesi/event aman; tidak menyertakan teks, key API, prompt atau data rahasia.
+- Flashcard harus mempertahankan center, ukuran kartu, tinggi minimum, ruang kontrol, scroll vertikal, fokus dan area sentuh. Animasi memakai Transform di lapisan cat, bukan perubahan margin/tinggi induk.
+- Jika disableAnimations aktif, tampilkan status final yang jelas. Hentikan controller aktif ketika user mengaktifkan minim gerak, keluar halaman, menggulir elemen dari viewport, aplikasi ke background, atau sesi selesai.
+
+### Tahap implementasi setelah disetujui
+
+1. **Audit event dan kontrak gerak.** Petakan route aktual di app_router.dart ke daftar cakupan di atas. Temukan state event lama/baru untuk streak, batch, unlock, jawaban, Primary, pekerjaan TTS dan progres. Tentukan owner controller, ID deduplikasi, tanggal lokal dan haptic tiap event. Tidak mengubah aturan bisnis.
+2. **Fondasi painter dan dependency.** Tambahkan painter api, bara, burst bintang dan widget reveal/reusable transition. Perbarui motion scope untuk mengamati perubahan disableAnimations dan lifecycle. Ganti penggunaan flutter_animate yang tercantum dengan API Flutter bawaan; hapus dependency hanya setelah pencarian memastikan tidak ada import tersisa.
+3. **Home dan Deck.** Terapkan api streak statis/aktif, ignition yang hanya dipicu event hari ini, progress Deck yang tenang, dan selebrasi satu kali saat Quiz unlock. Pastikan route re-entry tidak mengulang efek.
+4. **Flashcard dan Quiz.** Pertahankan flip/parallax, aktifkan equalizer hanya saat playback, tambahkan selesai-batch, burst jawaban benar, feedback salah, pergantian soal dan bintang hasil bertahap.
+5. **Progress dan Settings/BYOK.** Tambahkan count-up/shimmer chunk berbasis commit, status TTS yang berbasis fase, sweep ring/kalender, invalid-key feedback serta Primary/model transition.
+6. **Rute sisa dan pembersihan.** Terapkan transisi yang sesuai pada Login/onboarding/transfer, Impor Deck, Riwayat, Multiplayer, pengaturan lain, navigasi utama dan loading bersama. Tinjau agar tidak ada layar dengan loop dekoratif tanpa alasan.
+7. **Verifikasi tanpa APK.** Jalankan tes terfokus lalu tes widget/regresi yang relevan, dart format dan flutter analyze. Jangan build APK. Pemilik mencoba lewat hot reload/restart dan memeriksa animasi perangkat.
+
+### Kriteria penerimaan dan risiko
+
+- Setiap halaman/area rute pada peta punya satu keputusan gerak yang eksplisit; halaman baca/data tidak diberi selebrasi tambahan.
+- Ignition hanya jalan sekali setelah perubahan aktivitas hari ini yang nyata. Resume/refresh/re-entry tidak memicu ulang.
+- Jawaban benar menghasilkan satu burst; hasil memberi 0–3 bintang sesuai akurasi dan tidak menggandakan pencatatan/haptic.
+- Tidak ada painter, shimmer atau equalizer yang berjalan saat tidak terlihat, paused, route tertutup, playback berhenti atau minim gerak aktif. Semua controller/listener/timer berakhir setelah dispose.
+- Tidak ada dependency animasi eksternal atau import flutter_animate tersisa setelah migrasi. Tidak ada mascot.
+- Tidak ada perubahan posisi/ukuran Flashcard pada 320 px, layar pendek, lanskap atau skala teks besar. Fokus, semantik, kontras dan status akhir tetap tersedia.
+- Pada perangkat rujukan, painter hanya merepaint area lokal dan gerak yang terlihat tetap mulus mendekati 60 fps. Bila performa rendah, kurangi bara dan layer aktif sebelum menambah durasi atau efek global.
+- Verifikasi mencakup enable/disable reduced motion saat animasi berjalan, lifecycle background/resume, hasil kosong, batch pendek, error API/offline, playback gagal, navigasi cepat dan rebuild.
+- **Checkpoint A:** painter dan penghentian controller lulus tes widget; Home tidak memicu ignition saat hydration.
+- **Checkpoint B:** Flashcard/Quiz tetap stabil dan tiap event menghasilkan maksimal satu efek/haptic.
+- **Checkpoint C:** seluruh route di peta sudah ditinjau, import dependency dibersihkan, analyze/tes lulus. Setelah itu perubahan sumber siap ditinjau pemilik melalui hot reload/restart.
