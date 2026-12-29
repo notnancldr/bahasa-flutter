@@ -23,7 +23,7 @@ class DeckAddFab extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 12,
+            blurRadius: 0,
             offset: const Offset(0, 4),
           ),
         ],

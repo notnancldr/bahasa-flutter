@@ -1,4 +1,3 @@
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -48,7 +47,9 @@ class SettingsMenuTile extends StatelessWidget {
                   side: BorderSide.none,
                 ),
         ),
-        backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        backgroundColor: WidgetStatePropertyAll(
+          background ? c.surfaceContainerLow : Colors.transparent,
+        ),
         padding: WidgetStatePropertyAll(EdgeInsets.zero),
       ),
       child: Container(
@@ -59,10 +60,21 @@ class SettingsMenuTile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: iconBackgroundColor,
+                color: isDark
+                    ? Color.alphaBlend(
+                        iconColor.withValues(alpha: .18),
+                        c.surfaceContainerHigh,
+                      )
+                    : iconBackgroundColor,
                 borderRadius: BorderRadius.circular(99),
               ),
-              child: Icon(icon, color: iconColor, size: 22),
+              child: Icon(
+                icon,
+                color: isDark
+                    ? Color.lerp(iconColor, c.onSurface, .65)
+                    : iconColor,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -80,7 +92,7 @@ class SettingsMenuTile extends StatelessWidget {
                   Text(
                     subtitle,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.secodaryText,
+                      color: c.onSurfaceVariant,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),

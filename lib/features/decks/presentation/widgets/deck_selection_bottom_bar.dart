@@ -37,7 +37,7 @@ class DeckSelectionBottomBar extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 16,
+            blurRadius: 0,
             offset: const Offset(0, 4),
           ),
         ],

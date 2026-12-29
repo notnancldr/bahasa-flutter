@@ -32,18 +32,17 @@ class ProgressCalendarHeatmap extends StatelessWidget {
     final weekday = DateFormat.E(Localizations.localeOf(context).languageCode);
     final isAccuracy = metricType == DeckProgressMetricType.accuracy;
     final accent = isDark ? AppColors.accuracyBlue : AppColors.accuracyTeal;
-    final base = isDark
-        ? Color.alphaBlend(
-            AppColors.accuracyIndigo.withValues(alpha: .07),
-            c.surfaceContainer,
-          )
-        : c.surfaceContainerLow;
-    Color shade(double intensity) => Color.alphaBlend(
-      (isDark ? AppColors.accuracyBlue : AppColors.primaryDark).withValues(
-        alpha: .10 + intensity * (isDark ? .32 : .28),
-      ),
-      base,
-    );
+    final base = c.surfaceContainerLow;
+    Color shade(double intensity) {
+      final color = intensity < .33
+          ? c.surfaceContainerHighest
+          : intensity < 1
+          ? AppColors.primaryDark
+          : AppColors.primary;
+      return isDark
+          ? color
+          : Color.alphaBlend(color.withValues(alpha: .35), base);
+    }
 
     Widget tile(int index) {
       final day = DateTime(month.year, month.month, index - leading + 1);
@@ -55,7 +54,7 @@ class ProgressCalendarHeatmap extends StatelessWidget {
           ? 0.0
           : isAccuracy
           ? stat.accuracy
-          : stat.activeTimeMs / 300000;
+          : stat.activeTimeMs / 900000;
       final color = active ? shade(intensity.clamp(0, 1)) : base;
       final value = !active
           ? l.deck_progress_empty_day
@@ -140,13 +139,13 @@ class ProgressCalendarHeatmap extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(isAccuracy ? '0%' : '0', style: t.labelMedium),
-                    for (var i = 0; i < 5; i++)
+                    for (var i = 0; i < 4; i++)
                       Container(
                         width: 11,
                         height: 11,
                         margin: const EdgeInsets.only(left: 4),
                         decoration: BoxDecoration(
-                          color: shade(i / 4),
+                          color: shade(i / 3),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -211,32 +210,8 @@ class _DayTile extends StatelessWidget {
             child: Ink(
               decoration: BoxDecoration(
                 color: fill,
-                gradient: today
-                    ? LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.alphaBlend(
-                            AppColors.accuracyBlue.withValues(alpha: .18),
-                            fill,
-                          ),
-                          Color.alphaBlend(
-                            AppColors.accuracyIndigo.withValues(alpha: .18),
-                            fill,
-                          ),
-                        ],
-                      )
-                    : null,
                 borderRadius: radius,
                 border: Border.all(color: border, width: today ? 1.6 : 1),
-                boxShadow: today
-                    ? [
-                        BoxShadow(
-                          color: accent.withValues(alpha: .25),
-                          blurRadius: 10,
-                        ),
-                      ]
-                    : null,
               ),
               child: Stack(
                 children: [

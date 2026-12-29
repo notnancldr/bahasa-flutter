@@ -195,6 +195,7 @@ void main() {
   test(
     'unrecognized versions and unsafe deck IDs fail before saving',
     () async {
+      await settingsDataSource.saveThemeMode(AppThemeMode.light);
       for (final version in [1, 2]) {
         final payload = TransferPayload(
           version: version,
@@ -214,10 +215,7 @@ void main() {
           isFalse,
         );
         expect(await profileDataSource.hasProfile(), isFalse);
-        expect(
-          await settingsDataSource.getThemeMode(),
-          isNot(AppThemeMode.dark),
-        );
+        expect(await settingsDataSource.getThemeMode(), AppThemeMode.light);
         expect(await tempDir.list().isEmpty, isTrue);
       }
     },

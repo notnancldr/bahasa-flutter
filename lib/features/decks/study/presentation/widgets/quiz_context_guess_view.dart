@@ -1,4 +1,3 @@
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
@@ -96,15 +95,15 @@ class QuizContextGuessView extends StatelessWidget {
             child: FilledButton(
               onPressed: () => onSelectOption(option),
               style: FilledButton.styleFrom(
-                backgroundColor: isSelected ? AppColors.primary : c.surface,
-                foregroundColor: c.onSurface,
+                backgroundColor: isSelected ? c.primary : c.surfaceContainerLow,
+                foregroundColor: isSelected ? c.onPrimary : c.onSurface,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
                   vertical: 18,
                 ),
                 side: BorderSide(
-                  color: isSelected ? AppColors.primaryDark : c.outline,
+                  color: isSelected ? c.primary : c.outlineVariant,
                   width: 1.2,
                 ),
                 shape: RoundedRectangleBorder(
@@ -118,7 +117,7 @@ class QuizContextGuessView extends StatelessWidget {
                   style: t.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
-                    color: isSelected ? AppColors.mainText : c.onSurface,
+                    color: isSelected ? c.onPrimary : c.onSurface,
                   ),
                 ),
               ),

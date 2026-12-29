@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
@@ -54,38 +52,35 @@ class AccountSettingsView extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Colors.black38,
-      builder: (dialogCtx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: SettingsAlertDialog(
-          icon: Symbols.priority_high,
-          iconColor: const Color(0xFFC62828),
-          iconBackgroundColor: isDark
-              ? const Color(0xFF381E1E)
-              : const Color(0xFFFDE8E8),
-          title: l.account_delete_dialogTitle,
-          message: l.account_delete_dialogBody,
-          actions: [
-            EmbossedButton(
-              l.cancel,
-              type: EmbossedButtonType.outlined,
-              color: EmbossedButtonColor(
-                border: c.primary,
-                foreground: c.primary,
-              ),
-              onPressed: () => Navigator.of(dialogCtx).pop(false),
+      builder: (dialogCtx) => SettingsAlertDialog(
+        icon: Symbols.priority_high,
+        iconColor: const Color(0xFFC62828),
+        iconBackgroundColor: isDark
+            ? const Color(0xFF381E1E)
+            : const Color(0xFFFDE8E8),
+        title: l.account_delete_dialogTitle,
+        message: l.account_delete_dialogBody,
+        actions: [
+          EmbossedButton(
+            l.cancel,
+            type: EmbossedButtonType.outlined,
+            color: EmbossedButtonColor(
+              border: c.primary,
+              foreground: c.primary,
             ),
-            EmbossedButton(
-              l.account_delete_confirmButton,
-              type: EmbossedButtonType.filled,
-              color: const EmbossedButtonColor(
-                background: Color(0xFFD26B6B),
-                foreground: Colors.white,
-                shadow: Color(0xFFB34242),
-              ),
-              onPressed: () => Navigator.of(dialogCtx).pop(true),
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+          ),
+          EmbossedButton(
+            l.account_delete_confirmButton,
+            type: EmbossedButtonType.filled,
+            color: const EmbossedButtonColor(
+              background: Color(0xFFD26B6B),
+              foreground: Colors.white,
+              shadow: Color(0xFFB34242),
             ),
-          ],
-        ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+          ),
+        ],
       ),
     );
 

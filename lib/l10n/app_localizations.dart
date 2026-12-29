@@ -98,6 +98,96 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @multiplayer_wifiDetected.
+  ///
+  /// In id, this message translates to:
+  /// **'Wi-Fi terdeteksi.'**
+  String get multiplayer_wifiDetected;
+
+  /// No description provided for @multiplayer_wifiUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Wi-Fi lokal belum terdeteksi.'**
+  String get multiplayer_wifiUnavailable;
+
+  /// No description provided for @multiplayer_wifiUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status Wi-Fi belum dapat diperiksa.'**
+  String get multiplayer_wifiUnknown;
+
+  /// No description provided for @multiplayer_wifiChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa Wi-Fi…'**
+  String get multiplayer_wifiChecking;
+
+  /// No description provided for @home_activeDeck.
+  ///
+  /// In id, this message translates to:
+  /// **'Deck aktif sekarang'**
+  String get home_activeDeck;
+
+  /// No description provided for @home_continueStudy.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut belajar'**
+  String get home_continueStudy;
+
+  /// No description provided for @home_createOrImport.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat atau impor deck'**
+  String get home_createOrImport;
+
+  /// No description provided for @home_createWithAi.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat deck baru dengan AI'**
+  String get home_createWithAi;
+
+  /// No description provided for @home_importFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor berkas deck (.euy)'**
+  String get home_importFile;
+
+  /// No description provided for @home_weeklyStreak.
+  ///
+  /// In id, this message translates to:
+  /// **'Streak minggu ini'**
+  String get home_weeklyStreak;
+
+  /// No description provided for @deck_details_title.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Deck'**
+  String get deck_details_title;
+
+  /// No description provided for @deck_details_vocabulary.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar kosakata'**
+  String get deck_details_vocabulary;
+
+  /// No description provided for @deck_details_batchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'10 kartu per sesi'**
+  String get deck_details_batchHint;
+
+  /// No description provided for @multiplayer_localStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Wi-Fi lokal'**
+  String get multiplayer_localStatus;
+
+  /// No description provided for @multiplayer_localHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungkan kedua perangkat ke Wi-Fi yang sama.'**
+  String get multiplayer_localHint;
+
   /// No description provided for @appTitle.
   ///
   /// In id, this message translates to:

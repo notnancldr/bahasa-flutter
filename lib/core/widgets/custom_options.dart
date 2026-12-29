@@ -35,15 +35,15 @@ class CustomOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:c, :s) = WidgetVars.of(context);
+    final WidgetVars(:c) = WidgetVars.of(context);
 
     final resolvedColor = selected
-        ? (selectedColor ?? c.primary.withValues(alpha: 0.75))
-        : (unselectedColor ?? c.surface);
+        ? (selectedColor ?? c.primaryContainer)
+        : (unselectedColor ?? c.surfaceContainerLow);
 
     final resolvedBorder = selected
-        ? (selectedBorder ?? Border.all(color: s.primaryDark, width: 2))
-        : (unselectedBorder ?? Border.all(color: c.outline, width: 2));
+        ? (selectedBorder ?? Border.all(color: c.primary, width: 2))
+        : (unselectedBorder ?? Border.all(color: c.outlineVariant, width: 1));
 
     return FilledButton(
       // borderRadius: borderRadius,

@@ -1,7 +1,6 @@
 import 'package:bahasa/features/voice/voice_jobs.dart';
 import 'package:bahasa/features/voice/voice_ui.dart';
 import 'package:bahasa/core/router/app_routes.dart';
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
@@ -208,47 +207,31 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Top bar: Back button & History icon button
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const CircleBackButton(),
+                            Expanded(
+                              child: Text(
+                                l.deck_details_title,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
                             IconButton(
-                              onPressed: () {
-                                context.push(
-                                  AppRoutes.deckHistoryPath(widget.deckId),
-                                );
-                              },
+                              onPressed: () => context.push(
+                                AppRoutes.deckHistoryPath(widget.deckId),
+                              ),
                               tooltip: l.deck_details_history_tooltip,
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(42, 42),
-                                side: const BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.4,
-                                ),
-                                shape: const CircleBorder(),
-                              ),
-                              icon: const Icon(
-                                Symbols.history,
-                                size: 20,
-                                color: AppColors.primaryDark,
-                              ),
+                              icon: const Icon(Symbols.history),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-
-                        // Hero Flag & Deck Banner
-                        DeckDetailsHeroBanner(deck: data.deck),
-                        if (supportsVoice)
-                          DeckAudioPanel(
-                            id: widget.deckId,
-                            language: data.deck.language,
-                          ),
-                        const SizedBox(height: 16),
-
-                        DeckLearningStatusCard(data: data),
                         const SizedBox(height: 12),
+                        DeckDetailsHeroBanner(
+                          deck: data.deck,
+                          cardCount: data.cards.length,
+                        ),
+                        const SizedBox(height: 16),
                         DeckGameButtonsRow(
                           showUnlock: _showUnlock,
                           quizLocked:
@@ -278,6 +261,22 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
                                 ),
                         ),
                         const SizedBox(height: 18),
+
+                        Text(
+                          l.deck_details_batchHint,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        DeckLearningStatusCard(data: data),
+                        if (supportsVoice) ...[
+                          const SizedBox(height: 12),
+                          DeckAudioPanel(
+                            id: widget.deckId,
+                            language: data.deck.language,
+                          ),
+                        ],
+                        const SizedBox(height: 16),
 
                         // Streak & Accuracy summary metrics
                         DeckActivitySummaryRow(

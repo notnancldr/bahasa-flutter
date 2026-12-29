@@ -10,6 +10,51 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get multiplayer_wifiDetected => 'Wi-Fi detected.';
+
+  @override
+  String get multiplayer_wifiUnavailable => 'Local Wi-Fi was not detected.';
+
+  @override
+  String get multiplayer_wifiUnknown => 'Wi-Fi status could not be checked.';
+
+  @override
+  String get multiplayer_wifiChecking => 'Checking Wi-Fi…';
+
+  @override
+  String get home_activeDeck => 'Current deck';
+
+  @override
+  String get home_continueStudy => 'Continue studying';
+
+  @override
+  String get home_createOrImport => 'Create or import a deck';
+
+  @override
+  String get home_createWithAi => 'Create a deck with AI';
+
+  @override
+  String get home_importFile => 'Import a deck file (.euy)';
+
+  @override
+  String get home_weeklyStreak => 'Streak this week';
+
+  @override
+  String get deck_details_title => 'Deck details';
+
+  @override
+  String get deck_details_vocabulary => 'Vocabulary';
+
+  @override
+  String get deck_details_batchHint => '10 cards per session';
+
+  @override
+  String get multiplayer_localStatus => 'Local Wi-Fi';
+
+  @override
+  String get multiplayer_localHint => 'Connect both devices to the same Wi-Fi.';
+
+  @override
   String get appTitle => 'BASA';
 
   @override

@@ -6,9 +6,10 @@ enum AppThemeMode {
 
   static AppThemeMode fromString(String? value) {
     return switch (value?.toLowerCase()) {
+      'light' => AppThemeMode.light,
       'dark' => AppThemeMode.dark,
       'system' => AppThemeMode.system,
-      _ => AppThemeMode.light,
+      _ => AppThemeMode.dark,
     };
   }
 

@@ -1,5 +1,3 @@
-# Launch Screen Assets
+# Aset layar peluncuran iOS
 
-You can customize the launch screen with your own desired assets by replacing the image files in this directory.
-
-You can also do it by opening your Flutter project's Xcode project with `open ios/Runner.xcworkspace`, selecting `Runner/Assets.xcassets` in the Project Navigator and dropping in the desired images.
+Folder ini adalah image set `LaunchImage` untuk katalog aset Xcode. Ganti gambar sesuai entri di `Contents.json` jika desain peluncuran perlu diperbarui. Periksa juga konfigurasi storyboard peluncuran di proyek iOS.

@@ -35,20 +35,8 @@ class DeckCardListSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Subtle top divider handle
-        Center(
-          child: Container(
-            width: 56,
-            height: 3.5,
-            decoration: BoxDecoration(
-              color: c.outline,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Pill search bar
+        Text(l.deck_details_vocabulary, style: t.titleMedium),
+        const SizedBox(height: 10),
         TextField(
           controller: searchController,
           onChanged: onSearchChanged,
@@ -66,11 +54,11 @@ class DeckCardListSection extends StatelessWidget {
               vertical: 12,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: c.outline, width: 1.2),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: c.primary, width: 1.5),
             ),
           ),
@@ -82,7 +70,7 @@ class DeckCardListSection extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: c.outline, width: 1.2),
+            border: Border.all(color: c.outlineVariant),
           ),
           child: cards.isEmpty
               ? Padding(
@@ -126,11 +114,14 @@ class _DeckCardTile extends StatelessWidget {
     return FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
-        backgroundColor: c.surface,
+        backgroundColor: c.surfaceContainerLow,
         foregroundColor: c.onSurface,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: c.outlineVariant),
+        ),
       ),
       child: Row(
         children: [

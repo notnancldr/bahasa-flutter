@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-import 'dart:ui';
-
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/page_header.dart';
@@ -55,25 +53,22 @@ class _DataStorageViewState extends State<DataStorageView> {
     showDialog(
       context: context,
       barrierColor: Colors.black38,
-      builder: (dialogCtx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: DeleteAllDataDialog(
-          expectedUsername: currentUsername,
-          onCancel: () {
-            context.read<DataStorageBloc>().add(const CancelDeleteDataEvent());
-            Navigator.of(dialogCtx).pop();
-          },
-          onConfirm: () {
-            Navigator.of(dialogCtx).pop();
-            // Dispatch confirmation and verification execution
-            context.read<DataStorageBloc>().add(
-              const ConfirmDeleteDataFirstStepEvent(),
-            );
-            context.read<DataStorageBloc>().add(
-              VerifyAndExecuteDeleteDataEvent(currentUsername),
-            );
-          },
-        ),
+      builder: (dialogCtx) => DeleteAllDataDialog(
+        expectedUsername: currentUsername,
+        onCancel: () {
+          context.read<DataStorageBloc>().add(const CancelDeleteDataEvent());
+          Navigator.of(dialogCtx).pop();
+        },
+        onConfirm: () {
+          Navigator.of(dialogCtx).pop();
+          // Dispatch confirmation and verification execution
+          context.read<DataStorageBloc>().add(
+            const ConfirmDeleteDataFirstStepEvent(),
+          );
+          context.read<DataStorageBloc>().add(
+            VerifyAndExecuteDeleteDataEvent(currentUsername),
+          );
+        },
       ),
     );
   }

@@ -43,7 +43,9 @@ class Synthesis {
     if (_worker != null) {
       try {
         await _messages.moveNext().timeout(const Duration(seconds: 5));
-      } catch (_) {}
+      } catch (_) {
+        // A stopped worker may never reply; the isolate is killed below.
+      }
     }
     _isolate?.kill();
     await _messages.cancel();

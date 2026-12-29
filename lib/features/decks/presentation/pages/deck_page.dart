@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
@@ -129,20 +127,17 @@ class _DeckCompilationViewState extends State<_DeckCompilationView> {
     showDialog<void>(
       context: context,
       barrierColor: Colors.black38,
-      builder: (dialogCtx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: DeleteDecksDialog(
-          expectedUsername: currentUsername,
-          onCancel: () => Navigator.of(dialogCtx).pop(),
-          onConfirm: (verifiedUsername) {
-            Navigator.of(dialogCtx).pop();
-            deckBloc.add(
-              ConfirmDeleteSelectedDecksEvent(
-                verificationUsername: verifiedUsername,
-              ),
-            );
-          },
-        ),
+      builder: (dialogCtx) => DeleteDecksDialog(
+        expectedUsername: currentUsername,
+        onCancel: () => Navigator.of(dialogCtx).pop(),
+        onConfirm: (verifiedUsername) {
+          Navigator.of(dialogCtx).pop();
+          deckBloc.add(
+            ConfirmDeleteSelectedDecksEvent(
+              verificationUsername: verifiedUsername,
+            ),
+          );
+        },
       ),
     );
   }

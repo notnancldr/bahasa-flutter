@@ -34,10 +34,10 @@ void main() {
       ),
     );
 
-    final quizButton = find.widgetWithText(FilledButton, 'Mainkan\nQuiz');
+    final quizButton = find.widgetWithText(FilledButton, 'Mainkan Quiz');
     final flashcardButton = find.widgetWithText(
       FilledButton,
-      'Mainkan\nFlash Card',
+      'Mainkan Flash Card',
     );
     expect(tester.widget<FilledButton>(quizButton).onPressed, isNull);
     expect(tester.widget<FilledButton>(flashcardButton).onPressed, isNotNull);

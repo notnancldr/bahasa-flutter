@@ -1,6 +1,6 @@
 # Memakai skill seperlunya
 
-Instalasi berlaku di profil Codex lokal. Folder skill berada di `~/.codex/skills/<nama>/SKILL.md` atau `$CODEX_HOME/skills`. Repo ini hanya menyimpan panduannya. Revisi pendek di bawah menunjuk sumber saat audit.
+Instalasi berlaku di profil Codex lokal. Folder skill berada di `~/.codex/skills/<nama>/SKILL.md` atau `$CODEX_HOME/skills`. Repo ini hanya menyimpan panduannya dan tidak memiliki folder `.skills/`. Revisi pendek di bawah menunjuk sumber saat audit.
 
 | Sumber dan revisi | Modul terpasang | Kapan dipakai |
 |---|---|---|
@@ -25,3 +25,10 @@ Instalasi berlaku di profil Codex lokal. Folder skill berada di `~/.codex/skills
    Hasil dibuat di `lib/graphify-out/`. Ekstraksi ini tidak memakai LLM. Periksa hubungan di berkas sumber karena dukungan Dart berbasis pola dan ARB dilewati. Bangun ulang setelah perubahan struktur.
 3. Baca bagian referensi skill yang dibutuhkan. Saat mengubah UI pertahankan NunitoSans dan tema Basa. Uji teks panjang, tema gelap, fokus, tombol nonaktif dan pesan kesalahan. Jangan menyalin aturan CSS atau contoh warna web secara langsung.
 4. Saat pindah mesin, pasang hanya subfolder yang dipakai dari tautan tersebut dengan `skill-installer` dan periksa revisinya. CLI dapat dipasang terpisah dengan `uv tool install graphifyy==0.9.133`. Proyek tetap bisa dianalisis memakai Dart dan `rg` tanpa skill.
+
+## Hasil penerapan audit
+
+- [x] Tinjau struktur, batas data, keamanan dan tes dengan panduan review, penyederhanaan, serta keamanan.
+- [x] Tinjau komponen UI terhadap tema solid dan pengurangan animasi dengan panduan desain.
+- [x] Periksa relasi kode dari sumber dan pencarian simbol. Indeks Graphify lokal yang lama tidak dipakai sebagai bukti perubahan terbaru.
+- [~] Skill dan CLI terpasang per mesin. Periksa ketersediaannya ketika berpindah komputer. Panduan sumber di atas tidak berarti semua skill harus dimuat untuk setiap tugas.

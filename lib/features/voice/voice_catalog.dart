@@ -66,7 +66,9 @@ class VoiceCatalog {
     if (publicKey.isNotEmpty && await file.exists()) {
       try {
         await _signed(await file.readAsString());
-      } catch (_) {}
+      } catch (_) {
+        // Keep the bundled catalog if the cached signature is invalid.
+      }
     }
     await for (final f in root.list(followLinks: false)) {
       if (f.path.endsWith('.part')) {

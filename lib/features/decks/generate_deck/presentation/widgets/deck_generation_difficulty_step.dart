@@ -15,7 +15,7 @@ class DeckGenerationDifficultyStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:c, :t, :s, :l) = WidgetVars.of(context);
+    final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
 
     final options = [
       (key: 'beginner', title: l.deck_gen_diff_beginner),
@@ -49,15 +49,10 @@ class DeckGenerationDifficultyStep extends StatelessWidget {
               onTap: () => onDifficultySelected(opt.key),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               borderRadius: BorderRadius.circular(16),
-              selectedColor: const Color(0xFFA0D1E4),
-              unselectedColor: c.surfaceContainerHighest.withValues(
-                alpha: 0.55,
-              ),
-              selectedBorder: Border.all(color: s.primaryDark, width: 1.5),
-              unselectedBorder: Border.all(
-                color: Colors.transparent,
-                width: 1.5,
-              ),
+              selectedColor: c.primaryContainer,
+              unselectedColor: c.surfaceContainerLow,
+              selectedBorder: Border.all(color: c.primary, width: 1.5),
+              unselectedBorder: Border.all(color: c.outlineVariant, width: 1.5),
               title: Text(
                 opt.title,
                 style: t.bodyLarge?.copyWith(

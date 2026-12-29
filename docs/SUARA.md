@@ -33,3 +33,9 @@ Di Application Support, `basa_voice/` menyimpan katalog bertanda tangan, cache `
 JSON lama tetap berlaku. Jika ada klip, root memuat `audioVersion: 1`. Masing-masing `listCards[].audio` dapat berisi `mime` bernilai `audio/mp4`, `bytes`, `sha256`, `dataBase64` dan `attribution`. Total file 8 MiB termasuk Base64. Lihat [validasi impor](KEAMANAN.md).
 
 Setelah integrasi plugin, hentikan aplikasi dan jalankan ulang dengan kode native baru. Untuk memeriksa hasil, buat deck Inggris, jeda dan lanjutkan, hapus model setelah selesai, lalu putar lagi dalam mode pesawat. Ekspor, impor ke perangkat kedua tanpa model dan bandingkan audio. Coba juga deck tanpa klip, ID ganda, paket rusak, file di atas batas dan ruang penyimpanan rendah. Cek bahwa suara perangkat bekerja saat offline dan tombol speaker tidak membalik kartu.
+
+## Status verifikasi
+
+- [x] Katalog bawaan, validasi klip dan channel `basa/voice` tersedia di sumber.
+- [~] Sintesis, pemutaran offline, izin sistem dan pertukaran klip masih perlu diuji pada Android/iOS fisik.
+- [ ] Ukur waktu sintesis dan penggunaan ruang pada perangkat kelas rendah.

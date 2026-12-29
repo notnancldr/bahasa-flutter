@@ -11,7 +11,7 @@ import 'package:bahasa/features/home/presentation/bloc/home_event.dart';
 import 'package:bahasa/features/home/presentation/bloc/home_state.dart';
 import 'package:bahasa/features/home/presentation/widgets/home_tour.dart';
 import 'package:bahasa/features/home/presentation/widgets/recent_activity_tile.dart';
-import 'package:bahasa/features/home/presentation/widgets/review_recommendation_card.dart';
+import 'package:bahasa/features/home/presentation/widgets/home_study_card.dart';
 import 'package:bahasa/features/home/presentation/widgets/starter_lesson.dart';
 import 'package:bahasa/features/home/presentation/widgets/streak_section.dart';
 import 'package:bahasa/features/home/presentation/widgets/streak_ignition_overlay.dart';
@@ -106,6 +106,7 @@ class _HomeViewState extends State<_HomeView> with RouteAware {
                   },
                   child: _HomeDashboardView(
                     dashboard: dashboard,
+                    loadProgress: true,
                     streakIgnitionFrom: streakIgnitionFrom,
                   ),
                 ),
@@ -141,8 +142,13 @@ class _HomeViewState extends State<_HomeView> with RouteAware {
 class _HomeDashboardView extends StatefulWidget {
   final HomeDashboard dashboard;
   final int? streakIgnitionFrom;
+  final bool loadProgress;
 
-  const _HomeDashboardView({required this.dashboard, this.streakIgnitionFrom});
+  const _HomeDashboardView({
+    required this.dashboard,
+    this.streakIgnitionFrom,
+    this.loadProgress = false,
+  });
 
   @override
   State<_HomeDashboardView> createState() => _HomeDashboardViewState();
@@ -209,96 +215,74 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                     },
                   ),
 
-                  if (!dashboard.hasDecks) ...[
-                    SizedBox(
-                      height: MediaQuery.sizeOf(context).height < 600 ? 20 : 36,
-                    ),
-                    StarterLesson(
-                      actionKey: _study,
-                      onAdd: () {
-                        AddDeckMethodModal.show(
-                          context,
-                          onSelectGenerate: () {
-                            context.push(AppRoutes.deckGenerate);
-                          },
-                          onSelectImport: () {
-                            context.push(AppRoutes.deckImport);
-                          },
+                  const SizedBox(height: 20),
+                  if (dashboard.recommendation case final recommendation?) ...[
+                    HomeStudyCard(
+                      key: _study,
+                      deckId: recommendation.id,
+                      title: recommendation.title,
+                      subtitle: switch (recommendation.daysSinceStudy) {
+                        null => l.home_neverStudied,
+                        <= 0 => l.home_lastStudiedToday,
+                        1 => l.home_lastStudiedYesterday,
+                        final days => l.home_lastStudiedDaysAgo(days),
+                      },
+                      loadProgress: widget.loadProgress,
+                      progressRevision: dashboard,
+                      onContinue: () async {
+                        final homeBloc = context.read<HomeBloc?>();
+                        await context.push(
+                          AppRoutes.deckDetailsPath(recommendation.id),
                         );
+                        if (homeBloc != null && !homeBloc.isClosed) {
+                          homeBloc.add(const RefreshHomeDashboardEvent());
+                        }
                       },
                     ),
-                    const SizedBox(height: 16),
-                  ] else ...[
-                    const SizedBox(height: 28),
-
-                    // Review Recommendation Card (e.g. Least Active Deck)
-                    if (dashboard.recommendation
-                        case final recommendation?) ...[
-                      ReviewRecommendationCard(
-                        actionKey: _study,
-                        tag: l.home_rarelyStudied,
-                        title: recommendation.title,
-                        subtitle: switch (recommendation.daysSinceStudy) {
-                          null => l.home_neverStudied,
-                          <= 0 => l.home_lastStudiedToday,
-                          1 => l.home_lastStudiedYesterday,
-                          final days => l.home_lastStudiedDaysAgo(days),
-                        },
-                        onReview: () async {
+                    const SizedBox(height: 20),
+                  ],
+                  if (!dashboard.hasDecks) ...[
+                    StarterLesson(
+                      actionKey: _study,
+                      onAdd: () => AddDeckMethodModal.show(
+                        context,
+                        onSelectGenerate: () =>
+                            context.push(AppRoutes.deckGenerate),
+                        onSelectImport: () =>
+                            context.push(AppRoutes.deckImport),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  HomeDeckActions(
+                    onCreate: () => context.push(AppRoutes.deckGenerate),
+                    onImport: () => context.push(AppRoutes.deckImport),
+                  ),
+                  if (dashboard.recentActivities.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    Text(l.home_recentActivityTitle, style: t.titleMedium),
+                    const SizedBox(height: 12),
+                    for (final item in dashboard.recentActivities) ...[
+                      RecentActivityTile(
+                        title: item.title,
+                        subtitle: l.home_recentActivitySubtitle(
+                          item.cardsCount,
+                          item.timeValue,
+                          item.timeUnit,
+                        ),
+                        icon: Symbols.style,
+                        color: c.primary,
+                        onTap: () async {
                           final homeBloc = context.read<HomeBloc?>();
                           await context.push(
-                            AppRoutes.deckDetailsPath(recommendation.id),
+                            AppRoutes.deckDetailsPath(item.id),
                           );
-                          homeBloc?.add(const RefreshHomeDashboardEvent());
+                          if (homeBloc != null && !homeBloc.isClosed) {
+                            homeBloc.add(const RefreshHomeDashboardEvent());
+                          }
                         },
                       ),
-                      const SizedBox(height: 28),
-                    ],
-
-                    // Recent Activities Section
-                    if (dashboard.recentActivities.isNotEmpty) ...[
-                      Text(
-                        l.home_recentActivityTitle,
-                        style: t.titleMedium?.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: c.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: dashboard.recentActivities.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = dashboard.recentActivities[index];
-                          final (icon, color) = switch (index % 4) {
-                            0 => (Symbols.style, c.primary),
-                            1 => (Symbols.translate, c.tertiary),
-                            2 => (Symbols.format_quote, c.secondary),
-                            _ => (Symbols.auto_stories, c.primary),
-                          };
-                          return RecentActivityTile(
-                            title: item.title,
-                            subtitle: l.home_recentActivitySubtitle(
-                              item.cardsCount,
-                              item.timeValue,
-                              item.timeUnit,
-                            ),
-                            icon: icon,
-                            color: color,
-                            onTap: () async {
-                              final homeBloc = context.read<HomeBloc?>();
-                              await context.push(
-                                AppRoutes.deckDetailsPath(item.id),
-                              );
-                              homeBloc?.add(const RefreshHomeDashboardEvent());
-                            },
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 10),
                     ],
                   ],
                 ],
