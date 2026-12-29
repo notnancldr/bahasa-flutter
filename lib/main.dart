@@ -1,3 +1,9 @@
+import 'package:bahasa/features/decks/generate_deck/presentation/widgets/chunk_progress_card.dart';
+
+import 'dart:async';
+
+import 'package:bahasa/features/voice/voice_jobs.dart';
+import 'package:bahasa/features/voice/voice_ui.dart';
 import 'package:bahasa/core/localization/locale_cubit.dart';
 import 'package:bahasa/core/theme/app_theme.dart';
 import 'package:bahasa/core/widgets/basa_splash.dart';
@@ -75,6 +81,7 @@ class _BahasaAppState extends State<BahasaApp> {
   void initState() {
     super.initState();
     _appRouter = AppRouter();
+    unawaited(VoiceJobs.instance.initialized);
   }
 
   @override
@@ -84,6 +91,30 @@ class _BahasaAppState extends State<BahasaApp> {
   }
 
   void _onGenerationChanged(BuildContext context, GenerateDeckState state) {
+    if (state is GenerateDeckSuccessState && state.result.isSuccess) {
+      unawaited(VoiceJobs.instance.enqueue(state.result.deckId));
+      final result = state.result;
+      final l = AppLocalizations.of(context)!;
+      final messenger = ScaffoldMessenger.of(context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !messenger.mounted) return;
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: GenerationCount(
+              key: ValueKey(result.deckId),
+              count: result.cardCount,
+              fromZero: true,
+              builder: (n) => Text(
+                '${result.name} · ${l.deck_gen_saved_count(n)}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        );
+      });
+    }
     if (state is GenerateDeckErrorState) {
       final inWizard =
           _appRouter.router.routeInformationProvider.value.uri.path ==
@@ -118,7 +149,12 @@ class _BahasaAppState extends State<BahasaApp> {
               builder: (context, child) =>
                   BlocListener<GenerateDeckBloc, GenerateDeckState>(
                     listener: _onGenerationChanged,
-                    child: BasaSplash(child: child!),
+                    child: BasaSplash(
+                      child: VoicePrompts(
+                        router: _appRouter.router,
+                        child: child!,
+                      ),
+                    ),
                   ),
               routerConfig: _appRouter.router,
             );

@@ -18,6 +18,7 @@ class _FakeGenerateDeckRepository implements GenerateDeckRepository {
   Future<GeneratedDeckResult> generateDeck(
     DeckGenerationRequest request, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   }) async {
     if (shouldFail) {
       return GeneratedDeckResult.failure('Failed to generate deck');
@@ -38,6 +39,7 @@ class _FakeGenerateDeckRepository implements GenerateDeckRepository {
     String draftId,
     AiConnection reviewed, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   }) async => GeneratedDeckResult.failure('No draft.');
 
   @override

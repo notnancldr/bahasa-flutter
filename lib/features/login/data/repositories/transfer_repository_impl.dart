@@ -1,3 +1,5 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
+
 import 'dart:io';
 
 import 'package:bahasa/core/constants/server_routes.dart';
@@ -100,7 +102,9 @@ class TransferRepositoryImpl implements TransferRepository {
       final theme = payload.settings['themeMode'] as String?;
       final notifications = payload.settings['notificationsEnabled'] as bool?;
       _validateDatabase(payload.database);
-      await _restoreDatabase(payload.database);
+      await VoiceJobs.instance.restore(
+        () => _restoreDatabase(payload.database),
+      );
       if (theme != null) {
         await _settingsDataSource.saveThemeMode(
           AppThemeModeModel.fromStorage(theme),

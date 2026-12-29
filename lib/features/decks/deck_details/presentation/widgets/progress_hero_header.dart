@@ -1,3 +1,5 @@
+import 'package:bahasa/core/widgets/streak_glow.dart';
+
 import 'dart:math' as math;
 
 import 'package:bahasa/core/theme/app_colors.dart';
@@ -33,7 +35,14 @@ class ProgressHeroHeader extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FlameIcon(streakCount: progress.streakCount, size: 132),
+          StreakGlow(
+            activeDate:
+                progress.streakCount > 0 &&
+                    progress.dayStat(progress.referenceDate).hasActivity
+                ? progress.referenceDate
+                : null,
+            child: FlameIcon(streakCount: progress.streakCount, size: 132),
+          ),
           const SizedBox(height: 12),
           Text(
             '${progress.streakCount}',
@@ -101,27 +110,40 @@ class ProgressHeroHeader extends StatelessWidget {
             current.cardsPracticed,
           );
 
+    final reduced = MediaQuery.disableAnimationsOf(context);
     return Column(
       children: [
         TweenAnimationBuilder<double>(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 650),
-          tween: Tween(begin: 0, end: current.accuracy),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) => CustomPaint(
-            size: const Size.square(94),
-            painter: _AccuracyRings(value, isDark),
+          key: ValueKey(reduced),
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 350),
+          tween: Tween(
+            begin: reduced ? current.accuracy : 0.0,
+            end: current.accuracy,
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          hasData ? '${current.accuracyPercent}%' : '—',
-          style: t.displaySmall?.copyWith(
-            fontWeight: FontWeight.w900,
-            fontSize: 34,
-            height: 1.1,
-            color: isDark ? c.onPrimaryContainer : c.onSurface,
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) => Semantics(
+            label: hasData ? '${current.accuracyPercent}%' : '—',
+            excludeSemantics: true,
+            child: Column(
+              children: [
+                CustomPaint(
+                  size: const Size.square(94),
+                  painter: _AccuracyRings(value, isDark),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  hasData
+                      ? '${value == current.accuracy ? current.accuracyPercent : (100 * value).round()}%'
+                      : '—',
+                  style: t.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 34,
+                    height: 1.1,
+                    color: isDark ? c.onPrimaryContainer : c.onSurface,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 3),

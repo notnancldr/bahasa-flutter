@@ -19,6 +19,7 @@ class PeriodDetailBottomSheet extends StatelessWidget {
   static Future<void> show(
     BuildContext context,
     DeckPeriodStats detail, {
+    bool animateDay = false,
     Future<List<WeakCardSummary>> Function()? loadCards,
     VoidCallback? onOpenCalendar,
   }) {
@@ -28,11 +29,36 @@ class PeriodDetailBottomSheet extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => PeriodDetailBottomSheet(
-        detail: detail,
-        cards: cards,
-        onOpenCalendar: onOpenCalendar,
-      ),
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : animateDay
+          ? const AnimationStyle(
+              duration: Duration(milliseconds: 200),
+              reverseDuration: Duration(milliseconds: 160),
+            )
+          : null,
+      builder: (sheetContext) {
+        final content = PeriodDetailBottomSheet(
+          detail: detail,
+          cards: cards,
+          onOpenCalendar: onOpenCalendar,
+        );
+        final route = ModalRoute.of(sheetContext)?.animation;
+        if (!animateDay ||
+            route == null ||
+            MediaQuery.disableAnimationsOf(sheetContext)) {
+          return content;
+        }
+        return FadeTransition(
+          opacity: route.drive(CurveTween(curve: Curves.easeOutCubic)),
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOutCubic,
+            alignment: Alignment.topCenter,
+            child: content,
+          ),
+        );
+      },
     );
   }
 

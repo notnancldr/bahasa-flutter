@@ -107,9 +107,11 @@ void main() {
   test(
     'saves exactly 37 cards and allows immediate repeats across providers',
     () async {
+      final attempts = <String>[];
       final progress = <int>[];
       final result = await repo.generateDeck(
         request,
+        onModelAttempt: attempts.add,
         onProgress: (n, total) {
           progress.add(n);
           expect(total, 37);
@@ -118,6 +120,7 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(result.cardCount, 37);
       expect(progress, [0, 25, 37]);
+      expect(attempts, ['first', 'first']);
       final db = await const DeckDbLoader().openDeckDatabase(
         result.deckId,
         overrideDirectory: directory,
@@ -198,6 +201,26 @@ void main() {
       expect(result.issue, AiFailure.rateLimited);
       expect(posts, 2);
       expect(await directory.list().isEmpty, isFalse);
+    },
+  );
+
+  test(
+    'reports the actual fallback model for each POST and only committed cards',
+    () async {
+      await online.setAutoFallbackEnabled(true);
+      failAt = 1;
+      status = 404;
+      final attempts = <String>[];
+      final committed = <int>[];
+      final result = await repo.generateDeck(
+        request,
+        onModelAttempt: attempts.add,
+        onProgress: (n, _) => committed.add(n),
+      );
+      expect(result.isSuccess, isTrue);
+      expect(attempts, ['first', 'next', 'next']);
+      expect(posts, attempts.length);
+      expect(committed, [0, 25, 37]);
     },
   );
 

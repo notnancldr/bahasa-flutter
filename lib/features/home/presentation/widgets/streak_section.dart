@@ -1,12 +1,19 @@
+import 'package:bahasa/core/widgets/streak_glow.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/flame_icon.dart';
 import 'package:flutter/material.dart';
 
 class StreakSection extends StatelessWidget {
-  const StreakSection({super.key, required this.streakCount, this.onTap});
+  const StreakSection({
+    super.key,
+    required this.streakCount,
+    this.activeDate,
+    this.onTap,
+  });
 
   final int streakCount;
+  final DateTime? activeDate;
   final VoidCallback? onTap;
 
   @override
@@ -26,7 +33,10 @@ class StreakSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
             child: Column(
               children: [
-                _StreakFlame(streakCount: streakCount, accent: accent),
+                StreakGlow(
+                  activeDate: activeDate,
+                  child: _StreakFlame(streakCount: streakCount, accent: accent),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   l.home_streakDays(streakCount),

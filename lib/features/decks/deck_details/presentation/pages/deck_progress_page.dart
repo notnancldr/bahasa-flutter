@@ -131,6 +131,8 @@ class DeckProgressPage extends StatelessWidget {
       PeriodDetailBottomSheet.show(
         context,
         detail,
+        animateDay:
+            metricType == DeckProgressMetricType.accuracy && !detail.isMonth,
         loadCards: detail.wrong > 0
             ? () => controller.weakestCards(detail)
             : null,

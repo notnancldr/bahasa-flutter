@@ -40,3 +40,9 @@ Tinjauan defensif atas kode Dart, konfigurasi Flutter dan halaman pemuat HTML di
 ## Rujukan
 
 Batas ukuran, nama acak dan validasi unggahan mengikuti [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). Kontrol endpoint dan transport mengacu pada [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html). Pemisahan kunci mengikuti [panduan Flutter](https://docs.flutter.dev/deployment/obfuscate) dan [panduan kunci Gemini](https://ai.google.dev/gemini-api/docs/api-key). Untuk kebijakan di hosting, lihat [OWASP HTTP Headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html) dan [MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors).
+
+## Audio dan katalog suara
+
+- `.euy` membawa teks kartu dan dapat membawa rekaman. Bagikan hanya ke penerima yang dituju. Ekspor memilih kolom deck dan kartu secara eksplisit. Kredensial penyedia, konfigurasi, jalur berkas, model dan riwayat sesi tidak dibaca oleh pengekspor. Jangan masukkan rahasia sebagai teks kartu.
+- Impor membatasi stream JSON hingga 8 MiB, memeriksa keunikan kartu, versi audio, panjang, Base64, SHA-256, struktur M4A, referensi internal dan dekode AAC mono pada perangkat. Batas per klip 256 KiB dan 30 detik. Hash mendeteksi perubahan data, tetapi tidak membuktikan identitas pembuat. Simpan sementara di ruang privat lalu publikasikan bersama referensi SQLite. ID duplikat perlu persetujuan untuk membuat salinan.
+- Hanya [katalog suara](SUARA.md) yang menentukan URL model. Pembaruan HTTPS memerlukan tanda tangan Ed25519 dan revisi naik. Aplikasi mengecek ukuran serta SHA-256 arsip, membatasi ekstraksi dan menolak symlink serta jalur keluar. Teks kartu tidak ikut dalam permintaan katalog atau paket. Suara OS bergantung pada mesin terpasang di perangkat. Android menyaring suara yang membutuhkan jaringan.

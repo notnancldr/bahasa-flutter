@@ -1,3 +1,4 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
 import 'package:bahasa/core/storage/sqlite_platform.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -156,6 +157,7 @@ class DataStorageLocalDataSourceImpl implements DataStorageLocalDataSource {
         await clearBrowserStore();
         return;
       }
+      await VoiceJobs.instance.reset();
       // On desktop the documents directory can also contain unrelated user files.
       final root = await _mainDbLoader.getStorageDirectory();
       for (final suffix in const ['', '-wal', '-shm', '-journal']) {

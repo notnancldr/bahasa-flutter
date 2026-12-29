@@ -13,6 +13,8 @@ Future<void> saveDeck(
   required DeckDbLoader deckLoader,
   Directory? directory,
   void Function()? beforeWrite,
+  Map<String, String> audioPaths = const {},
+  bool newOnly = false,
 }) async {
   DeckDbLoader.validateId(deck.id);
   final cardIds = <String>{};
@@ -42,7 +44,7 @@ Future<void> saveDeck(
     try {
       db.execute(
         '''
-        INSERT OR REPLACE INTO decks (
+        ${newOnly ? 'INSERT' : 'INSERT OR REPLACE'} INTO decks (
           id, name, language, difficulty, description, rolePlay,
           explanationRolePlay, activeTime, lastStudiedAt, createdAt, updatedAt
         ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?);
@@ -63,7 +65,7 @@ Future<void> saveDeck(
         INSERT OR REPLACE INTO target.cards (
           idCard, defaultLanguage, translation, phoneticLang, audioPath,
           additionalContext, reps, correctAnswer, finalScore, createdAt, updatedAt
-        ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?);
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
       ''');
       try {
         for (final card in deck.listCards) {
@@ -72,6 +74,7 @@ Future<void> saveDeck(
             card.defaultLanguage,
             card.translation,
             card.phoneticLang,
+            audioPaths[card.idCard],
             card.additionalContext,
             card.reps,
             card.correctAnswer,

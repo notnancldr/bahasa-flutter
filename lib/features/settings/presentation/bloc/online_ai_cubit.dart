@@ -10,8 +10,12 @@ class OnlineAiState {
     this.failure,
     this.saved = false,
     this.autoFallback = false,
+    this.checkId,
+    this.newPrimary,
   });
   final bool busy, saved, autoFallback;
+  final int? checkId;
+  final String? newPrimary;
   final AiCatalog? catalog;
   final AiFailure? failure;
 }
@@ -46,11 +50,13 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
     bool refresh = false,
   }) async {
     final revision = ++_revision;
+    final checkId = key != null && !refresh ? revision : null;
     final previous = refresh ? state.catalog : null;
     emit(
       OnlineAiState(
         busy: true,
         catalog: previous,
+        checkId: checkId,
         autoFallback: repository.autoFallbackEnabled,
       ),
     );
@@ -62,7 +68,13 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
         refresh: refresh,
       );
       if (revision == _revision && !isClosed) {
-        emit(OnlineAiState(catalog: result));
+        emit(
+          OnlineAiState(
+            catalog: result,
+            checkId: checkId,
+            autoFallback: repository.autoFallbackEnabled,
+          ),
+        );
       }
     } on AiFailure catch (error) {
       if (revision == _revision && !isClosed) {
@@ -70,6 +82,7 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
           OnlineAiState(
             catalog: error == AiFailure.empty ? null : previous,
             failure: error,
+            checkId: checkId,
             autoFallback: repository.autoFallbackEnabled,
           ),
         );
@@ -112,6 +125,7 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
     bool saving = false,
   }) async {
     if (state.busy) return;
+    final oldPrimary = repository.primary?.id;
     final catalog = state.catalog;
     emit(
       OnlineAiState(
@@ -126,6 +140,10 @@ class OnlineAiCubit extends Cubit<OnlineAiState> {
         emit(
           OnlineAiState(
             saved: saving,
+            newPrimary:
+                oldPrimary != null && oldPrimary != repository.primary?.id
+                ? repository.primary?.id
+                : null,
             autoFallback: repository.autoFallbackEnabled,
           ),
         );

@@ -1,7 +1,7 @@
 name: bahasa
 description: "Basa, offline-first flashcards and language practice."
 publish_to: 'none'
-version: 3.1.0+4
+version: 4.1.0+5
 
 environment:
   sdk: ^3.13.3
@@ -38,6 +38,10 @@ dependencies:
   flutter_secure_storage: ^10.0.0
   basic_utils: ^5.8.2
   crypto: ^3.0.8
+  archive: ^4.5.2
+  cryptography: ^2.7.0
+  sherpa_onnx: ^1.13.8
+  flutter_tts: ^4.2.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,6 +57,7 @@ flutter_launcher_icons:
 
 flutter:
   assets:
+    - assets/voices.json
     - lib/core/assets/icon - basa app.svg
   fonts:
     - family: NunitoSans

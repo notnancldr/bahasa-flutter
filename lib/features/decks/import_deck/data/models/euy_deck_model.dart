@@ -6,6 +6,7 @@ import 'euy_card_model.dart';
 /// Data model representing a deck loaded from an `.euy` JSON file.
 class EuyDeckModel extends EuyDeck {
   const EuyDeckModel({
+    super.invalidAudioVersion,
     required super.id,
     required super.name,
     required super.language,
@@ -55,6 +56,10 @@ class EuyDeckModel extends EuyDeck {
     }
 
     return EuyDeckModel(
+      invalidAudioVersion:
+          (json.containsKey('audioVersion') ||
+              cards.any((c) => c.audio != null)) &&
+          json['audioVersion'] != 1,
       id: json['id'] as String,
       name: json['name'] as String,
       language: json['language'] as String,

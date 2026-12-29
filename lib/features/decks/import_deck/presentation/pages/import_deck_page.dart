@@ -152,6 +152,26 @@ class _ImportDeckView extends StatelessWidget {
                           onRunInBackground: () => context.go(AppRoutes.deck),
                         ),
 
+                      ImportChoice(:final duplicate) => Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(duplicate ? l.voiceDuplicate : l.voiceInvalid),
+                            FilledButton(
+                              onPressed: () =>
+                                  bloc.add(const AcceptImportChoice()),
+                              child: Text(
+                                duplicate ? l.voiceCopy : l.voiceTextOnly,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  bloc.add(const ClearSelectedFileRequested()),
+                              child: Text(l.voiceCancel),
+                            ),
+                          ],
+                        ),
+                      ),
                       ImportErrorState(:final errorMessage) => ImportErrorView(
                         errorMessage: errorMessage,
                         onPickAnother: () =>

@@ -178,6 +178,7 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
               StreakSection(
                 key: _streak,
                 streakCount: dashboard.streakCount,
+                activeDate: dashboard.activeDate,
                 onTap: () {
                   context.push(AppRoutes.deckHistory);
                 },

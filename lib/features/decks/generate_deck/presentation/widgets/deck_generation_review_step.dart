@@ -1,3 +1,5 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
+import 'package:bahasa/features/voice/voice_ui.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
@@ -114,6 +116,7 @@ class DeckGenerationReviewStep extends StatelessWidget {
                 if (ai.provider == AiProvider.openRouter) Text(l.ai_forwarded),
                 const SizedBox(height: 16),
               ],
+              if (supportsVoice) VoiceSelection(language: state.language),
               // Summary Container Card
               Container(
                 padding: const EdgeInsets.all(18),

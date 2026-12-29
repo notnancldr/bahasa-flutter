@@ -24,7 +24,10 @@ class EuyCard {
   /// Final retention mastery score.
   final int finalScore;
 
+  final Object? audio;
+
   const EuyCard({
+    this.audio,
     required this.idCard,
     required this.defaultLanguage,
     required this.translation,

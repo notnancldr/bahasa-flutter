@@ -23,7 +23,10 @@ class EuyDeck {
   /// List of cards contained in this deck.
   final List<EuyCard> listCards;
 
+  final bool invalidAudioVersion;
+
   const EuyDeck({
+    this.invalidAudioVersion = false,
     required this.id,
     required this.name,
     required this.language,

@@ -1,3 +1,4 @@
+import 'package:bahasa/features/decks/generate_deck/presentation/widgets/chunk_progress_card.dart';
 import 'package:bahasa/core/theme/app_theme.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_state.dart';
@@ -18,6 +19,39 @@ Widget _app(Widget page) => MaterialApp(
 );
 
 void main() {
+  testWidgets('model retries keep one label and a fallback fades once', (
+    tester,
+  ) async {
+    Widget label(String id) => _app(Scaffold(body: ModelLabel(id)));
+    await tester.pumpWidget(label('first'));
+    await tester.pumpWidget(label('first'));
+    expect(find.text('first'), findsOneWidget);
+    await tester.pumpWidget(label('next'));
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(find.text('first'), findsOneWidget);
+    expect(find.text('next'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump();
+    expect(find.text('first'), findsNothing);
+    expect(find.text('next'), findsOneWidget);
+  });
+
+  testWidgets('a restored draft starts at its saved count', (tester) async {
+    Widget count(int n) => _app(
+      Scaffold(
+        body: GenerationCount(count: n, builder: (v) => Text('cards $v')),
+      ),
+    );
+    await tester.pumpWidget(count(25));
+    expect(find.text('cards 25'), findsOneWidget);
+    await tester.pumpWidget(count(37));
+    await tester.pump(const Duration(milliseconds: 75));
+    expect(find.text('cards 25'), findsNothing);
+    expect(find.text('cards 37'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('cards 37'), findsOneWidget);
+  });
+
   testWidgets('skipped AI shows setup before asking for deck information', (
     tester,
   ) async {

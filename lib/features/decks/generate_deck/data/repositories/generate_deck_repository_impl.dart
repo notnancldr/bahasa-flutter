@@ -59,6 +59,7 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
   Future<GeneratedDeckResult> generateDeck(
     DeckGenerationRequest request, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   }) async {
     try {
       if (!request.isValid) {
@@ -107,7 +108,12 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
         cards: const [],
       );
       await _draftStore.write(draft);
-      return await _generateOnline(draft, reviewed, onProgress: onProgress);
+      return await _generateOnline(
+        draft,
+        reviewed,
+        onProgress: onProgress,
+        onModelAttempt: onModelAttempt,
+      );
     } on AiFailure catch (issue) {
       return GeneratedDeckResult.failure(
         issue == AiFailure.incompleteDeck
@@ -141,6 +147,7 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
     String draftId,
     AiConnection reviewed, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   }) async {
     try {
       await _onlineAi.initialize();
@@ -159,6 +166,7 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
         draft.copyWith(requestPending: false, clearPendingModel: true),
         reviewed,
         onProgress: onProgress,
+        onModelAttempt: onModelAttempt,
       );
     } on AiFailure catch (issue) {
       final draft = await _safeReadDraft(draftId);
@@ -209,6 +217,7 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
     DeckGenerationDraft startingDraft,
     AiConnection reviewed, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   }) async {
     var draft = startingDraft;
     try {
@@ -239,6 +248,7 @@ class GenerateDeckRepositoryImpl implements GenerateDeckRepository {
             } catch (_) {
               throw AiFailure.storage;
             }
+            onModelAttempt?.call(modelId);
           },
           onChunkCommitted: (cards, name, explanation) async {
             final next = draft.copyWith(

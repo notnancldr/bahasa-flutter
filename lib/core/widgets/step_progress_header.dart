@@ -10,12 +10,14 @@ class StepProgressBar extends StatelessWidget {
   final Color? activeColor;
   final Color? inactiveColor;
   final Duration duration;
+  final bool sweep;
 
   const StepProgressBar({
     super.key,
     required this.current,
     required this.total,
     this.height = 6,
+    this.sweep = false,
     this.spacing = 8,
     this.activeColor,
     this.inactiveColor,
@@ -38,6 +40,37 @@ class StepProgressBar extends StatelessWidget {
 
         final currentBox = (index / 2).toInt();
         final isActive = currentBox <= current;
+        if (sweep) {
+          final fill = ColoredBox(color: active);
+          return Expanded(
+            child: ClipRRect(
+              key: ValueKey('stepindicator-$currentBox'),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: height,
+                color: inactive,
+                child:
+                    currentBox == current &&
+                        !MediaQuery.disableAnimationsOf(context)
+                    ? TweenAnimationBuilder<double>(
+                        key: ValueKey(currentBox),
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        tween: Tween(begin: 0, end: 1),
+                        builder: (_, v, child) => FractionallySizedBox(
+                          widthFactor: v,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: child,
+                        ),
+                        child: fill,
+                      )
+                    : isActive
+                    ? fill
+                    : null,
+              ),
+            ),
+          );
+        }
         final backgroundColor = isActive ? active : inactive;
 
         return Expanded(

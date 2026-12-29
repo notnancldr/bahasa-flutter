@@ -1,3 +1,5 @@
+import 'package:bahasa/core/widgets/answer_feedback.dart';
+import 'package:flutter/services.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/repositories/online_ai_repository.dart';
 import '../../settings_dependencies.dart';
 import '../bloc/online_ai_cubit.dart';
+import '../widgets/connection_feedback.dart';
 
 /// Shared by onboarding and settings. Only a successful save returns true.
 class OnlineAiPage extends StatefulWidget {
@@ -96,6 +99,11 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
       return;
     }
     if (state.busy) return;
+    if (state.checkId != null &&
+        state.failure == AiFailure.invalidKey &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      HapticFeedback.mediumImpact();
+    }
     if (state.failure != null) {
       if (state.catalog == null) {
         _remember = false;
@@ -145,7 +153,12 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (state.busy) const LinearProgressIndicator(),
+                    if (state.busy && state.checkId == null)
+                      LinearProgressIndicator(
+                        value: MediaQuery.disableAnimationsOf(context)
+                            ? 0
+                            : null,
+                      ),
                     SwitchListTile.adaptive(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -332,8 +345,9 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
       if (conflict)
         Text(l.ai_conflict, style: t.bodySmall?.copyWith(color: c.error)),
       const SizedBox(height: 20),
-      FilledButton(
-        key: const ValueKey('connect-provider'),
+      ConnectionButton(
+        checking: state.busy && state.checkId != null,
+        rejected: state.failure == AiFailure.invalidKey ? state.checkId : null,
         onPressed:
             state.busy ||
                 provider == null ||
@@ -344,15 +358,9 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
                 FocusScope.of(context).unfocus();
                 _cubit.load(provider, key: _key.text.trim());
               },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            provider == null
-                ? l.ai_button_continue_online
-                : '${l.ai_connect(provider.label)}\n${provider.host}',
-            textAlign: TextAlign.center,
-          ),
-        ),
+        label: provider == null
+            ? l.ai_button_continue_online
+            : '${l.ai_connect(provider.label)}\n${provider.host}',
       ),
     ];
   }
@@ -365,20 +373,44 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
   ) {
     final WidgetVars(:l) = WidgetVars.of(context);
     final active = entry.id == widget.repository.active?.id;
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        l.ai_primary,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: Theme.of(context).colorScheme.onPrimaryContainer),
+      ),
+    );
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: state.busy ? null : () => _openSaved(entry),
       leading: Icon(active ? Icons.check_circle : Icons.cloud_outlined),
       title: Text(entry.label.isEmpty ? entry.provider.label : entry.label),
-      subtitle: Text(
-        [
-          entry.provider.label,
-          entry.model.id,
-          if (!entry.isAvailable) l.ai_missing,
-          if (entry.isPrimary) l.ai_primary,
-          if (active) l.ai_active,
-          if (!entry.remember) l.ai_session,
-        ].join(' · '),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            [
+              entry.provider.label,
+              entry.model.id,
+              if (!entry.isAvailable) l.ai_missing,
+              if (active) l.ai_active,
+              if (!entry.remember) l.ai_session,
+            ].join(' · '),
+          ),
+          if (entry.isPrimary)
+            state.newPrimary == entry.id
+                ? AnswerFeedback(
+                    key: ValueKey(entry.id),
+                    success: true,
+                    child: badge,
+                  )
+                : badge,
+        ],
       ),
       trailing: PopupMenuButton<String>(
         enabled: !state.busy,
@@ -455,9 +487,18 @@ class _OnlineAiPageState extends State<OnlineAiPage> {
     OnlineAiState state,
   ) {
     final WidgetVars(:l, :t) = WidgetVars.of(context);
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(provider.label, style: t.titleLarge),
+        Text(provider.host, style: t.bodySmall),
+      ],
+    );
     return [
-      Text(provider.label, style: t.titleLarge),
-      Text(provider.host, style: t.bodySmall),
+      if (state.checkId != null && !state.busy && state.failure == null)
+        ConnectedFrame(key: ValueKey(state.checkId), child: heading)
+      else
+        heading,
       Wrap(
         children: [
           TextButton.icon(

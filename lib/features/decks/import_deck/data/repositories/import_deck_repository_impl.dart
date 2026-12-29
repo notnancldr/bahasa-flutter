@@ -1,3 +1,7 @@
+import 'package:bahasa/core/utils/random_char.dart';
+import 'package:bahasa/features/voice/voice_catalog.dart';
+import 'package:bahasa/features/voice/clips.dart';
+import 'package:bahasa/features/voice/euy_audio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'dart:io';
@@ -55,10 +59,61 @@ class ImportDeckRepositoryImpl implements ImportDeckRepository {
   }
 
   @override
-  Future<void> importDeck(EuyDeck deck) => saveDeck(
-    deck,
-    mainLoader: _mainDbLoader,
-    deckLoader: _deckDbLoader,
-    directory: _overrideStorageDirectory,
-  );
+  Future<void> importDeck(EuyDeck deck) async {
+    final root = _overrideStorageDirectory;
+    final db = await _mainDbLoader.openDatabase(overrideDirectory: root);
+    try {
+      if (db.select('SELECT id FROM decks WHERE id=?', [deck.id]).isNotEmpty) {
+        throw DuplicateDeck();
+      }
+    } finally {
+      db.close();
+    }
+    if (deck.listCards.map((c) => c.idCard).toSet().length !=
+            deck.listCards.length ||
+        deck.listCards.any((c) => c.idCard.trim().isEmpty)) {
+      throw const FormatException();
+    }
+    final paths = <String, String>{};
+    Directory? staging;
+    bool published = false;
+    Clips? clips;
+    try {
+      if (deck.invalidAudioVersion ||
+          deck.listCards.any((c) => c.audio != null)) {
+        if (kIsWeb) throw InvalidAudio();
+        final base = root ?? await voiceRoot();
+        staging = await Directory('${base.path}/import-${randomChar(20)}.part')
+            .create(recursive: true);
+        final pending = await Clips.open(deck.id, root: staging);
+        paths.addAll(await stageAudio(deck, pending));
+        if (paths.isNotEmpty) {
+          clips = await Clips.open(deck.id, root: base);
+          await clips.dir.parent.create(recursive: true);
+          if (await clips.dir.exists()) throw DuplicateDeck();
+          await pending.dir.rename(clips.dir.path);
+          published = true;
+        }
+      }
+      await saveDeck(
+        deck,
+        mainLoader: _mainDbLoader,
+        deckLoader: _deckDbLoader,
+        directory: root,
+        audioPaths: paths,
+        newOnly: true,
+      );
+    } catch (_) {
+      if (published &&
+          clips != null &&
+          await deckInfo(deck.id, directory: root) == null) {
+        await clips.dir.delete(recursive: true);
+      }
+      rethrow;
+    } finally {
+      if (staging != null && await staging.exists()) {
+        await staging.delete(recursive: true);
+      }
+    }
+  }
 }

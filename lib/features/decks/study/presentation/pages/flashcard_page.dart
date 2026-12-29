@@ -1,3 +1,6 @@
+import 'package:bahasa/core/widgets/step_progress_header.dart';
+import 'package:bahasa/core/widgets/motion_scope.dart';
+import 'package:bahasa/core/widgets/streak_glow.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
@@ -72,141 +75,208 @@ class _FlashcardSessionView extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: BlocBuilder<FlashcardBloc, FlashcardState>(
-              builder: (context, state) {
-                final bloc = context.read<FlashcardBloc>();
-                final progressState = context.watch<DeckProgressCubit>().state;
-                final deck = progressState is DeckProgressLoaded
-                    ? progressState.progress.deck
-                    : null;
-                final streakCount = progressState is DeckProgressLoaded
-                    ? progressState.progress.streakCount
-                    : 0;
-                void flip() => bloc.add(const FlipFlashcardEvent());
-                void answer(bool memorized) =>
-                    bloc.add(AnswerFlashcardEvent(isMemorized: memorized));
+            child: LayoutBuilder(
+              builder: (context, viewport) =>
+                  BlocBuilder<FlashcardBloc, FlashcardState>(
+                    builder: (context, state) {
+                      final bloc = context.read<FlashcardBloc>();
+                      final progressState = context
+                          .watch<DeckProgressCubit>()
+                          .state;
+                      final deck = progressState is DeckProgressLoaded
+                          ? progressState.progress.deck
+                          : null;
+                      final streakCount = progressState is DeckProgressLoaded
+                          ? progressState.progress.streakCount
+                          : 0;
+                      void flip() => bloc.add(const FlipFlashcardEvent());
+                      void answer(bool memorized) => bloc.add(
+                        AnswerFlashcardEvent(isMemorized: memorized),
+                      );
 
-                return SingleChildScrollView(
-                  key: ValueKey(
-                    state is FlashcardInProgress ? state.currentIndex : -1,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                  child: switch (state) {
-                    FlashcardLoading() => const CircularProgressIndicator(),
-                    FlashcardError() => Column(
-                      children: [
-                        CircleBackButton(onPressed: exitSession),
-                        const SizedBox(height: 12),
-                        Text(
-                          l.flashcard_loadError,
-                          textAlign: TextAlign.center,
+                      return SingleChildScrollView(
+                        key: ValueKey(
+                          state is FlashcardInProgress
+                              ? state.currentIndex
+                              : -1,
                         ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: () =>
-                              bloc.add(StartFlashcardSessionEvent(deckId)),
-                          child: Text(l.tryAgain),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
                         ),
-                      ],
-                    ),
-                    FlashcardCompleted(
-                      :final result,
-                      :final cardIds,
-                      :final hasMoreCards,
-                    ) =>
-                      FlashcardCompleteView(
-                        result: result,
-                        hasMoreCards: hasMoreCards,
-                        onQuizBatch: () => context.push(
-                          AppRoutes.deckQuizPath(deckId),
-                          extra: cardIds,
-                        ),
-                        onNextBatch: hasMoreCards
-                            ? () => bloc.add(StartFlashcardSessionEvent(deckId))
-                            : null,
-                        onFinish: exitSession,
-                      ),
-                    FlashcardInProgress(
-                      :final currentCard,
-                      :final currentIndex,
-                      :final totalCards,
-                      :final isFlipped,
-                    ) =>
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _FlashcardHeader(
-                            deckName: deck?.name,
-                            difficulty: deck?.difficulty,
-                            streakCount: streakCount,
-                            current: currentIndex + 1,
-                            total: totalCards,
-                            onBack: exitSession,
-                          ),
-                          const SizedBox(height: 18),
-                          _CardStack(
-                            child: FlashcardCardView(
-                              card: currentCard,
-                              isFlipped: isFlipped,
-                              onFlip: flip,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: (viewport.maxHeight - 32).clamp(
+                              0.0,
+                              double.infinity,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            isFlipped
-                                ? l.flashcard_assess
-                                : l.flashcard_instruction,
-                            textAlign: TextAlign.center,
-                            style: t.bodyMedium?.copyWith(
-                              color: c.onSurfaceVariant,
+                          child: switch (state) {
+                            FlashcardLoading() => Center(
+                              child: CircularProgressIndicator(
+                                value: MediaQuery.disableAnimationsOf(context)
+                                    ? 0
+                                    : null,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 76),
-                            child: Center(
-                              child: isFlipped
-                                  ? FlashcardAssessmentRow(
-                                      onNotMemorized: () => answer(false),
-                                      onMemorized: () => answer(true),
-                                    )
-                                  : DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            AppColors.accuracyBlue,
-                                            AppColors.accuracyTeal,
-                                          ],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: AppColors.accuracyTeal
-                                                .withValues(alpha: .22),
-                                            blurRadius: 18,
-                                            offset: const Offset(0, 5),
-                                          ),
-                                        ],
-                                      ),
-                                      child: EmbossedButton(
-                                        l.flashcard_flip_button,
-                                        leadingIcon: Icons.cached_rounded,
-                                        color: const EmbossedButtonColor(
-                                          foreground: AppColors.darkOnPrimary,
-                                        ),
-                                        onPressed: flip,
-                                      ),
+                            FlashcardError() => Column(
+                              children: [
+                                CircleBackButton(onPressed: exitSession),
+                                const SizedBox(height: 12),
+                                Text(
+                                  l.flashcard_loadError,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: () => bloc.add(
+                                    StartFlashcardSessionEvent(deckId),
+                                  ),
+                                  child: Text(l.tryAgain),
+                                ),
+                              ],
+                            ),
+                            FlashcardCompleted(
+                              :final result,
+                              :final cardIds,
+                              :final hasMoreCards,
+                            ) =>
+                              FlashcardCompleteView(
+                                result: result,
+                                hasMoreCards: hasMoreCards,
+                                onQuizBatch: () => context.push(
+                                  AppRoutes.deckQuizPath(deckId),
+                                  extra: cardIds,
+                                ),
+                                onNextBatch: hasMoreCards
+                                    ? () => bloc.add(
+                                        StartFlashcardSessionEvent(deckId),
+                                      )
+                                    : null,
+                                onFinish: exitSession,
+                              ),
+                            FlashcardInProgress(
+                              :final currentCard,
+                              :final currentIndex,
+                              :final totalCards,
+                              :final isFlipped,
+                            ) =>
+                              Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _FlashcardHeader(
+                                    deckName: deck?.name,
+                                    difficulty: deck?.difficulty,
+                                    streakCount: streakCount,
+                                    activeDate:
+                                        streakCount > 0 &&
+                                            progressState
+                                                is DeckProgressLoaded &&
+                                            progressState.progress
+                                                .dayStat(
+                                                  progressState
+                                                      .progress
+                                                      .referenceDate,
+                                                )
+                                                .hasActivity
+                                        ? progressState.progress.referenceDate
+                                        : null,
+                                    current: currentIndex + 1,
+                                    total: totalCards,
+                                    onBack: exitSession,
+                                  ),
+                                  _CardStack(
+                                    flipped: isFlipped,
+                                    enter: currentIndex > 0,
+                                    child: FlashcardCardView(
+                                      deckId: deckId,
+                                      card: currentCard,
+                                      isFlipped: isFlipped,
+                                      onFlip: flip,
                                     ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  },
-                );
-              },
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        isFlipped
+                                            ? l.flashcard_assess
+                                            : l.flashcard_instruction,
+                                        textAlign: TextAlign.center,
+                                        style: t.bodyMedium?.copyWith(
+                                          color: c.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 76,
+                                        ),
+                                        child: Center(
+                                          child: isFlipped
+                                              ? FlashcardAssessmentRow(
+                                                  onNotMemorized: () =>
+                                                      answer(false),
+                                                  onMemorized: () =>
+                                                      answer(true),
+                                                )
+                                              : DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          30,
+                                                        ),
+                                                    gradient:
+                                                        const LinearGradient(
+                                                          colors: [
+                                                            AppColors
+                                                                .accuracyBlue,
+                                                            AppColors
+                                                                .accuracyTeal,
+                                                          ],
+                                                        ),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: AppColors
+                                                            .accuracyTeal
+                                                            .withValues(
+                                                              alpha: .22,
+                                                            ),
+                                                        blurRadius: 18,
+                                                        offset: const Offset(
+                                                          0,
+                                                          5,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  child: EmbossedButton(
+                                                    l.flashcard_flip_button,
+                                                    leadingIcon:
+                                                        Icons.cached_rounded,
+                                                    color:
+                                                        const EmbossedButtonColor(
+                                                          foreground: AppColors
+                                                              .darkOnPrimary,
+                                                        ),
+                                                    onPressed: flip,
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                          },
+                        ),
+                      );
+                    },
+                  ),
             ),
           ),
         ),
@@ -220,6 +290,7 @@ class _FlashcardHeader extends StatelessWidget {
     required this.deckName,
     required this.difficulty,
     required this.streakCount,
+    required this.activeDate,
     required this.current,
     required this.total,
     required this.onBack,
@@ -228,6 +299,7 @@ class _FlashcardHeader extends StatelessWidget {
   final String? deckName;
   final String? difficulty;
   final int streakCount;
+  final DateTime? activeDate;
   final int current;
   final int total;
   final VoidCallback onBack;
@@ -278,10 +350,13 @@ class _FlashcardHeader extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.local_fire_department_rounded,
-                      size: 17,
-                      color: s.streakDark,
+                    StreakGlow(
+                      activeDate: activeDate,
+                      child: Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 17,
+                        color: s.streakDark,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -329,74 +404,169 @@ class _FlashcardHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            for (var i = 0; i < total; i++) ...[
-              Expanded(
-                child: AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: i < current ? accent : c.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              if (i < total - 1) const SizedBox(width: 5),
-            ],
-          ],
+        StepProgressBar(
+          current: current - 1,
+          total: total,
+          height: 5,
+          spacing: 5,
+          activeColor: accent,
+          inactiveColor: c.surfaceContainerHighest,
+          sweep: true,
         ),
       ],
     );
   }
 }
 
-class _CardStack extends StatelessWidget {
-  const _CardStack({required this.child});
-
+class _CardStack extends StatefulWidget {
+  const _CardStack({
+    required this.child,
+    required this.flipped,
+    required this.enter,
+  });
   final Widget child;
+  final bool flipped, enter;
+  @override
+  State<_CardStack> createState() => _CardStackState();
+}
 
+class _CardStackState extends State<_CardStack>
+    with SingleTickerProviderStateMixin {
+  late final drag = AnimationController(
+    vsync: this,
+    lowerBound: -1,
+    value: 0,
+    upperBound: 1,
+  );
+  bool reduced = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    reduced = MediaQuery.disableAnimationsOf(context);
+    if (reduced) drag.value = 0;
+  }
+
+  @override
+  void didUpdateWidget(_CardStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.flipped != oldWidget.flipped) drag.value = 0;
+  }
+
+  @override
+  void dispose() {
+    drag.dispose();
+    super.dispose();
+  }
+
+  void settle() => drag.animateTo(
+    0,
+    duration: const Duration(milliseconds: 180),
+    curve: Curves.easeOutCubic,
+  );
+  Widget layer(Widget child, double rise, double zoom) => AnimatedBuilder(
+    animation: drag,
+    child: child,
+    builder: (_, child) {
+      final t = drag.value.abs();
+      return Transform.translate(
+        offset: Offset(0, -rise * t),
+        child: Transform.scale(scale: 1 + zoom * t, child: child),
+      );
+    },
+  );
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 14),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            top: 0,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(26, 0, 26, 20),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: .35),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colors.outlineVariant.withValues(alpha: .35),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final limit = box.maxWidth * .12;
+          return GestureDetector(
+            onHorizontalDragUpdate: reduced
+                ? null
+                : (event) {
+                    if (limit > 0) {
+                      drag.value = (drag.value + event.delta.dx / limit).clamp(
+                        -1.0,
+                        1.0,
+                      );
+                    }
+                  },
+            onHorizontalDragEnd: reduced ? null : (_) => settle(),
+            onHorizontalDragCancel: reduced ? null : settle,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  top: 0,
+                  child: layer(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(26, 0, 26, 20),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: .35,
+                          ),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: colors.outlineVariant.withValues(alpha: .35),
+                          ),
+                        ),
+                      ),
+                    ),
+                    5,
+                    .018,
                   ),
                 ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            top: 9,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(13, 0, 13, 10),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: .6),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colors.outlineVariant.withValues(alpha: .55),
+                Positioned.fill(
+                  top: 9,
+                  child: layer(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(13, 0, 13, 10),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: .6,
+                          ),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: colors.outlineVariant.withValues(alpha: .55),
+                          ),
+                        ),
+                      ),
+                    ),
+                    9,
+                    .035,
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 18),
+                  child: AnimatedBuilder(
+                    animation: drag,
+                    builder: (_, child) => Transform.translate(
+                      offset: Offset(limit * drag.value, 0),
+                      child: child,
+                    ),
+                    child: widget.enter
+                        ? MotionOnce(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, t, child) => Transform.translate(
+                              offset: Offset(0, 9 * (1 - t)),
+                              child: Transform.scale(
+                                scale: .97 + .03 * t,
+                                child: child,
+                              ),
+                            ),
+                            child: widget.child,
+                          )
+                        : widget.child,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Padding(padding: const EdgeInsets.only(top: 18), child: child),
-        ],
+          );
+        },
       ),
     );
   }

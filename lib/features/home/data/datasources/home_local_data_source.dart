@@ -53,7 +53,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
         ORDER BY date DESC;
       ''');
 
-      final streakCount = _calculateStreak(activityRows);
+      final (streakCount, activeDate) = _calculateStreak(activityRows);
 
       // 3. Find recommended / least active deck
       final recommendation = _findRecommendation(deckRows);
@@ -65,6 +65,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
 
       return HomeDashboard(
         streakCount: streakCount,
+        activeDate: activeDate,
         hasDecks: true,
         recommendation: recommendation,
         recentActivities: recentActivities,
@@ -74,8 +75,8 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
     }
   }
 
-  int _calculateStreak(List<Map<String, dynamic>> activityRows) {
-    if (activityRows.isEmpty) return 0;
+  (int, DateTime?) _calculateStreak(List<Map<String, dynamic>> activityRows) {
+    DateTime? activeDate;
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -99,6 +100,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
 
       if (!started) {
         if (normalized == today) {
+          activeDate = today;
           started = true;
           streak++;
           expectedDate = yesterday;
@@ -121,7 +123,7 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
       }
     }
 
-    return streak;
+    return (streak, activeDate);
   }
 
   ReviewRecommendationItem? _findRecommendation(

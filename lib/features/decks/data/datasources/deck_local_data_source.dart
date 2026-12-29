@@ -1,3 +1,4 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
 import 'package:bahasa/core/storage/sqlite_platform.dart';
 
 import 'dart:io';
@@ -92,6 +93,9 @@ class DeckLocalDataSourceImpl implements DeckLocalDataSource {
     }
 
     for (final id in deckIds) {
+      if (_overrideStorageDirectory == null) {
+        await VoiceJobs.instance.discard(id);
+      }
       await deleteStore(
         await _deckDbLoader.databasePath(
           id,

@@ -1,3 +1,4 @@
+import 'package:bahasa/features/settings/presentation/widgets/connection_feedback.dart';
 import 'package:bahasa/core/theme/app_theme.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/bloc/generate_deck_state.dart';
 import 'package:bahasa/features/decks/generate_deck/presentation/widgets/deck_generation_review_step.dart';
@@ -26,6 +27,32 @@ Widget app(String locale, Widget page) => MaterialApp(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('connection ring only appears during verification', (
+    tester,
+  ) async {
+    Widget button(bool checking) => app(
+      'id',
+      Scaffold(
+        body: ConnectionButton(
+          label: 'Hubungkan',
+          checking: checking,
+          onPressed: checking ? null : () {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(button(false));
+    final control = find.byKey(const ValueKey('connect-provider'));
+    final size = tester.getSize(control);
+    await tester.pumpWidget(button(true));
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
+    expect(tester.widget<FilledButton>(control).onPressed, isNull);
+    expect(tester.getSize(control), size);
+    await tester.pumpWidget(button(false));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byIcon(Icons.circle_outlined), findsNothing);
+    expect(tester.getSize(control), size);
+  });
   if (kIsWeb) {
     testWidgets('web offers import without key fields or online onboarding', (
       tester,
@@ -109,6 +136,7 @@ void main() {
         }
         await tester.tap(connect);
         await tester.pumpAndSettle();
+        expect(find.byType(ConnectedFrame), findsOneWidget);
         expect(calls.single.url.host, 'api.groq.com');
         expect(calls.single.method, 'GET');
         expect(repository.active, isNull);

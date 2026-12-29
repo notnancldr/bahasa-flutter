@@ -140,6 +140,8 @@ class _GenerateDeckViewState extends State<_GenerateDeckView> {
                       const SizedBox(height: 16),
                       Expanded(
                         child: DeckGenerationProgressView(
+                          key: ValueKey(state.jobId),
+                          progressState: state,
                           collectedCards: collectedCards,
                           totalCards: totalCards,
                           onRunInBackground: () => context.go(AppRoutes.deck),

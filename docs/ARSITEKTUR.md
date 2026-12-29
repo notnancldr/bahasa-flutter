@@ -28,6 +28,7 @@ Semua jalur fitur di bawah relatif terhadap `lib/features/`. Masing-masing fitur
 | Home | `home/domain/entities/home_dashboard.dart` dan `home/data/datasources/home_local_data_source.dart` | Streak, rekomendasi dan lima deck terbaru |
 | Deck | `decks/decks_dependencies.dart` → `deck_details/`, `deck_history/`, `study/` | Metadata, kartu, sesi dan statistik |
 | Impor dan AI | `decks/import_deck/`, `decks/generate_deck/` → `decks/data/datasources/save_deck.dart` | Satu transaksi SQLite untuk metadata dan kartu |
+| Suara Flashcard | `voice/voice_model.dart` → `voice_catalog.dart`, `voice_jobs.dart`, `synthesis.dart`, `clips.dart` dan `euy_audio.dart` | [Katalog, sintesis lokal, penyimpanan dan pertukaran klip](SUARA.md) |
 | Multiplayer | `multiplayer/data/datasources/multiplayer_{client,server}.dart` | Kuis dua pemain, TLS dan SSE |
 | Pengaturan | `settings/settings_dependencies.dart` → `settings/data/datasources/` | Profil, tema, preferensi, ekspor dan penghapusan |
 

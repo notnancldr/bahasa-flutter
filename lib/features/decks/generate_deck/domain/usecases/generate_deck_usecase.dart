@@ -14,7 +14,12 @@ class GenerateDeckUseCase {
   Future<GeneratedDeckResult> call(
     DeckGenerationRequest request, {
     void Function(int collected, int total)? onProgress,
-  }) => _repository.generateDeck(request, onProgress: onProgress);
+    void Function(String modelId)? onModelAttempt,
+  }) => _repository.generateDeck(
+    request,
+    onProgress: onProgress,
+    onModelAttempt: onModelAttempt,
+  );
 
   Future<DeckGenerationDraft?> getDraft() => _repository.getDraft();
 
@@ -22,7 +27,13 @@ class GenerateDeckUseCase {
     String draftId,
     AiConnection reviewed, {
     void Function(int collected, int total)? onProgress,
-  }) => _repository.resumeDraft(draftId, reviewed, onProgress: onProgress);
+    void Function(String modelId)? onModelAttempt,
+  }) => _repository.resumeDraft(
+    draftId,
+    reviewed,
+    onProgress: onProgress,
+    onModelAttempt: onModelAttempt,
+  );
 
   Future<GeneratedDeckResult> savePartial(String draftId) =>
       _repository.savePartial(draftId);

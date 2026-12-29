@@ -3,6 +3,7 @@ import '../../domain/entities/euy_card.dart';
 /// Data model representing a card item with JSON serialization.
 class EuyCardModel extends EuyCard {
   const EuyCardModel({
+    super.audio,
     required super.idCard,
     required super.defaultLanguage,
     required super.translation,
@@ -33,6 +34,7 @@ class EuyCardModel extends EuyCard {
     }
 
     return EuyCardModel(
+      audio: json['audio'],
       idCard: json['idCard'] as String,
       defaultLanguage: json['defaultLanguage'] as String,
       translation: json['translation'] as String,

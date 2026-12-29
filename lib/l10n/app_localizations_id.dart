@@ -1767,4 +1767,140 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get end_of_translation => '';
+
+  @override
+  String get voiceTitle => 'Suara AI';
+
+  @override
+  String get voicePlay => 'Putar pengucapan';
+
+  @override
+  String get voiceUnavailable =>
+      'Pasang suara offline untuk bahasa ini di perangkat atau siapkan audio di Detail Deck.';
+
+  @override
+  String get voiceDuplicate =>
+      'Deck ini sudah ada. Impor sebagai salinan baru?';
+
+  @override
+  String get voiceInvalid =>
+      'Audio tidak valid atau tidak didukung. Impor kartu tanpa audio?';
+
+  @override
+  String get voiceCopy => 'Impor salinan';
+
+  @override
+  String get voiceTextOnly => 'Hanya teks';
+
+  @override
+  String get voiceCancel => 'Batal';
+
+  @override
+  String get voiceAuto => 'Otomatis';
+
+  @override
+  String get voiceNatural => 'Suara natural jika tersedia';
+
+  @override
+  String get voiceDevice => 'Suara perangkat saja';
+
+  @override
+  String get voiceOs =>
+      'Gunakan suara offline perangkat jika tersedia. Tidak ada unduhan.';
+
+  @override
+  String get voiceDownload => 'Unduh';
+
+  @override
+  String get voiceStorage => 'Ruang model';
+
+  @override
+  String get voiceKeep => 'Simpan sementara';
+
+  @override
+  String get voiceDelete => 'Hapus model';
+
+  @override
+  String get voiceFinished => 'Audio deck siap';
+
+  @override
+  String get voiceCache =>
+      'Audio kartu tetap tersedia jika model dihapus. Cache dibersihkan saat aplikasi dibuka setelah 7 hari tanpa pemakaian.';
+
+  @override
+  String get voiceEmpty => 'Belum ada model tersimpan.';
+
+  @override
+  String get voiceLast => 'Pemakaian terakhir';
+
+  @override
+  String get voiceDelayed => 'Dihapus setelah proses selesai';
+
+  @override
+  String get voicePrepare => 'Siapkan audio';
+
+  @override
+  String get voiceResume => 'Lanjutkan';
+
+  @override
+  String get voicePause => 'Jeda';
+
+  @override
+  String get voiceQueued => 'Menunggu giliran';
+
+  @override
+  String get voiceDownloading => 'Menyiapkan model';
+
+  @override
+  String get voiceRendering => 'Membuat audio';
+
+  @override
+  String get voiceFailed =>
+      'Audio belum lengkap. Periksa koneksi dan coba lagi.';
+
+  @override
+  String get voicePaused => 'Dijeda';
+
+  @override
+  String get voiceFull => 'Ruang penyimpanan tidak cukup.';
+
+  @override
+  String get voiceReady => 'Siap';
+
+  @override
+  String get voiceErrors => 'Gagal';
+
+  @override
+  String get voiceRemaining => 'Tersisa';
+
+  @override
+  String get voiceExport => 'Ekspor .euy';
+
+  @override
+  String get voiceOversize => 'File melebihi 8 MiB. Ekspor tanpa audio?';
+
+  @override
+  String get voiceTooLarge => 'Teks deck melebihi batas 8 MiB.';
+
+  @override
+  String get voiceError =>
+      'Operasi gagal. Periksa ruang penyimpanan dan coba lagi.';
+
+  @override
+  String get voiceClips => 'Klip audio';
+
+  @override
+  String get voiceSave => 'Simpan';
+
+  @override
+  String get voiceComplete => 'Semua kartu memiliki audio.';
+
+  @override
+  String get voiceOffline =>
+      'Kartu yang belum siap memakai suara offline perangkat jika tersedia.';
+
+  @override
+  String deck_gen_saved_count(int count) {
+    return '$count kartu tersimpan';
+  }
 }

@@ -108,6 +108,17 @@ class DeckDbLoader {
     ''');
 
     final cardColumns = db.select('PRAGMA table_info(cards);');
+    if (!cardColumns.any((row) => row['name'] == 'audioPath')) {
+      db.execute('ALTER TABLE cards ADD COLUMN audioPath TEXT;');
+    }
+    db.execute('''
+      CREATE TRIGGER IF NOT EXISTS clear_outdated_clip
+      AFTER UPDATE OF translation ON cards
+      WHEN NEW.translation != OLD.translation AND NEW.audioPath IS NOT NULL
+      BEGIN
+        UPDATE cards SET audioPath = NULL WHERE idCard = NEW.idCard;
+      END;
+    ''');
     if (!cardColumns.any((row) => row['name'] == 'studyStatus')) {
       db.execute(
         "ALTER TABLE cards ADD COLUMN studyStatus TEXT NOT NULL DEFAULT 'new';",

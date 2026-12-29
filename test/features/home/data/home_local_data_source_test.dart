@@ -33,6 +33,7 @@ void main() {
 
     expect(dashboard.hasDecks, isFalse);
     expect(dashboard.streakCount, equals(0));
+    expect(dashboard.activeDate, isNull);
     expect(dashboard.recommendation, isNull);
     expect(dashboard.recentActivities, isEmpty);
   });
@@ -78,6 +79,7 @@ void main() {
 
     expect(dashboard.hasDecks, isTrue);
     expect(dashboard.streakCount, equals(2));
+    expect(dashboard.activeDate, DateTime(now.year, now.month, now.day));
     // Deck-2 has null lastStudiedAt, so it should be prioritized as least active recommendation
     expect(dashboard.recommendation, isNotNull);
     expect(dashboard.recommendation!.title, equals('Tata Bahasa Modul 2'));

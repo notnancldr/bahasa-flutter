@@ -25,6 +25,12 @@
 
 ---
 
+## Basa v4.1.0
+
+This source version adds [local Flashcard audio](docs/SUARA.md), optional audio in `.euy` decks, and motion feedback for studying, generating decks and checking API keys. The app respects the system preference for reduced motion. For local audio, restart the app from the updated project so the Android or iOS player can report playback events.
+
+The APK link above points to the latest published Android package. Its version can differ from the source tag.
+
 ## Contributor guide
 
 [Agent quick start](agent.md) · [Architecture](docs/ARSITEKTUR.md) · [Phase 1](docs/FASE-1.md) · [Security](docs/KEAMANAN.md) · [Audit results](docs/AUDIT.md)
@@ -62,7 +68,8 @@ The linked website is maintained separately. This repository contains the native
 
 ### 📦 Deck Management & Import/Export
 - **Isolated SQLite Storage:** Every deck operates within its own SQLite database (`deck_<uuid>.sqlite`), ensuring clean data boundaries and snappy queries.
-- **Deck import:** Open UTF-8 JSON `.euy` files up to 8 MiB.
+- **Flashcard audio on Android and iOS.** Select automatic, natural or device speech in the deck review or in Settings. The app queues pronunciation clips after saving the deck. Follow progress or resume in Deck Details. The speaker plays a local clip first, then tries installed device speech.
+- **Portable decks.** Open legacy UTF-8 JSON `.euy` files or export a deck with its available AAC clips from Deck Details on mobile. The limit is 8 MiB including encoded audio. Export before transferring a profile if you need to keep the clips. See [voice packages, cache and setup](docs/SUARA.md).
 - **Batch Operations:** Multi-select deck deletion, search filtering, and flag palette dynamic theming.
 
 ### 📲 Peer-to-Peer Data Migration

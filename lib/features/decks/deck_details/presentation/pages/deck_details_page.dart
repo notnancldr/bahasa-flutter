@@ -1,3 +1,5 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
+import 'package:bahasa/features/voice/voice_ui.dart';
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
@@ -54,6 +56,9 @@ class _DeckDetailsView extends StatefulWidget {
 }
 
 class _DeckDetailsViewState extends State<_DeckDetailsView> {
+  bool _wasLocked = false;
+  bool _showUnlock = false;
+  String? _lastDeckId;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -154,7 +159,19 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
 
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<DeckDetailsBloc, DeckDetailsState>(
+        child: BlocConsumer<DeckDetailsBloc, DeckDetailsState>(
+          listener: (context, state) {
+            if (state is! DeckDetailsLoaded) return;
+            final data = state.data;
+            final locked = data.learnedCount == 0 && data.cards.isNotEmpty;
+            _showUnlock =
+                _lastDeckId == widget.deckId &&
+                _wasLocked &&
+                !locked &&
+                data.cards.isNotEmpty;
+            _wasLocked = locked;
+            _lastDeckId = widget.deckId;
+          },
           builder: (context, state) {
             return switch (state) {
               DeckDetailsInitial() || DeckDetailsLoading() => const Center(
@@ -223,11 +240,17 @@ class _DeckDetailsViewState extends State<_DeckDetailsView> {
 
                         // Hero Flag & Deck Banner
                         DeckDetailsHeroBanner(deck: data.deck),
+                        if (supportsVoice)
+                          DeckAudioPanel(
+                            id: widget.deckId,
+                            language: data.deck.language,
+                          ),
                         const SizedBox(height: 16),
 
                         DeckLearningStatusCard(data: data),
                         const SizedBox(height: 12),
                         DeckGameButtonsRow(
+                          showUnlock: _showUnlock,
                           quizLocked:
                               data.learnedCount == 0 && data.cards.isNotEmpty,
                           lockedHint: l.deck_details_quiz_locked_hint,

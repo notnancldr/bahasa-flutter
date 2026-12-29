@@ -1,16 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:bahasa/features/voice/speaker.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/features/decks/deck_details/domain/entities/deck_card_item.dart';
 import 'package:flutter/material.dart';
-import 'package:flip_card/flip_card.dart';
-import 'package:flip_card/flip_card_controller.dart';
+
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// Interactive 3D Flip Flashcard container that rotates between the Question face
-/// (`Pertanyaan`) and the Answer face (`Jawaban`) using `flip_card`.
 class FlashcardCardView extends StatefulWidget {
   /// The vocabulary card to display.
   final DeckCardItem card;
+  final String deckId;
 
   /// Whether the card is currently flipped to the Answer side.
   final bool isFlipped;
@@ -21,6 +23,7 @@ class FlashcardCardView extends StatefulWidget {
   /// Creates a [FlashcardCardView].
   const FlashcardCardView({
     super.key,
+    this.deckId = '',
     required this.card,
     required this.isFlipped,
     required this.onFlip,
@@ -30,60 +33,102 @@ class FlashcardCardView extends StatefulWidget {
   State<FlashcardCardView> createState() => _FlashcardCardViewState();
 }
 
-class _FlashcardCardViewState extends State<FlashcardCardView> {
-  late final FlipCardController _controller;
+class _FlashcardCardViewState extends State<FlashcardCardView>
+    with SingleTickerProviderStateMixin {
+  late final turn = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: target,
+  );
+  double get target => widget.isFlipped ? 1 : 0;
+  bool reduced = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = FlipCardController();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    reduced = MediaQuery.disableAnimationsOf(context);
+    if (reduced) turn.value = target;
   }
 
   @override
-  void didUpdateWidget(covariant FlashcardCardView oldWidget) {
+  void didUpdateWidget(FlashcardCardView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.card.idCard == widget.card.idCard &&
-        oldWidget.isFlipped != widget.isFlipped) {
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _controller.toggleCardWithoutAnimation();
-      } else {
-        _controller.toggleCard();
-      }
+    if (oldWidget.card.idCard != widget.card.idCard || reduced) {
+      turn.value = target;
+    } else if (oldWidget.isFlipped != widget.isFlipped) {
+      HapticFeedback.selectionClick();
+      turn.animateTo(target, curve: Curves.easeInOutCubic);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      liveRegion: true,
-      child: GestureDetector(
-        onTap: widget.onFlip,
-        child: FlipCard(
-          key: ValueKey(widget.card.idCard),
-          controller: _controller,
-          flipOnTouch: false,
-          direction: FlipDirection.HORIZONTAL,
-          speed: 350,
-          side: widget.isFlipped ? CardSide.BACK : CardSide.FRONT,
-          front: ExcludeSemantics(
-            excluding: widget.isFlipped,
-            child: _QuestionCardFace(card: widget.card),
-          ),
-          back: ExcludeSemantics(
-            excluding: !widget.isFlipped,
-            child: _AnswerCardFace(card: widget.card),
+  void dispose() {
+    turn.dispose();
+    super.dispose();
+  }
+
+  Widget face(bool back, Widget child) => AnimatedBuilder(
+    animation: turn,
+    child: child,
+    builder: (context, child) {
+      final hidden = (turn.value >= .5) != back;
+      return IgnorePointer(
+        ignoring: hidden,
+        child: ExcludeFocus(
+          excluding: hidden,
+          child: ExcludeSemantics(
+            excluding: hidden,
+            child: TickerMode(
+              enabled: !hidden,
+              child: Opacity(opacity: hidden ? 0 : 1, child: child),
+            ),
           ),
         ),
+      );
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    liveRegion: true,
+    child: GestureDetector(
+      onTap: widget.onFlip,
+      child: AnimatedBuilder(
+        animation: turn,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            face(
+              false,
+              _QuestionCardFace(deckId: widget.deckId, card: widget.card),
+            ),
+            face(true, _AnswerCardFace(card: widget.card)),
+          ],
+        ),
+        builder: (context, child) {
+          final t = turn.value;
+          return GestureDetector(
+            onHorizontalDragStart: turn.isAnimating ? (_) {} : null,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, .001)
+                ..rotateY(math.pi * (t < .5 ? t : t - 1)),
+              child: child,
+            ),
+          );
+        },
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _QuestionCardFace extends StatelessWidget {
   final DeckCardItem card;
 
-  const _QuestionCardFace({required this.card});
+  final String deckId;
+  const _QuestionCardFace({required this.deckId, required this.card});
 
   @override
   Widget build(BuildContext context) {
@@ -166,13 +211,13 @@ class _QuestionCardFace extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Tooltip(
-                message: l.flashcard_audio_unavailable,
-                child: Icon(
-                  Icons.volume_up_rounded,
-                  size: 20,
-                  color: c.onSurfaceVariant.withValues(alpha: .75),
-                  semanticLabel: l.flashcard_audio_unavailable,
+              GestureDetector(
+                onHorizontalDragStart: (_) {},
+                child: Speaker(
+                  key: ValueKey(card.idCard),
+                  deck: deckId,
+                  id: card.idCard,
+                  text: card.translation,
                 ),
               ),
             ],

@@ -1793,4 +1793,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get end_of_translation => '';
+
+  @override
+  String get voiceTitle => 'AI voice';
+
+  @override
+  String get voicePlay => 'Play pronunciation';
+
+  @override
+  String get voiceUnavailable =>
+      'Install an offline voice for this language or prepare audio in Deck Details.';
+
+  @override
+  String get voiceDuplicate => 'This deck already exists. Import a new copy?';
+
+  @override
+  String get voiceInvalid =>
+      'Audio is invalid or unsupported. Import cards without audio?';
+
+  @override
+  String get voiceCopy => 'Import a copy';
+
+  @override
+  String get voiceTextOnly => 'Text only';
+
+  @override
+  String get voiceCancel => 'Cancel';
+
+  @override
+  String get voiceAuto => 'Automatic';
+
+  @override
+  String get voiceNatural => 'Natural voice if available';
+
+  @override
+  String get voiceDevice => 'Device voice only';
+
+  @override
+  String get voiceOs => 'Use offline device speech if available. No download.';
+
+  @override
+  String get voiceDownload => 'Download';
+
+  @override
+  String get voiceStorage => 'Model storage';
+
+  @override
+  String get voiceKeep => 'Keep temporarily';
+
+  @override
+  String get voiceDelete => 'Delete model';
+
+  @override
+  String get voiceFinished => 'Deck audio is ready';
+
+  @override
+  String get voiceCache =>
+      'Card audio stays available after removing the model. Unused models are cleared at startup after 7 days.';
+
+  @override
+  String get voiceEmpty => 'No cached models.';
+
+  @override
+  String get voiceLast => 'Last used';
+
+  @override
+  String get voiceDelayed => 'Removing after processing';
+
+  @override
+  String get voicePrepare => 'Prepare audio';
+
+  @override
+  String get voiceResume => 'Resume';
+
+  @override
+  String get voicePause => 'Pause';
+
+  @override
+  String get voiceQueued => 'Queued';
+
+  @override
+  String get voiceDownloading => 'Preparing model';
+
+  @override
+  String get voiceRendering => 'Generating audio';
+
+  @override
+  String get voiceFailed =>
+      'Audio incomplete. Check your connection and retry.';
+
+  @override
+  String get voicePaused => 'Paused';
+
+  @override
+  String get voiceFull => 'Not enough storage.';
+
+  @override
+  String get voiceReady => 'Ready';
+
+  @override
+  String get voiceErrors => 'Failed';
+
+  @override
+  String get voiceRemaining => 'Remaining';
+
+  @override
+  String get voiceExport => 'Export .euy';
+
+  @override
+  String get voiceOversize => 'File exceeds 8 MiB. Export without audio?';
+
+  @override
+  String get voiceTooLarge => 'Deck text exceeds the 8 MiB limit.';
+
+  @override
+  String get voiceError => 'Operation failed. Check storage and try again.';
+
+  @override
+  String get voiceClips => 'Audio clips';
+
+  @override
+  String get voiceSave => 'Save';
+
+  @override
+  String get voiceComplete => 'All cards have audio.';
+
+  @override
+  String get voiceOffline =>
+      'Cards without audio use offline device speech when available.';
+
+  @override
+  String deck_gen_saved_count(int count) {
+    return '$count cards saved';
+  }
 }

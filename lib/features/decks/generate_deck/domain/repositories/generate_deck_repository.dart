@@ -10,6 +10,7 @@ abstract class GenerateDeckRepository {
   Future<GeneratedDeckResult> generateDeck(
     DeckGenerationRequest request, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   });
 
   Future<DeckGenerationDraft?> getDraft();
@@ -18,6 +19,7 @@ abstract class GenerateDeckRepository {
     String draftId,
     AiConnection reviewed, {
     void Function(int collected, int total)? onProgress,
+    void Function(String modelId)? onModelAttempt,
   });
 
   Future<GeneratedDeckResult> savePartial(String draftId);

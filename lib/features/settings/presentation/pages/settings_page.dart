@@ -1,3 +1,5 @@
+import 'package:bahasa/features/voice/voice_jobs.dart';
+import 'package:bahasa/features/voice/voice_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bahasa/core/localization/locale_cubit.dart';
 import 'package:bahasa/core/router/app_routes.dart';
@@ -91,6 +93,7 @@ class SettingsView extends StatelessWidget {
 
               const SizedBox(height: 16),
 
+              if (supportsVoice) const VoiceSettingsTile(),
               // Menu: Tema
               BlocBuilder<ThemeBloc, ThemeState>(
                 builder: (context, themeState) {

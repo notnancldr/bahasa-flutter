@@ -63,6 +63,13 @@ class ImportSuccessReviewState extends ImportDeckState {
   });
 }
 
+class ImportChoice extends ImportDeckState {
+  final EuyDeck deck;
+  final String name, size;
+  final bool duplicate;
+  const ImportChoice(this.deck, this.name, this.size, this.duplicate);
+}
+
 /// State when the file is invalid or corrupted.
 class ImportErrorState extends ImportDeckState {
   final String errorMessage;

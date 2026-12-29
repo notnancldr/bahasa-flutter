@@ -2,10 +2,12 @@ import 'dart:io';
 
 import 'package:bahasa/core/utils/deck_db_loader.dart';
 import 'package:bahasa/core/utils/main_db_loader.dart';
+import 'package:bahasa/features/decks/data/datasources/save_deck.dart';
 import 'package:bahasa/features/decks/import_deck/data/datasources/euy_file_data_source.dart';
 import 'package:bahasa/features/decks/import_deck/data/repositories/import_deck_repository_impl.dart';
 import 'package:bahasa/features/decks/import_deck/domain/entities/euy_card.dart';
 import 'package:bahasa/features/decks/import_deck/domain/entities/euy_deck.dart';
+import 'package:bahasa/features/voice/euy_audio.dart' show DuplicateDeck;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -85,6 +87,16 @@ void main() {
       mainDb.execute("UPDATE decks SET name = 'Existing name'");
       await expectLater(
         repository.importDeck(deck),
+        throwsA(isA<DuplicateDeck>()),
+      );
+      // Duplicate imports stop before writes. Exercise SQLite rollback separately.
+      await expectLater(
+        saveDeck(
+          deck,
+          mainLoader: mainLoader,
+          deckLoader: deckLoader,
+          directory: tempDir,
+        ),
         throwsA(isA<SqliteException>()),
       );
       expect(

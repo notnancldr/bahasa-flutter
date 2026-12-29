@@ -7,6 +7,10 @@ sealed class ImportDeckEvent {
   const ImportDeckEvent();
 }
 
+class AcceptImportChoice extends ImportDeckEvent {
+  const AcceptImportChoice();
+}
+
 /// Dispatched to pick a file from device storage or sample.
 class PickFileRequested extends ImportDeckEvent {
   final String? customFilePath;

@@ -78,6 +78,8 @@ class GenerateDeckInProgressState extends GenerateDeckState {
   final int collectedCards;
   final int totalCards;
   final bool isLocalAi;
+  final String? activeModel;
+  final int jobId, commit;
 
   const GenerateDeckInProgressState({
     required this.deckName,
@@ -85,15 +87,26 @@ class GenerateDeckInProgressState extends GenerateDeckState {
     this.collectedCards = 0,
     required this.totalCards,
     this.isLocalAi = false,
+    this.activeModel,
+    this.jobId = 0,
+    this.commit = 0,
   });
 
-  GenerateDeckInProgressState copyWith({int? collectedCards, int? totalCards}) {
+  GenerateDeckInProgressState copyWith({
+    String? activeModel,
+    int? commit,
+    int? collectedCards,
+    int? totalCards,
+  }) {
     return GenerateDeckInProgressState(
       deckName: deckName,
       language: language,
       collectedCards: collectedCards ?? this.collectedCards,
       totalCards: totalCards ?? this.totalCards,
       isLocalAi: isLocalAi,
+      activeModel: activeModel ?? this.activeModel,
+      jobId: jobId,
+      commit: commit ?? this.commit,
     );
   }
 }

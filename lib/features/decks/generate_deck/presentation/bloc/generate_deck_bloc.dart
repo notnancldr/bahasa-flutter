@@ -106,6 +106,17 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     }
   }
 
+  int _jobId = 0;
+  void _onAttempt(Emitter<GenerateDeckState> emit, int jobId, String modelId) {
+    final current = state;
+    if (!emit.isDone &&
+        current is GenerateDeckInProgressState &&
+        current.jobId == jobId &&
+        current.activeModel != modelId) {
+      emit(current.copyWith(activeModel: modelId));
+    }
+  }
+
   Future<void> _onSubmit(
     SubmitGenerationRequested event,
     Emitter<GenerateDeckState> emit,
@@ -116,6 +127,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     final request = wizard.toRequest(event.targetCards, event.reviewed);
     if (!request.isValid) return;
     final started = GenerateDeckInProgressState(
+      jobId: ++_jobId,
       deckName: wizard.name,
       language: wizard.language,
       isLocalAi: event.reviewed == null,
@@ -135,9 +147,22 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     try {
       final result = await generateDeckUseCase(
         request,
+        onModelAttempt: (id) => _onAttempt(emit, started.jobId, id),
         onProgress: (collected, _) {
           if (collected == 0 || emit.isDone) return;
-          emit(started.copyWith(collectedCards: collected));
+          final current = state;
+          if (current is! GenerateDeckInProgressState ||
+              current.jobId != started.jobId) {
+            return;
+          }
+          emit(
+            current.copyWith(
+              collectedCards: collected,
+              commit: collected > current.collectedCards
+                  ? current.commit + 1
+                  : current.commit,
+            ),
+          );
           AppNotificationService().showProgressNotification(
             deckName: wizard.name,
             collectedCards: collected,
@@ -203,6 +228,7 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
     }
     final savedDraft = draft;
     final started = GenerateDeckInProgressState(
+      jobId: ++_jobId,
       deckName: savedDraft.request.name,
       language: savedDraft.request.language,
       collectedCards: savedDraft.cards.length,
@@ -215,9 +241,22 @@ class GenerateDeckBloc extends Bloc<GenerateDeckEvent, GenerateDeckState> {
       final result = await generateDeckUseCase.resumeDraft(
         event.draftId,
         event.reviewed,
+        onModelAttempt: (id) => _onAttempt(emit, started.jobId, id),
         onProgress: (collected, _) {
           if (emit.isDone) return;
-          emit(started.copyWith(collectedCards: collected));
+          final current = state;
+          if (current is! GenerateDeckInProgressState ||
+              current.jobId != started.jobId) {
+            return;
+          }
+          emit(
+            current.copyWith(
+              collectedCards: collected,
+              commit: collected > current.collectedCards
+                  ? current.commit + 1
+                  : current.commit,
+            ),
+          );
           AppNotificationService().showProgressNotification(
             deckName: savedDraft.request.name,
             collectedCards: collected,

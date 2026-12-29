@@ -1,3 +1,4 @@
+import 'package:bahasa/core/widgets/motion_scope.dart';
 import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class DeckGameButtonsRow extends StatelessWidget {
   /// Callback invoked when the user taps "Mainkan Flash Card".
   final VoidCallback? onPlayFlashcard;
   final bool quizLocked;
+  final bool showUnlock;
   final String? lockedHint;
   final VoidCallback? onBypass;
 
@@ -21,6 +23,7 @@ class DeckGameButtonsRow extends StatelessWidget {
     required this.onPlayQuiz,
     required this.onPlayFlashcard,
     this.quizLocked = false,
+    this.showUnlock = false,
     this.lockedHint,
     this.onBypass,
   });
@@ -48,7 +51,7 @@ class DeckGameButtonsRow extends StatelessWidget {
             backgroundColor: c.surfaceContainerHighest,
             iconBadgeColor: c.surfaceContainerLow,
             iconColor: c.onSurfaceVariant,
-            icon: Symbols.play_arrow,
+            icon: Symbols.lock,
             fillIcon: true,
             onPressed: null,
           ),
@@ -82,6 +85,7 @@ class DeckGameButtonsRow extends StatelessWidget {
             iconBadgeColor: const Color(0xFFD9EED6),
             iconColor: AppColors.mainText,
             icon: Symbols.play_arrow,
+            showUnlock: showUnlock,
             fillIcon: true,
             onPressed: onPlayQuiz,
           ),
@@ -109,7 +113,7 @@ class _GamePillButton extends StatelessWidget {
   final Color iconBadgeColor;
   final Color iconColor;
   final IconData icon;
-  final bool fillIcon;
+  final bool fillIcon, showUnlock;
   final VoidCallback? onPressed;
 
   const _GamePillButton({
@@ -119,6 +123,7 @@ class _GamePillButton extends StatelessWidget {
     required this.iconColor,
     required this.icon,
     required this.fillIcon,
+    this.showUnlock = false,
     required this.onPressed,
   });
 
@@ -144,13 +149,50 @@ class _GamePillButton extends StatelessWidget {
               color: iconBadgeColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              size: 18,
-              fill: fillIcon ? 1 : 0,
-              weight: 700,
-              color: iconColor,
-            ),
+            child: showUnlock
+                ? MotionOnce(
+                    duration: const Duration(milliseconds: 200),
+                    builder: (_, t, child) {
+                      final lock = 1 - Curves.easeInCubic.transform(t);
+                      final play = Curves.easeOutCubic.transform(
+                        (t / .9).clamp(0.0, 1.0),
+                      );
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (t < 1)
+                            ExcludeSemantics(
+                              child: Opacity(
+                                opacity: lock,
+                                child: Transform.scale(
+                                  scale: .65 + .35 * lock,
+                                  child: Icon(
+                                    Symbols.lock,
+                                    size: 18,
+                                    color: iconColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Opacity(opacity: play, child: child),
+                        ],
+                      );
+                    },
+                    child: Icon(
+                      icon,
+                      size: 18,
+                      fill: 1,
+                      weight: 700,
+                      color: iconColor,
+                    ),
+                  )
+                : Icon(
+                    icon,
+                    size: 18,
+                    fill: fillIcon ? 1 : 0,
+                    weight: 700,
+                    color: iconColor,
+                  ),
           ),
           const SizedBox(width: 10),
           Expanded(

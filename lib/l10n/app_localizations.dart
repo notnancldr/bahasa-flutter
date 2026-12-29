@@ -3160,6 +3160,258 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **''**
   String get end_of_translation;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Suara AI'**
+  String get voiceTitle;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In id, this message translates to:
+  /// **'Putar pengucapan'**
+  String get voicePlay;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasang suara offline untuk bahasa ini di perangkat atau siapkan audio di Detail Deck.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceDuplicate.
+  ///
+  /// In id, this message translates to:
+  /// **'Deck ini sudah ada. Impor sebagai salinan baru?'**
+  String get voiceDuplicate;
+
+  /// No description provided for @voiceInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Audio tidak valid atau tidak didukung. Impor kartu tanpa audio?'**
+  String get voiceInvalid;
+
+  /// No description provided for @voiceCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor salinan'**
+  String get voiceCopy;
+
+  /// No description provided for @voiceTextOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya teks'**
+  String get voiceTextOnly;
+
+  /// No description provided for @voiceCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get voiceCancel;
+
+  /// No description provided for @voiceAuto.
+  ///
+  /// In id, this message translates to:
+  /// **'Otomatis'**
+  String get voiceAuto;
+
+  /// No description provided for @voiceNatural.
+  ///
+  /// In id, this message translates to:
+  /// **'Suara natural jika tersedia'**
+  String get voiceNatural;
+
+  /// No description provided for @voiceDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Suara perangkat saja'**
+  String get voiceDevice;
+
+  /// No description provided for @voiceOs.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan suara offline perangkat jika tersedia. Tidak ada unduhan.'**
+  String get voiceOs;
+
+  /// No description provided for @voiceDownload.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh'**
+  String get voiceDownload;
+
+  /// No description provided for @voiceStorage.
+  ///
+  /// In id, this message translates to:
+  /// **'Ruang model'**
+  String get voiceStorage;
+
+  /// No description provided for @voiceKeep.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan sementara'**
+  String get voiceKeep;
+
+  /// No description provided for @voiceDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus model'**
+  String get voiceDelete;
+
+  /// No description provided for @voiceFinished.
+  ///
+  /// In id, this message translates to:
+  /// **'Audio deck siap'**
+  String get voiceFinished;
+
+  /// No description provided for @voiceCache.
+  ///
+  /// In id, this message translates to:
+  /// **'Audio kartu tetap tersedia jika model dihapus. Cache dibersihkan saat aplikasi dibuka setelah 7 hari tanpa pemakaian.'**
+  String get voiceCache;
+
+  /// No description provided for @voiceEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada model tersimpan.'**
+  String get voiceEmpty;
+
+  /// No description provided for @voiceLast.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemakaian terakhir'**
+  String get voiceLast;
+
+  /// No description provided for @voiceDelayed.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihapus setelah proses selesai'**
+  String get voiceDelayed;
+
+  /// No description provided for @voicePrepare.
+  ///
+  /// In id, this message translates to:
+  /// **'Siapkan audio'**
+  String get voicePrepare;
+
+  /// No description provided for @voiceResume.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan'**
+  String get voiceResume;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In id, this message translates to:
+  /// **'Jeda'**
+  String get voicePause;
+
+  /// No description provided for @voiceQueued.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu giliran'**
+  String get voiceQueued;
+
+  /// No description provided for @voiceDownloading.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan model'**
+  String get voiceDownloading;
+
+  /// No description provided for @voiceRendering.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat audio'**
+  String get voiceRendering;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Audio belum lengkap. Periksa koneksi dan coba lagi.'**
+  String get voiceFailed;
+
+  /// No description provided for @voicePaused.
+  ///
+  /// In id, this message translates to:
+  /// **'Dijeda'**
+  String get voicePaused;
+
+  /// No description provided for @voiceFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Ruang penyimpanan tidak cukup.'**
+  String get voiceFull;
+
+  /// No description provided for @voiceReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap'**
+  String get voiceReady;
+
+  /// No description provided for @voiceErrors.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get voiceErrors;
+
+  /// No description provided for @voiceRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersisa'**
+  String get voiceRemaining;
+
+  /// No description provided for @voiceExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor .euy'**
+  String get voiceExport;
+
+  /// No description provided for @voiceOversize.
+  ///
+  /// In id, this message translates to:
+  /// **'File melebihi 8 MiB. Ekspor tanpa audio?'**
+  String get voiceOversize;
+
+  /// No description provided for @voiceTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks deck melebihi batas 8 MiB.'**
+  String get voiceTooLarge;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In id, this message translates to:
+  /// **'Operasi gagal. Periksa ruang penyimpanan dan coba lagi.'**
+  String get voiceError;
+
+  /// No description provided for @voiceClips.
+  ///
+  /// In id, this message translates to:
+  /// **'Klip audio'**
+  String get voiceClips;
+
+  /// No description provided for @voiceSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get voiceSave;
+
+  /// No description provided for @voiceComplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kartu memiliki audio.'**
+  String get voiceComplete;
+
+  /// No description provided for @voiceOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu yang belum siap memakai suara offline perangkat jika tersedia.'**
+  String get voiceOffline;
+
+  /// No description provided for @deck_gen_saved_count.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kartu tersimpan'**
+  String deck_gen_saved_count(int count);
 }
 
 class _AppLocalizationsDelegate

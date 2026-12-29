@@ -1,9 +1,11 @@
+import 'package:bahasa/core/widgets/slide_fade_switcher.dart';
+import 'package:bahasa/core/widgets/motion_scope.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
 import 'package:bahasa/core/widgets/step_progress_header.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,10 +61,24 @@ class _QuizSessionView extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<QuizBloc, QuizState>(
+        child: BlocConsumer<QuizBloc, QuizState>(
+          listenWhen: (old, next) =>
+              old is QuizInProgress &&
+              next is QuizInProgress &&
+              old.feedbackStatus == QuizFeedbackStatus.none &&
+              next.feedbackStatus == QuizFeedbackStatus.wrong,
+          listener: (context, state) {
+            if (!MediaQuery.disableAnimationsOf(context)) {
+              HapticFeedback.mediumImpact();
+            }
+          },
           builder: (context, state) {
             return switch (state) {
-              QuizLoading() => const Center(child: CircularProgressIndicator()),
+              QuizLoading() => Center(
+                child: CircularProgressIndicator(
+                  value: MediaQuery.disableAnimationsOf(context) ? 0 : null,
+                ),
+              ),
               QuizError(:final message) => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -94,6 +110,7 @@ class _QuizSessionView extends StatelessWidget {
                 onFinish: () => context.pop(),
               ),
               QuizInProgress(
+                :final sessionId,
                 :final currentQuestion,
                 :final currentIndex,
                 :final totalQuestions,
@@ -124,39 +141,45 @@ class _QuizSessionView extends StatelessWidget {
                           // Progress bar
                           StepProgressBar(
                             current: currentIndex,
+                            sweep: true,
                             total: totalQuestions,
                           ),
                           const SizedBox(height: 20),
 
                           // Question body
                           Expanded(
-                            child: SingleChildScrollView(
-                              child: switch (currentQuestion.type) {
-                                QuizQuestionType.multipleChoice =>
-                                  QuizMultipleChoiceView(
-                                    question: currentQuestion,
-                                    selectedOption: selectedOption,
-                                    onSelectOption: (opt) => context
-                                        .read<QuizBloc>()
-                                        .add(SelectQuizOptionEvent(opt)),
-                                  ),
-                                QuizQuestionType.contextGuess =>
-                                  QuizContextGuessView(
-                                    question: currentQuestion,
-                                    selectedOption: selectedOption,
-                                    onSelectOption: (opt) => context
-                                        .read<QuizBloc>()
-                                        .add(SelectQuizOptionEvent(opt)),
-                                  ),
-                                QuizQuestionType.jumbleWords =>
-                                  QuizJumbleWordsView(
-                                    question: currentQuestion,
-                                    selectedWordIndices: selectedWordIndices,
-                                    onToggleWordIndex: (idx) => context
-                                        .read<QuizBloc>()
-                                        .add(ToggleQuizJumbleWordEvent(idx)),
-                                  ),
-                              },
+                            child: SlideFadeSwitcher(
+                              duration: const Duration(milliseconds: 230),
+                              offset: .08,
+                              child: SingleChildScrollView(
+                                key: ValueKey((sessionId, currentIndex)),
+                                child: switch (currentQuestion.type) {
+                                  QuizQuestionType.multipleChoice =>
+                                    QuizMultipleChoiceView(
+                                      question: currentQuestion,
+                                      selectedOption: selectedOption,
+                                      onSelectOption: (opt) => context
+                                          .read<QuizBloc>()
+                                          .add(SelectQuizOptionEvent(opt)),
+                                    ),
+                                  QuizQuestionType.contextGuess =>
+                                    QuizContextGuessView(
+                                      question: currentQuestion,
+                                      selectedOption: selectedOption,
+                                      onSelectOption: (opt) => context
+                                          .read<QuizBloc>()
+                                          .add(SelectQuizOptionEvent(opt)),
+                                    ),
+                                  QuizQuestionType.jumbleWords =>
+                                    QuizJumbleWordsView(
+                                      question: currentQuestion,
+                                      selectedWordIndices: selectedWordIndices,
+                                      onToggleWordIndex: (idx) => context
+                                          .read<QuizBloc>()
+                                          .add(ToggleQuizJumbleWordEvent(idx)),
+                                    ),
+                                },
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -177,30 +200,27 @@ class _QuizSessionView extends StatelessWidget {
                     // Feedback overlay sheet when an answer is checked
                     if (feedbackStatus != QuizFeedbackStatus.none)
                       Positioned.fill(
-                        child: ColoredBox(
-                          color: Colors.black26,
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child:
-                                QuizFeedbackSheet(
-                                      question: currentQuestion,
-                                      isCorrect:
-                                          feedbackStatus ==
-                                          QuizFeedbackStatus.correct,
-                                      onContinue: () => context
-                                          .read<QuizBloc>()
-                                          .add(const NextQuizQuestionEvent()),
-                                    )
-                                    .animate()
-                                    .slideY(
-                                      begin: 1.0,
-                                      end: 0.0,
-                                      duration: 350.ms,
-                                      curve: Curves.easeOutCubic,
-                                    )
-                                    .fadeIn(duration: 200.ms),
+                        child: MotionOnce(
+                          duration: const Duration(milliseconds: 230),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, t, child) =>
+                              Opacity(opacity: t, child: child),
+                          child: ColoredBox(
+                            color: Colors.black26,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: QuizFeedbackSheet(
+                                question: currentQuestion,
+                                isCorrect:
+                                    feedbackStatus ==
+                                    QuizFeedbackStatus.correct,
+                                onContinue: () => context.read<QuizBloc>().add(
+                                  const NextQuizQuestionEvent(),
+                                ),
+                              ),
+                            ),
                           ),
-                        ).animate().fadeIn(duration: 200.ms),
+                        ),
                       ),
                   ],
                 ),

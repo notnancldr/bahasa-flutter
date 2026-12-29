@@ -38,7 +38,14 @@ class SlideFadeSwitcher extends StatelessWidget {
       layoutBuilder: (currentChild, previousChildren) {
         return Stack(
           alignment: alignment,
-          children: [...previousChildren, ?currentChild],
+          children: [
+            for (final child in previousChildren)
+              IgnorePointer(
+                ignoring: true,
+                child: ExcludeFocus(child: ExcludeSemantics(child: child)),
+              ),
+            ?currentChild,
+          ],
         );
       },
       transitionBuilder: (transitionChild, animation) {
