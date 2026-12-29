@@ -76,7 +76,9 @@ class _SpeakerState extends State<Speaker> with WidgetsBindingObserver {
         await token.playFile(file.path);
         return;
       }
-    } catch (_) {}
+    } catch (_) {
+      // Try installed device speech if the local clip cannot play.
+    }
     if (!token.current) return;
     try {
       final lang = localeOf((await deckInfo(w.deck))!['language']);
@@ -107,7 +109,9 @@ class _SpeakerState extends State<Speaker> with WidgetsBindingObserver {
         if (!token.current) return;
         if (await engine.speak(w.text) == 1) return;
       }
-    } catch (_) {}
+    } catch (_) {
+      // The unavailable message below also covers OS speech failures.
+    }
     if (mounted && token.current) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.voiceUnavailable)),

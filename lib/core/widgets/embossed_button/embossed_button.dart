@@ -32,19 +32,15 @@ class EmbossedButton extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    final borderRadius = BorderRadius.circular(999);
+    final borderRadius = BorderRadius.circular(12);
     final isOutlineMuted = type == EmbossedButtonType.outlineMuted;
     final isOutlined = isOutlineMuted || type == EmbossedButtonType.outlined;
     final isFilled = !isOutlined;
 
-    final gradient = _isEnabled && isFilled
-        ? color.resolveGradient(theme)
-        : null;
-
     final Color backgroundColor;
     if (!_isEnabled) {
       backgroundColor = scheme.onSurface.withAlpha(31);
-    } else if (isOutlined || gradient != null) {
+    } else if (isOutlined) {
       backgroundColor = Colors.transparent;
     } else {
       backgroundColor = color.resolveBackground(theme);
@@ -70,7 +66,7 @@ class EmbossedButton extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: borderRadius,
-          gradient: gradient,
+          color: backgroundColor,
           border: isOutlined && _isEnabled
               ? Border.all(color: borderColor, width: 2)
               : null,

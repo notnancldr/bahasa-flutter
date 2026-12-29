@@ -192,9 +192,6 @@ class _StreakIgnitionOverlayState extends State<StreakIgnitionOverlay>
                               ?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w900,
-                                shadows: const [
-                                  Shadow(color: Colors.black54, blurRadius: 10),
-                                ],
                               ),
                         ),
                       ),

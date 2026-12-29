@@ -1,4 +1,9 @@
-"""Count Dart source files matching the Phase 1 checks. Run from project root."""
+"""Report lightweight Dart structure indicators from the project root.
+
+Counts files with formatting, import, empty catch, repeated block or length
+flags. Repeated blocks and file length need human review. This report does not
+replace Flutter analysis or tests and does not fail on flagged files.
+"""
 
 from collections import defaultdict
 from pathlib import Path

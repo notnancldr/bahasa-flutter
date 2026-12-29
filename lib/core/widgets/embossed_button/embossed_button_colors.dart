@@ -1,3 +1,4 @@
+import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
 
@@ -32,10 +33,11 @@ class EmbossedButtonColor {
   });
 
   Color resolveBackground(ThemeData theme) =>
-      background ?? theme.colorScheme.primaryContainer;
+      background ?? theme.colorScheme.primary;
 
   Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      foreground ?? theme.colorScheme.onPrimaryContainer;
+      foreground ??
+      (outlined ? theme.colorScheme.primary : theme.colorScheme.onPrimary);
 
   Color resolveShadow(ThemeData theme) =>
       shadow ?? theme.semanticColors.primaryDark;
@@ -62,7 +64,8 @@ class EmbossedButtonErrorColor extends EmbossedButtonColor {
 
   @override
   Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      foreground ?? theme.colorScheme.onErrorContainer;
+      foreground ??
+      (outlined ? theme.colorScheme.error : theme.colorScheme.onErrorContainer);
 
   @override
   Color resolveShadow(ThemeData theme) => shadow ?? theme.colorScheme.error;
@@ -89,6 +92,7 @@ class EmbossedButtonSeededColor extends EmbossedButtonColor {
 
   ColorScheme _cs(ThemeData theme) => ColorScheme.fromSeed(
     seedColor: seedColor ?? colorBuilder?.call(theme) ?? theme.primaryColor,
+    brightness: theme.brightness,
   );
 
   @override
@@ -97,7 +101,8 @@ class EmbossedButtonSeededColor extends EmbossedButtonColor {
 
   @override
   Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      foreground ?? _cs(theme).onPrimaryContainer;
+      foreground ??
+      (outlined ? _cs(theme).primary : _cs(theme).onPrimaryContainer);
 
   @override
   Color resolveShadow(ThemeData theme) => shadow ?? _cs(theme).primaryFixedDim;
@@ -137,7 +142,7 @@ abstract class _AccentEmbossedButtonColor extends EmbossedButtonColor {
 
   @override
   Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      foreground ?? (outlined ? _accent(theme) : Colors.white);
+      foreground ?? (outlined ? _accent(theme) : _onAccent(_accent(theme)));
 
   @override
   Color resolveShadow(ThemeData theme) => shadow ?? _darken(_accent(theme));
@@ -173,15 +178,10 @@ class EmbossedButtonInfoColor extends _AccentEmbossedButtonColor {
   });
 
   @override
-  Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      theme.colorScheme.onSurface;
-
-  @override
   Color accentOf(AppSemanticColors colors) => colors.info;
 }
 
-/// Preset with a left-to-right gradient from
-/// [AppSemanticColors.streakLight] to [AppSemanticColors.streakDark].
+/// Preset with a solid streak accent.
 @immutable
 class EmbossedButtonStreakColor extends EmbossedButtonColor {
   const EmbossedButtonStreakColor({
@@ -197,20 +197,12 @@ class EmbossedButtonStreakColor extends EmbossedButtonColor {
       background ?? theme.semanticColors.streakLight;
 
   @override
-  Gradient? resolveGradient(ThemeData theme) =>
-      gradient ??
-      LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          theme.semanticColors.streakLight,
-          theme.semanticColors.streakDark,
-        ],
-      );
+  Gradient? resolveGradient(ThemeData theme) => gradient;
 
   @override
   Color resolveForeground(ThemeData theme, {required bool outlined}) =>
-      foreground ?? theme.colorScheme.onSurface;
+      foreground ??
+      (outlined ? theme.semanticColors.streakDark : AppColors.darkOnPrimary);
 
   @override
   Color resolveShadow(ThemeData theme) =>
@@ -224,6 +216,11 @@ class EmbossedButtonStreakColor extends EmbossedButtonColor {
 extension on ThemeData {
   AppSemanticColors get semanticColors => extension<AppSemanticColors>()!;
 }
+
+Color _onAccent(Color color) =>
+    ThemeData.estimateBrightnessForColor(color) == Brightness.dark
+    ? Colors.white
+    : AppColors.darkOnPrimary;
 
 Color _darken(Color color, [double amount = 0.12]) {
   final hsl = HSLColor.fromColor(color);

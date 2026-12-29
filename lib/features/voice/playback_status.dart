@@ -72,10 +72,14 @@ class PlaybackStatus {
     _stopping = _stopping.then((_) async {
       try {
         await audioBridge.invokeMethod<void>('stop');
-      } catch (_) {}
+      } catch (_) {
+        // The native player may already have been released.
+      }
       try {
         await _engine?.stop();
-      } catch (_) {}
+      } catch (_) {
+        // Stopping the OS engine is best effort during teardown.
+      }
     });
   }
 }

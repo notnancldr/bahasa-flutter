@@ -32,7 +32,7 @@ class ReceiveCompleteStep extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 border: BoxBorder.all(width: 1, color: s.success),
                 boxShadow: [
-                  BoxShadow(blurRadius: 16, color: s.success.withAlpha(60)),
+                  BoxShadow(blurRadius: 0, color: s.success.withAlpha(60)),
                 ],
               ),
               child: Icon(

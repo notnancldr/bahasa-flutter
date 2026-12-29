@@ -1,7 +1,7 @@
 name: bahasa
 description: "Basa, offline-first flashcards and language practice."
 publish_to: 'none'
-version: 5.0.0+6
+version: 6.1.0+7
 
 environment:
   sdk: ^3.13.3

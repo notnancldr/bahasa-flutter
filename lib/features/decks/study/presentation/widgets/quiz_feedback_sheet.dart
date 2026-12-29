@@ -30,7 +30,7 @@ class QuizFeedbackSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
+    final WidgetVars(:t, :c, :l, :isDark) = WidgetVars.of(context);
     final rimColor = isCorrect
         ? const Color(0xFF5A8F52)
         : const Color(0xFFC25959);
@@ -82,17 +82,23 @@ class QuizFeedbackSheet extends StatelessWidget {
                           height: 96,
                           decoration: BoxDecoration(
                             color: isCorrect
-                                ? const Color(0xFFE7EFE6)
-                                : const Color(0xFFF6E6E6),
+                                ? (isDark
+                                      ? c.surfaceContainerHigh
+                                      : const Color(0xFFE7EFE6))
+                                : (isDark
+                                      ? c.surfaceContainerHigh
+                                      : const Color(0xFFF6E6E6)),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: isCorrect
-                              ? const Icon(
+                              ? Icon(
                                   Symbols.check,
                                   size: 46,
                                   weight: 700,
-                                  color: Color(0xFF5A8F52),
+                                  color: isDark
+                                      ? AppColors.success
+                                      : const Color(0xFF5A8F52),
                                 )
                               : Container(
                                   width: 54,
@@ -153,7 +159,7 @@ class QuizFeedbackSheet extends StatelessWidget {
                       question.correctAnswer,
                       style: t.labelLarge?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.mainText,
+                        color: AppColors.darkOnPrimary,
                       ),
                     ),
                   ),

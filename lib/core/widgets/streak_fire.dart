@@ -24,33 +24,34 @@ class StreakFire extends StatefulWidget {
 
 class _StreakFireState extends State<StreakFire> {
   Timer? _midnightTimer;
-  late bool _activeToday;
+  bool _activeToday = false;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _refresh);
-    _refresh();
+    _refresh(rebuild: false);
   }
 
   @override
   void didUpdateWidget(StreakFire oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.activeDate != widget.activeDate) _refresh();
+    if (oldWidget.activeDate != widget.activeDate) _refresh(rebuild: false);
   }
 
-  void _refresh() {
+  void _refresh({bool rebuild = true}) {
     _midnightTimer?.cancel();
     final now = DateTime.now();
+    final wasActive = _activeToday;
     _activeToday = DateUtils.isSameDay(widget.activeDate, now);
     if (_activeToday) {
       _midnightTimer = Timer(
         DateTime(now.year, now.month, now.day + 1).difference(now),
-        _refresh,
+        () => _refresh(),
       );
     }
-    if (mounted) setState(() {});
+    if (mounted && rebuild && wasActive != _activeToday) setState(() {});
   }
 
   @override
@@ -64,18 +65,16 @@ class _StreakFireState extends State<StreakFire> {
   Widget build(BuildContext context) {
     final today = _activeToday;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return RepaintBoundary(
-      child: MotionLoop(
-        enabled: today && widget.sparkles && !reduced,
-        reverse: true,
-        duration: const Duration(milliseconds: 2400),
-        builder: (context, phase, _) => CustomPaint(
-          size: Size(widget.height * .73, widget.height),
-          painter: StreakFirePainter(
-            active: today,
-            phase: phase,
-            sparks: today && widget.sparkles && !reduced,
-          ),
+    return MotionLoop(
+      enabled: today && widget.sparkles && !reduced,
+      reverse: true,
+      duration: const Duration(milliseconds: 2400),
+      builder: (context, phase, _) => CustomPaint(
+        size: Size(widget.height * .73, widget.height),
+        painter: StreakFirePainter(
+          active: today,
+          phase: phase,
+          sparks: today && widget.sparkles && !reduced,
         ),
       ),
     );
@@ -97,28 +96,12 @@ class StreakFirePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final palettes = active
-        ? const [
-            [Color(0xffd94912), Color(0xffff7a13), Color(0xffffa51d)],
-            [Color(0xffff8a00), Color(0xffffc02d), Color(0xffffe259)],
-            [Color(0xffffd43b), Color(0xffffef8a), Color(0xfffff4b2)],
-          ]
-        : const [
-            [Color(0xff555b65), Color(0xff6d737d), Color(0xff9298a0)],
-            [Color(0xff747a83), Color(0xff969ba2), Color(0xffb4b8be)],
-            [Color(0xffa4a8ae), Color(0xffc2c5ca), Color(0xffdadce0)],
-          ];
+    final colors = active
+        ? const [Color(0xffff7a13), Color(0xffffc02d), Color(0xffffef8a)]
+        : const [Color(0xff6d737d), Color(0xff969ba2), Color(0xffc2c5ca)];
 
-    for (var layer = 0; layer < palettes.length; layer++) {
-      final path = _flamePath(size, layer);
-      final rect = path.getBounds();
-      final paint = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: palettes[layer],
-        ).createShader(rect);
-      canvas.drawPath(path, paint);
+    for (var layer = 0; layer < colors.length; layer++) {
+      canvas.drawPath(_flamePath(size, layer), Paint()..color = colors[layer]);
     }
 
     if (sparks) _paintSparks(canvas, size);

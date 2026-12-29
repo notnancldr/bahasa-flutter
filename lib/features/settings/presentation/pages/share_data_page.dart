@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:bahasa/core/router/app_routes.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
@@ -81,38 +79,35 @@ class _ShareDataViewState extends State<ShareDataView> {
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black38,
-      builder: (dialogCtx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: SettingsAlertDialog(
-          icon: Symbols.priority_high,
-          iconColor: const Color(0xFFC62828),
-          iconBackgroundColor: isDark
-              ? const Color(0xFF381E1E)
-              : const Color(0xFFFDE8E8),
-          title: l.shareData_failed_title,
-          message: l.shareData_failed_body,
-          actions: [
-            EmbossedButton(
-              l.shareData_failed_no,
-              type: EmbossedButtonType.outlined,
-              color: EmbossedButtonColor(
-                border: c.primary,
-                foreground: c.primary,
-              ),
-              onPressed: () => Navigator.of(dialogCtx).pop(false),
+      builder: (dialogCtx) => SettingsAlertDialog(
+        icon: Symbols.priority_high,
+        iconColor: const Color(0xFFC62828),
+        iconBackgroundColor: isDark
+            ? const Color(0xFF381E1E)
+            : const Color(0xFFFDE8E8),
+        title: l.shareData_failed_title,
+        message: l.shareData_failed_body,
+        actions: [
+          EmbossedButton(
+            l.shareData_failed_no,
+            type: EmbossedButtonType.outlined,
+            color: EmbossedButtonColor(
+              border: c.primary,
+              foreground: c.primary,
             ),
-            EmbossedButton(
-              l.tryAgain,
-              type: EmbossedButtonType.filled,
-              color: const EmbossedButtonColor(
-                background: Color(0xFFA8D5E2),
-                foreground: Color(0xFF1D4A5C),
-                shadow: Color(0xFF7CB8C9),
-              ),
-              onPressed: () => Navigator.of(dialogCtx).pop(true),
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+          ),
+          EmbossedButton(
+            l.tryAgain,
+            type: EmbossedButtonType.filled,
+            color: const EmbossedButtonColor(
+              background: Color(0xFFA8D5E2),
+              foreground: Color(0xFF1D4A5C),
+              shadow: Color(0xFF7CB8C9),
             ),
-          ],
-        ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+          ),
+        ],
       ),
     );
 

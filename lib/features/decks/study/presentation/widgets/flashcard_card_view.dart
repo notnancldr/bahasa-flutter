@@ -144,39 +144,14 @@ class _QuestionCardFace extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              AppColors.accuracyTeal.withValues(alpha: .12),
-              Theme.of(context).colorScheme.surfaceContainer,
-            ),
-            Theme.of(context).colorScheme.surfaceContainerHighest,
-            Color.alphaBlend(
-              AppColors.accuracyBlue.withValues(alpha: .09),
-              Theme.of(context).colorScheme.surfaceContainer,
-            ),
-          ],
-        ),
+        color: c.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color:
-              (WidgetVars.of(context).isDark
-                      ? AppColors.accuracyMint
-                      : AppColors.accuracyTeal)
-                  .withValues(alpha: .65),
-          width: 1.5,
+          color: WidgetVars.of(context).isDark
+              ? AppColors.stackBorder
+              : c.outline,
+          width: 2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accuracyTeal.withValues(
-              alpha: WidgetVars.of(context).isDark ? .13 : .08,
-            ),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -232,7 +207,7 @@ class _QuestionCardFace extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: t.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w900,
-                    fontSize: 28,
+                    fontSize: 34,
                     color: c.onSurface,
                   ),
                 ),
@@ -294,9 +269,14 @@ class _AnswerCardFace extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: c.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.primary, width: 1.5),
+        border: Border.all(
+          color: WidgetVars.of(context).isDark
+              ? AppColors.stackBorder
+              : c.outline,
+          width: 2,
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

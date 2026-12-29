@@ -198,8 +198,8 @@ class _NavBarItem extends StatelessWidget {
         ? AppColors.darkPrimaryContainer
         : AppColors.primary;
     final selectedTextColor = isDark
-        ? AppColors.darkOnSurface
-        : AppColors.mainText;
+        ? theme.colorScheme.primary
+        : AppColors.darkOnPrimary;
     final unselectedTextColor = theme.colorScheme.onSurfaceVariant;
 
     return Flexible(
@@ -212,7 +212,9 @@ class _NavBarItem extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(999),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 6),

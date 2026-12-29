@@ -105,7 +105,9 @@ class VoiceJobs extends Cubit<int> {
         } finally {
           db.close();
         }
-      } catch (_) {}
+      } catch (_) {
+        // Leave an unreadable deck untouched and continue cleaning others.
+      }
     }
   }
 
@@ -143,7 +145,9 @@ class VoiceJobs extends Cubit<int> {
       try {
         await catalog.refresh();
         _update();
-      } catch (_) {}
+      } catch (_) {
+        // A failed refresh must not block the bundled catalog.
+      }
     } catch (_) {
       _update();
     }
@@ -209,7 +213,9 @@ class VoiceJobs extends Cubit<int> {
           for (final m in _deferred.values.toList()) {
             await remove(m);
           }
-        } catch (_) {}
+        } catch (_) {
+          // Deferred cleanup can be retried without losing the job result.
+        }
         _recorded.remove(job);
         _active = null;
         _update();

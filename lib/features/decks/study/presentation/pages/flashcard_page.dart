@@ -6,7 +6,6 @@ import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/embossed_button/embossed_button.dart';
-import 'package:bahasa/core/widgets/embossed_button/embossed_button_colors.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -224,45 +223,12 @@ class _FlashcardSessionView extends StatelessWidget {
                                                   onMemorized: () =>
                                                       answer(true),
                                                 )
-                                              : DecoratedBox(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          30,
-                                                        ),
-                                                    gradient:
-                                                        const LinearGradient(
-                                                          colors: [
-                                                            AppColors
-                                                                .accuracyBlue,
-                                                            AppColors
-                                                                .accuracyTeal,
-                                                          ],
-                                                        ),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: AppColors
-                                                            .accuracyTeal
-                                                            .withValues(
-                                                              alpha: .22,
-                                                            ),
-                                                        blurRadius: 18,
-                                                        offset: const Offset(
-                                                          0,
-                                                          5,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                              : SizedBox(
+                                                  width: double.infinity,
                                                   child: EmbossedButton(
                                                     l.flashcard_flip_button,
                                                     leadingIcon:
                                                         Icons.cached_rounded,
-                                                    color:
-                                                        const EmbossedButtonColor(
-                                                          foreground: AppColors
-                                                              .darkOnPrimary,
-                                                        ),
                                                     onPressed: flip,
                                                   ),
                                                 ),
@@ -307,7 +273,7 @@ class _FlashcardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final WidgetVars(:t, :c, :l, :s, :isDark) = WidgetVars.of(context);
-    final accent = isDark ? AppColors.accuracyMint : AppColors.accuracyTeal;
+    final accent = c.primary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -501,12 +467,11 @@ class _CardStackState extends State<_CardStack>
                       padding: const EdgeInsets.fromLTRB(26, 0, 26, 20),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest.withValues(
-                            alpha: .35,
-                          ),
+                          color: colors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: colors.outlineVariant.withValues(alpha: .35),
+                            color: colors.outlineVariant,
+                            width: 2,
                           ),
                         ),
                       ),
@@ -522,12 +487,11 @@ class _CardStackState extends State<_CardStack>
                       padding: const EdgeInsets.fromLTRB(13, 0, 13, 10),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest.withValues(
-                            alpha: .6,
-                          ),
+                          color: colors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: colors.outlineVariant.withValues(alpha: .55),
+                            color: colors.outlineVariant,
+                            width: 2,
                           ),
                         ),
                       ),

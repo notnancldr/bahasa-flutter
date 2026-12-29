@@ -1,5 +1,4 @@
 import 'package:bahasa/core/router/app_routes.dart';
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:bahasa/core/widgets/circle_back_button.dart';
 import 'package:bahasa/features/decks/decks_dependencies.dart';
@@ -30,25 +29,16 @@ class DeckProgressPage extends StatelessWidget {
     this.cubit,
   });
 
-  DeckProgressPeriodTab get _initialTab =>
-      metricType == DeckProgressMetricType.accuracy
-      ? DeckProgressPeriodTab.month
-      : DeckProgressPeriodTab.year;
+  DeckProgressPeriodTab get _initialTab => DeckProgressPeriodTab.month;
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:isDark, :l) = WidgetVars.of(context);
+    final WidgetVars(:l) = WidgetVars.of(context);
     return BlocProvider<DeckProgressCubit>(
       create: (_) =>
           (cubit ?? DecksDependencies.createDeckProgressCubit(deckId))
             ..loadProgress(initialTab: _initialTab),
       child: Scaffold(
-        backgroundColor: isDark
-            ? Color.alphaBlend(
-                AppColors.accuracyIndigo.withValues(alpha: .055),
-                AppColors.darkBackground,
-              )
-            : AppColors.lightBackground,
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -94,8 +84,8 @@ class DeckProgressPage extends StatelessWidget {
   }
 
   Widget _topBar(BuildContext context) {
-    final WidgetVars(:t, :c, :l, :isDark) = WidgetVars.of(context);
-    final accent = isDark ? c.primary : AppColors.accuracyTeal;
+    final WidgetVars(:t, :c, :l) = WidgetVars.of(context);
+    final accent = c.primary;
     return Row(
       children: [
         const CircleBackButton(),
@@ -172,6 +162,12 @@ class DeckProgressPage extends StatelessWidget {
             metricType: metricType,
             onMonthTap: openDetail,
           ),
+        const SizedBox(height: 16),
+        _PeriodSummary(
+          progress: progress,
+          month: state.focusedMonth,
+          isMonth: state.isMonth,
+        ),
       ],
     );
   }
@@ -209,6 +205,66 @@ class DeckProgressPage extends StatelessWidget {
           icon: const Icon(Icons.chevron_right_rounded),
         ),
       ],
+    );
+  }
+}
+
+class _PeriodSummary extends StatelessWidget {
+  const _PeriodSummary({
+    required this.progress,
+    required this.month,
+    required this.isMonth,
+  });
+  final DeckProgressData progress;
+  final DateTime month;
+  final bool isMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final WidgetVars(:c, :t, :l) = WidgetVars.of(context);
+    final stats = isMonth
+        ? [progress.monthStat(month)]
+        : [
+            for (var i = 1; i <= 12; i++)
+              progress.monthStat(DateTime(month.year, i)),
+          ];
+    final minutes = (stats.fold<int>(0, (n, s) => n + s.activeTimeMs) / 60000)
+        .ceil();
+    final correct = stats.fold<int>(0, (n, s) => n + s.correctAnswer);
+    final total = stats.fold<int>(0, (n, s) => n + s.cardsPracticed);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          Widget item(IconData icon, String label) => ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: c.primary),
+                const SizedBox(width: 8),
+                Flexible(child: Text(label, style: t.titleSmall)),
+              ],
+            ),
+          );
+          return Wrap(
+            spacing: 24,
+            runSpacing: 12,
+            children: [
+              item(Icons.schedule, l.deck_history_minutes_badge(minutes)),
+              item(
+                Icons.check_circle_outline,
+                l.deck_history_score_badge(correct, total),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

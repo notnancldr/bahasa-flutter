@@ -1,48 +1,31 @@
-# Keamanan Basa · Fase 1
+# Batas keamanan Basa
 
-Tinjauan defensif atas kode Dart, konfigurasi Flutter dan halaman pemuat HTML di repo ini. Dasar perbandingan adalah commit `cbf8305`. Prioritas mengacu pada dampak sebelum perbaikan. Hasil ini tidak menilai infrastruktur Vercel atau menjamin aplikasi bebas risiko.
+Dokumen ini menjelaskan kontrol pada kode saat ini. Kontrol aplikasi tidak menjamin perangkat, jaringan atau penyedia bebas risiko.
 
-| ID | Prioritas | Temuan awal | Penanganan dan batasnya |
-|---|---|---|---|
-| K1 | Tinggi | Penghapusan profil menelusuri seluruh folder dokumen | `data_storage_local_data_source.dart` membatasi penghapusan ke basis data Basa dan berkas pendamping SQLite. Folder lain dan berkas tak dikenal dipertahankan. Uji hanya di direktori sementara |
-| K2 | Tinggi | Server transfer terbuka di semua antarmuka. Nama berkas dapat memilih jalur simulasi | `transfer_server.dart` mengikat alamat Wi-Fi melalui TLS, QR membawa pin SHA-256 dan token sekali pakai, undangan kedaluwarsa dalam lima menit, serta nama dan ukuran berkas dibatasi. `transfer_repository_impl.dart` memeriksa isi |
-| K3 | Tinggi | Aset `.env` dan penyimpanan kunci di preferensi bisa mengekspos kunci pengembang | Aset dan jalur simpan dihapus. Kunci lama dibersihkan saat preferensi dibaca. Jalur kunci pengembang untuk debug sudah dihapus. Jika kunci pernah ikut didistribusikan, cabut dan ganti melalui pemilik proyek |
-| K4 | Tinggi | ID deck dan nama berkas dari luar memengaruhi lokasi penyimpanan | `DeckDbLoader.validateId` hanya mengizinkan 1–128 huruf ASCII, angka, garis bawah dan tanda hubung. Nama cache dibuat aplikasi. Impor dan transfer memiliki batas ukuran |
-| K5 | Sedang | Model parsial, mirror HTTPS atau identitas E4B/E2B salah bisa dilaporkan siap | `model_download_service.dart` mematok E2B ke revisi Hugging Face, membatasi byte yang diunduh, menulis ke lokasi sementara, memeriksa ukuran dan SHA-256 LFS resmi, lalu memindahkan file hanya jika cocok |
-| K6 | Sedang | Multiplayer menerima masukan tanpa autentikasi sesi dan koneksi tidak terenkripsi | Host kini memakai TLS dari pin QR, undangan sekali pakai, token Bearer per pemain, batas pesan 16 KiB, satu sambungan SSE, dan masa sesi satu jam. Kesalahan internal tidak dikembalikan |
-| K7 | Sedang | Halaman pemuat web belum menetapkan kebijakan sumber | `web/index.html` membatasi sumber skrip, formulir, objek dan base URL, serta menonaktifkan referrer. Header produksi dan kompatibilitas browser belum diverifikasi |
+## Kunci dan AI
 
-## Alur transfer yang berlaku
+- `settings/data/datasources/ai_key_store.dart` menyimpan snapshot koneksi yang dipilih untuk diingat melalui `flutter_secure_storage`. Preferensi biasa hanya menyimpan penanda vault dan pengaturan Auto-Fallback. Kunci sesi yang tidak diingat berada di memori.
+- Pengguna dapat menyimpan beberapa koneksi, termasuk beberapa kunci pada penyedia yang sama. Pengaturan mengatur koneksi utama dan cadangan. Kunci tidak ikut ekspor deck atau transfer profil.
+- Klien memakai HTTPS ke penyedia yang dipilih. Awalan kunci membantu deteksi, tetapi pilihan manual tetap tersedia. Katalog model dimuat dari API penyedia.
+- Auto-Fallback mati secara default. Jika aktif, kesalahan yang dapat dicoba ulang dapat berpindah model pada penyedia yang sama. Kesalahan autentikasi mengarahkan ke kunci lain. Saat offline, proses berhenti.
+- Penyedia menerima isi permintaan pembuatan deck. Permintaan dapat dikenai biaya. Tinjau target dan batas permintaan sebelum menjalankan. Draf lokal menyimpan prompt dan kartu hasil, tanpa kunci API. Data draf tidak dienkripsi oleh aplikasi.
+- Jika kunci pernah masuk ke riwayat Git atau distribusi, cabut dan ganti di penyedia. Pemeriksaan berkas saat ini tidak menggantikan pemeriksaan riwayat.
 
-1. Penerima membuka layar transfer. Alamat berbentuk `IPv4:port#kode.pin`. QR berisi kode acak 24 karakter dan pin sertifikat SHA-256 43 karakter. Server membuat kunci P-256 per sesi. Sesi berakhir setelah lima menit jika belum ada transfer.
-2. Pengirim menerima sertifikat self-signed hanya bila pin di QR cocok. Kode dipindahkan ke header `x-basa-transfer-code`. Permintaan dan isi multipart berjalan dalam TLS. Pengalihan tidak diikuti.
-3. Server mewajibkan panjang permintaan, maksimal 32 MiB termasuk pembungkus multipart. Setelah unggahan diterima, kode tidak bisa digunakan kembali. HTTP 200 berarti berkas sudah diterima. Pastikan hasil pemulihan pada layar penerima.
-4. Sebelum menulis, aplikasi memeriksa versi 1, profil, kolom wajib, ID deck, keunikan ID serta hubungan log dengan kartu dan sesi. Jalur foto dan audio perangkat lain diabaikan. Setiap basis data menggunakan transaksi sendiri. Profil disimpan setelah penulisan basis data. Jika proses gagal di tengah, perubahan pada basis data yang sudah selesai belum dapat dibatalkan bersama-sama.
+## Transfer dan impor
 
-**Gunakan Wi-Fi tepercaya.** Isi transfer dan multiplayer dilindungi TLS serta pin QR. QR dan kode undangan tetap rahasia. Kedua perangkat harus memakai aplikasi protokol baru. Hindari jaringan publik yang memblokir koneksi antarperangkat.
+- Transfer profil menggunakan server Wi-Fi lokal dengan TLS, pin sertifikat dari QR dan kode sekali pakai. Undangan memiliki masa berlaku. Batas unggahan transfer 32 MiB. Jangan bagikan QR kepada pihak lain.
+- Pemulihan memvalidasi data dan hubungan ID sebelum menulis. Transaksi dilakukan per basis data, sehingga kegagalan di tengah dapat meninggalkan basis data yang sudah selesai ditulis.
+- `DeckDbLoader.validateId` membatasi karakter dan panjang ID deck. Impor `.euy` membatasi berkas ke 8 MiB. Klip opsional diperiksa berdasarkan ukuran, SHA-256, format dan dekode native. Hash mendeteksi perubahan data, tetapi tidak mengidentifikasi pembuat.
+- Laga menggunakan koneksi lokal dengan autentikasi sesi. Gunakan jaringan tepercaya dan jangan sebarkan kode undangan.
 
-## Kunci AI pengguna (BYOK)
+## Suara dan model
 
-- Saat mengetik, awalan hanya diperiksa di perangkat. Pastikan nama penyedia dan domain sebelum menghubungkan. Aplikasi memakai HTTPS langsung ke empat host di [PLAN.md](../PLAN.md), autentikasi lewat header dan tidak mengikuti pengalihan. Respons dibatasi per halaman dan galat mentah tidak diteruskan ke UI.
-- Kunci sesi hanya berada di memori. Pilihan **Ingat di perangkat ini** menyimpan koneksi dalam satu objek terlindungi dengan flutter_secure_storage. Android mengecualikan berkas penyimpanan dari backup dan pemindahan perangkat. iOS memakai Keychain yang dibatasi ke perangkat ini saat terbuka, tanpa sinkronisasi. Preferensi biasa hanya menyimpan penanda berupa nama penyedia. Penanda ini juga mencegah pembacaan Keychain dari pemasangan lama setelah preferensi dihapus.
-- Memutus koneksi menghapus kunci dari Basa. Hapus data, hapus profil, login baru dan pemulihan profil memutus semua koneksi. Kunci tidak disertakan dalam ekspor deck atau transfer. Pencabutan kunci di sisi penyedia dilakukan oleh pemilik kunci.
-- Izin katalog dan izin pembuatan dapat berbeda. Tinjauan deck menampilkan tujuan serta jumlah maksimum permintaan. Jika respons valid berisi terlalu sedikit kartu unik, Basa dapat mengirim hingga dua permintaan tambahan dalam jumlah maksimum yang ditampilkan. Galat penyedia menghentikan proses tanpa pengulangan otomatis. Penyedia dapat mengenakan biaya meski deck gagal disimpan. Periksa riwayat penggunaan di penyedia.
-- Perangkat yang disusupi dapat membuka data yang sedang dipakai. Sebelum distribusi, uji penyimpanan, penutupan paksa, pemulihan, penghapusan dan pencadangan memakai perangkat nyata. Pengujian tiruan tidak memastikan perilaku Keychain atau Android Keystore.
+- Katalog suara bawaan tersedia di `assets/voices.json`. Pembaruan opsional memerlukan tanda tangan Ed25519 dan revisi yang lebih baru. Paket diperiksa berdasarkan ukuran dan SHA-256, dengan pembatasan ekstraksi.
+- Model Gemma lokal diunduh dari revisi yang dipatok dalam `model_download_service.dart`. Layanan memeriksa ukuran dan SHA-256 sebelum memakai berkas.
+- Teks kartu dan rekaman dapat ikut dalam `.euy`. Periksa penerima sebelum membagikannya. Lihat [panduan suara](SUARA.md).
 
-## Sebelum rilis lebih luas
+## Batas verifikasi
 
-- Uji verifikasi sertifikat, kedaluwarsa undangan dan akses token pada dua perangkat nyata. Pengetesan lokal memakai loopback dan belum menggantikan tinjauan implementasi TLS di iOS/Android.
-- Uji pemulihan ke penyimpanan sementara sebelum mengganti data aktif. Perluas pemeriksaan ke kolom opsional, rentang nilai dan kelengkapan tabel. Uji benturan ID saat impor ulang.
-- Jika kelak memakai kunci milik pengembang, kelola di server dengan autentikasi dan pembatasan penggunaan. Jangan sertakan kunci dalam aplikasi. Model lokal dipin ke revisi dan checksum, lalu tetap perlu diuji pada perangkat fisik.
-- Website statis terpisah kini membatasi berkas inspeksi 5 MiB, memeriksa ekstensi sebelum dibaca dan menetapkan CSP, HSTS, referrer, MIME dan permission policy melalui `vercel.json`. Aturan itu perlu diuji pada preview Vercel. Deploy dan header produksi belum diverifikasi.
-- Jalankan `flutter pub get --enforce-lockfile` dan periksa peringatan dependensi. Audit ini tidak mencakup riwayat semua rahasia Git, sertifikasi keamanan atau pengujian serangan di layanan aktif.
-
-## Rujukan
-
-Batas ukuran, nama acak dan validasi unggahan mengikuti [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). Kontrol endpoint dan transport mengacu pada [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html). Pemisahan kunci mengikuti [panduan Flutter](https://docs.flutter.dev/deployment/obfuscate) dan [panduan kunci Gemini](https://ai.google.dev/gemini-api/docs/api-key). Untuk kebijakan di hosting, lihat [OWASP HTTP Headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html) dan [MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors).
-
-## Audio dan katalog suara
-
-- `.euy` membawa teks kartu dan dapat membawa rekaman. Bagikan hanya ke penerima yang dituju. Ekspor memilih kolom deck dan kartu secara eksplisit. Kredensial penyedia, konfigurasi, jalur berkas, model dan riwayat sesi tidak dibaca oleh pengekspor. Jangan masukkan rahasia sebagai teks kartu.
-- Impor membatasi stream JSON hingga 8 MiB, memeriksa keunikan kartu, versi audio, panjang, Base64, SHA-256, struktur M4A, referensi internal dan dekode AAC mono pada perangkat. Batas per klip 256 KiB dan 30 detik. Hash mendeteksi perubahan data, tetapi tidak membuktikan identitas pembuat. Simpan sementara di ruang privat lalu publikasikan bersama referensi SQLite. ID duplikat perlu persetujuan untuk membuat salinan.
-- Hanya [katalog suara](SUARA.md) yang menentukan URL model. Pembaruan HTTPS memerlukan tanda tangan Ed25519 dan revisi naik. Aplikasi mengecek ukuran serta SHA-256 arsip, membatasi ekstraksi dan menolak symlink serta jalur keluar. Teks kartu tidak ikut dalam permintaan katalog atau paket. Suara OS bergantung pada mesin terpasang di perangkat. Android menyaring suara yang membutuhkan jaringan.
+- [~] Uji Keychain, Android Keystore, penghapusan, pencadangan dan pemulihan pada perangkat nyata.
+- [~] Uji TLS, pemindaian QR dan pemulihan pada dua perangkat dengan versi aplikasi yang sama.
+- [ ] Tinjau keamanan dependensi native dan konfigurasi hosting saat rilis. Audit kode tidak mencakup perangkat yang sudah disusupi atau layanan penyedia.

@@ -16,6 +16,7 @@ import 'package:bahasa/features/settings/presentation/bloc/account/account_event
 import 'package:bahasa/features/settings/presentation/bloc/account/account_state.dart';
 import 'package:bahasa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,6 +123,33 @@ void main() {
       expect(find.text('Latihan bersama teman'), findsOneWidget);
       expect(find.text('Buat Ruangan Baru'), findsOneWidget);
       expect(find.text('Gabung ruangan'), findsOneWidget);
+    });
+
+    testWidgets('Wi-Fi status can be refreshed without opening a room', (
+      tester,
+    ) async {
+      const channel = MethodChannel('dev.fluttercommunity.plus/network_info');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      String? ip = '192.168.1.24';
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'wifiIPAddress');
+        return ip;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      await tester.pumpWidget(_wrapWithApp(child: const MultiplayerMainPage()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Wi-Fi terdeteksi.'), findsOneWidget);
+
+      ip = null;
+      final refresh = find.byIcon(Icons.refresh_rounded);
+      await tester.ensureVisible(refresh);
+      await tester.tap(refresh);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Wi-Fi lokal belum terdeteksi.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('MultiplayerRoomPage renders Host connect elements', (

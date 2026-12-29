@@ -60,7 +60,7 @@ class RecentActivityTile extends StatelessWidget {
                 : [
                     BoxShadow(
                       color: Colors.black.withAlpha(6),
-                      blurRadius: 6,
+                      blurRadius: 0,
                       offset: const Offset(0, 2),
                     ),
                   ],

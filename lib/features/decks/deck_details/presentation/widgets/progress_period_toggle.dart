@@ -1,4 +1,3 @@
-import 'package:bahasa/core/theme/app_colors.dart';
 import 'package:bahasa/core/utils/widget_var.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +15,7 @@ class ProgressPeriodToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final WidgetVars(:c, :l, :isDark, :t) = WidgetVars.of(context);
+    final WidgetVars(:c, :l, :t) = WidgetVars.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: ShapeDecoration(
@@ -38,24 +37,8 @@ class ProgressPeriodToggle extends StatelessWidget {
                 widthFactor: .5,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color.alphaBlend(
-                          AppColors.accuracyBlue.withValues(alpha: .35),
-                          c.primaryContainer,
-                        ),
-                        Color.alphaBlend(
-                          AppColors.accuracyIndigo.withValues(alpha: .24),
-                          c.primaryContainer,
-                        ),
-                      ],
-                    ),
-                    shape: StadiumBorder(
-                      side: BorderSide(
-                        color: (isDark ? c.primary : AppColors.accuracyTeal)
-                            .withValues(alpha: .45),
-                      ),
-                    ),
+                    color: c.primary,
+                    shape: StadiumBorder(side: BorderSide(color: c.primary)),
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -74,7 +57,7 @@ class ProgressPeriodToggle extends StatelessWidget {
                         style: TextButton.styleFrom(
                           minimumSize: const Size(0, 44),
                           foregroundColor: tab == activeTab
-                              ? c.onSurface
+                              ? c.onPrimary
                               : c.onSurfaceVariant,
                           textStyle: t.titleSmall,
                         ),

@@ -235,14 +235,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('active time still starts on the year tab', (tester) async {
+  testWidgets('active time opens the monthly calendar', (tester) async {
     await tester.pumpWidget(
       progressApp(repository, metric: DeckProgressMetricType.streak),
     );
     await tester.pumpAndSettle();
     expect(find.text('Waktu Aktif'), findsOneWidget);
-    expect(find.text('2026'), findsOneWidget);
-    await tapVisible(tester, find.text('Bulan'));
+    expect(find.text('September 2026'), findsOneWidget);
     await tapVisible(tester, cell('2026-09-27'));
     expect(detailText('2 Menit'), findsOneWidget);
   });

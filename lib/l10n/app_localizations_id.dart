@@ -10,6 +10,52 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get multiplayer_wifiDetected => 'Wi-Fi terdeteksi.';
+
+  @override
+  String get multiplayer_wifiUnavailable => 'Wi-Fi lokal belum terdeteksi.';
+
+  @override
+  String get multiplayer_wifiUnknown => 'Status Wi-Fi belum dapat diperiksa.';
+
+  @override
+  String get multiplayer_wifiChecking => 'Memeriksa Wi-Fi…';
+
+  @override
+  String get home_activeDeck => 'Deck aktif sekarang';
+
+  @override
+  String get home_continueStudy => 'Lanjut belajar';
+
+  @override
+  String get home_createOrImport => 'Buat atau impor deck';
+
+  @override
+  String get home_createWithAi => 'Buat deck baru dengan AI';
+
+  @override
+  String get home_importFile => 'Impor berkas deck (.euy)';
+
+  @override
+  String get home_weeklyStreak => 'Streak minggu ini';
+
+  @override
+  String get deck_details_title => 'Detail Deck';
+
+  @override
+  String get deck_details_vocabulary => 'Daftar kosakata';
+
+  @override
+  String get deck_details_batchHint => '10 kartu per sesi';
+
+  @override
+  String get multiplayer_localStatus => 'Wi-Fi lokal';
+
+  @override
+  String get multiplayer_localHint =>
+      'Hubungkan kedua perangkat ke Wi-Fi yang sama.';
+
+  @override
   String get appTitle => 'BASA';
 
   @override
